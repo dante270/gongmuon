@@ -27,7 +27,8 @@ header{background:var(--dark);color:#fff}
 .seg button[aria-pressed=true]{background:var(--or);color:var(--dark)}
 .demo-reset{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #3A4552;background:#2B3747;color:#C9D1DB;font-size:13.5px;font-weight:700;white-space:nowrap}
 .demo-reset:hover{background:#354455}
-nav.tabs{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+nav.tabs{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{flex:none;border:0;background:none;color:#C9D1DB;min-height:46px;padding:0 14px;font-size:15px;font-weight:700;border-bottom:3px solid transparent}
 nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--or)}
 .badge{display:inline-block;min-width:22px;padding:0 7px;margin-left:6px;border-radius:999px;background:var(--or);color:var(--dark);font-size:12.5px;line-height:20px;text-align:center}
