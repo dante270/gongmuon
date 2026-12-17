@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공무온 · 건설 현장 출역·노무비 시제품</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="공무온 시제품입니다. 현장소장이 근로자별 공수와 작업 내용을 입력해 저장하고, 본사 경리가 확인해 확정하면 월별 개인 노무비와 출근 달력이 집계됩니다. 시연용 데이터로 동작하며 입력한 내용은 이 브라우저(localStorage)에만 저장됩니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F6F8,#12171D);--card:light-dark(#FFFFFF,#1B222B);--ink:light-dark(#1F2A37,#E9EDF2);--sub:light-dark(#475467,#AAB4C0);--line:light-dark(#EAECF0,#2C3540);--line2:light-dark(#D0D5DD,#3A4552);--or:#F26A21;--ort:light-dark(#9A3412,#FDBA74);--tint:light-dark(#FFF1E8,#3A2617);--ok:light-dark(#067647,#6CE9A6);--okbg:light-dark(#ECFDF3,#123222);--warn:light-dark(#B54708,#FEC84B);--warnbg:light-dark(#FFFAEB,#3A2C10);--bad:light-dark(#B42318,#FDA29B);--badbg:light-dark(#FEF3F2,#3B1714);--dark:#1F2A37}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+header{background:var(--dark);color:#fff}
+.top{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-0.03em}
+.brand small{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#2B3747;color:#C9D1DB;letter-spacing:0}
+.seg{display:flex;background:#2B3747;border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:9px;min-height:40px;padding:0 14px;background:none;color:#C9D1DB;font-size:14.5px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--or);color:var(--dark)}
+.demo-reset{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #3A4552;background:#2B3747;color:#C9D1DB;font-size:13.5px;font-weight:700;white-space:nowrap}
+.demo-reset:hover{background:#354455}
+nav.tabs{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:none;border:0;background:none;color:#C9D1DB;min-height:46px;padding:0 14px;font-size:15px;font-weight:700;border-bottom:3px solid transparent}
+nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--or)}
+.badge{display:inline-block;min-width:22px;padding:0 7px;margin-left:6px;border-radius:999px;background:var(--or);color:var(--dark);font-size:12.5px;line-height:20px;text-align:center}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 60px;display:flex;flex-direction:column;gap:14px}
+.note{padding:12px 14px;border-radius:12px;font-size:14.5px;font-weight:600}
+.note.warn{background:var(--warnbg);color:var(--warn)}.note.ok{background:var(--okbg);color:var(--ok)}.note.bad{background:var(--badbg);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h1{margin:0;font-size:24px;letter-spacing:-0.03em}
+h2{margin:0 0 10px;font-size:17px}
+.sub{color:var(--sub);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--sub);flex:1 1 160px}
+input,select,textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:16px;width:100%}
+textarea{min-height:76px;resize:vertical}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-weight:700;font-size:15px}
+.btn.pri{background:var(--or);border-color:var(--or);color:var(--dark)}
+.btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:24px;letter-spacing:-0.02em}
+.stat span{font-size:13px;color:var(--sub)}
+.w{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.w:last-child{border-bottom:0}
+.w{flex-wrap:wrap}.w .who{flex:1 1 150px}.btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.opts button.ex{min-width:74px;font-size:13.5px}
+.opts button.ex[aria-pressed=true]{background:#C2410C;border-color:#C2410C;color:#fff}
+.w .nm{font-weight:700}.w .jb{font-size:13px;color:var(--sub)}
+.opts{display:flex;gap:6px;flex:none}
+.opts button{min-width:54px;min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-weight:700;font-size:14.5px;color:var(--sub)}
+.opts button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--dark)}
+.opts button.ab[aria-pressed=true]{background:#475467;border-color:#475467;color:#fff}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.pill.entered{background:var(--warnbg);color:var(--warn)}.pill.returned{background:var(--badbg);color:var(--bad)}.pill.confirmed{background:var(--okbg);color:var(--ok)}.pill.none{background:var(--line);color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--sub)}
+td.n,th.n{text-align:right}
+tfoot td{font-weight:800;border-bottom:0}
+.scroll{overflow-x:auto}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+.cal .h{color:var(--sub);font-weight:700;padding:4px 0}
+.cal .d{min-height:52px;border-radius:8px;background:var(--bg);padding:4px;display:flex;flex-direction:column;justify-content:space-between}
+.cal .d.on{background:var(--or);color:var(--dark);font-weight:800}
+.cal .d.over{background:#C2410C;color:#fff;font-weight:800}
+.cal .d.half{background:var(--tint);color:var(--ort);font-weight:800}
+.cal .d.pend{outline:2px dashed var(--or);outline-offset:-2px}
+.hist{font-size:12.5px;color:var(--sub);margin:6px 0 0;padding-left:16px}
+.empty{padding:22px;text-align:center;color:var(--sub)}
+.sticky{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+@media(max-width:600px){h1{font-size:21px}.opts button{min-width:48px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <svg width="44" height="24" viewBox="0 22 96 52" aria-hidden="true"><rect x="4" y="26" width="88" height="44" rx="22" fill="#F26A21"/><circle cx="70" cy="48" r="16" fill="#fff"/><path d="M62.5 48.5l5 5 9.5-10.5" fill="none" stroke="#F26A21" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      공무온 <small>시제품</small>
+    </div>
+    <div class="seg" role="group" aria-label="역할 보기">
+      <button type="button" id="r-boss" data-role="소장" aria-pressed="true">현장소장</button>
+      <button type="button" id="r-acc" data-role="경리" aria-pressed="false">본사 경리</button>
+    </div>
+    <button type="button" class="demo-reset" id="demo-reset" title="시연 데이터를 처음 상태로 되돌립니다">시연 데이터 초기화</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="메뉴">
+    <button type="button" role="tab" data-tab="input" aria-selected="true">출역·작업일보 입력</button>
+    <button type="button" role="tab" data-tab="check" aria-selected="false">경리 확인<span class="badge" id="pendBadge" hidden>0</span></button>
+    <button type="button" role="tab" data-tab="labor" aria-selected="false">노무비·장비 집계</button>
+    <button type="button" role="tab" data-tab="workers" aria-selected="false">근로자</button>
+    <button type="button" role="tab" data-tab="sites" aria-selected="false">현장·장비</button>
+    <button type="button" role="tab" data-tab="report" aria-selected="false">신고 자료</button>
+  </nav>
+</header>
+<main>
+  <div id="conn" class="note warn" role="status" data-k="wait">시연 데이터를 불러오는 중입니다…</div>
+  <div id="view"></div>
+  <p class="sub" style="margin:0">공무온 시제품입니다. 역할 전환은 화면 확인용이며, 실제 서비스에서는 담당자별 로그인으로 권한이 나뉩니다. 시연용 데이터(현장 3곳·근로자 6명·최근 출역)가 들어 있고, 입력한 내용은 이 브라우저(localStorage)에만 저장되어 서버로 보내지 않습니다. 상단의 「시연 데이터 초기화」로 언제든 처음 시연 상태로 돌아갑니다.</p>
+</main>
+<script>
+{
+const S = { role: '소장', tab: 'input', site: '', date: '', month: '', pick: '', draft: null, dirty: false, memo: {} };
+const D = { sites: new Map(), workers: new Map(), att: new Map(), equip: new Map(), contracts: new Map(), ready: { sites: false, workers: false, att: false } };
+let db = null;
+
+const $ = id => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+  return e;
+}
+const pad = n => String(n).padStart(2, '0');
+function today() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+function dlabel(s) { const [y, m, d] = s.split('-').map(Number); const w = new Date(y, m - 1, d).getDay(); return m + '월 ' + d + '일 (' + DOW[w] + ')'; }
+const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+const g1 = n => (Math.round(n * 10) / 10).toFixed(1);
+const STATUS = { entered: '경리 확인 대기', returned: '수정 요청', confirmed: '확정' };
+const CFG = { 야근: 0.5, 철야: 1.0 };
+const baseOf = e => e.base != null ? e.base : e.g;
+function mkEntry(base, extra, w) { const ex = base > 0 && extra ? extra : ''; return { base, extra: ex, g: base + (ex ? CFG[ex] : 0), wage: w.wage || 0, name: w.name, org: w.org || '' }; }
+const tag = e => e.g === 1 && !e.extra ? '' : '(' + g1(e.g) + (e.extra ? ' ' + e.extra : '') + ')';
+function fmtTime(iso) { const d = new Date(iso); return isNaN(d) ? '' : d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function nowStamp() { const d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function sum(doc) {
+  let n = 0, g = 0, amt = 0;
+  for (const k in (doc.entries || {})) { const e = doc.entries[k]; if (e.g > 0) { n++; g += e.g; amt += e.g * (e.wage || 0); } }
+  return { n, g, amt };
+}
+const siteName = id => (D.sites.get(id) || {}).name || '(삭제된 현장)';
+const sortBy = (arr, f) => arr.sort((a, b) => f(a) < f(b) ? -1 : f(a) > f(b) ? 1 : 0);
+const activeSites = () => sortBy([...D.sites.entries()].filter(([, s]) => s.status !== '준공'), ([, s]) => s.createdAt || '');
+const siteWorkers = sid => sortBy([...D.workers.entries()].filter(([, w]) => w.site === sid && w.active !== false), ([, w]) => w.name || '');
+const attId = (sid, date) => sid + '_' + date;
+const siteEquip = sid => sortBy([...D.equip.entries()].filter(([, q]) => q.site === sid && q.active !== false), ([, q]) => q.name || '');
+const rateText = q => (q.unit === '월' ? '월 ' : '일 ') + won(q.rate || 0);
+const eqLine = a => Object.values(a.equip || {}).filter(x => x.h > 0).map(x => x.name + ' ' + x.h + '시간').join(', ');
+
+function flash(msg, kind) {
+  const c = $('conn'); c.hidden = false; c.dataset.k = 'flash'; c.className = 'note ' + (kind || 'ok'); c.textContent = msg;
+  clearTimeout(flash.t); flash.t = setTimeout(() => { c.hidden = true; }, 4000);
+}
+
+/* ---------- role & tabs ---------- */
+function setRole(r) {
+  S.role = r;
+  for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(b.dataset.role === r));
+  render();
+}
+function setTab(t) {
+  S.tab = t;
+  for (const b of document.querySelectorAll('nav.tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === t));
+  render();
+}
+
+/* ---------- views ---------- */
+function render() {
+  const v = $('view'); v.replaceChildren();
+  if (S.tab === 'input') v.append(viewInput());
+  else if (S.tab === 'check') v.append(viewCheck());
+  else if (S.tab === 'labor') v.append(viewLabor());
+  else if (S.tab === 'workers') v.append(viewWorkers());
+  else if (S.tab === 'sites') v.append(viewSites());
+  else v.append(viewReport());
+  badge();
+}
+function refresh() {
+  badge();
+  if (S.signing) { refresh.later = true; return; }
+  if (S.tab === 'input') { refreshInput(); return; }
+  const v = $('view');
+  if (v.contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) { refresh.later = true; return; }
+  render();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (refresh.later && !$('view').contains(document.activeElement)) { refresh.later = false; refresh(); } }, 0));
+function badge() {
+  const n = [...D.att.values()].filter(a => a.status === 'entered').length;
+  const b = $('pendBadge'); b.hidden = n === 0; b.textContent = n;
+}
+
+/* 출역·작업일보 입력 */
+function loadDraft() {
+  const doc = D.att.get(attId(S.site, S.date));
+  S.draft = doc ? { entries: JSON.parse(JSON.stringify(doc.entries || {})), equip: JSON.parse(JSON.stringify(doc.equip || {})), weather: doc.weather || '맑음', work: doc.work || '', note: doc.note || '' }
+                : { entries: {}, equip: {}, weather: '맑음', work: '', note: '' };
+  S.dirty = false;
+}
+function viewInput() {
+  if (!D.ready.sites) return el('div', { class: 'card empty' }, '불러오는 중…');
+  const sites = activeSites();
+  if (!sites.length) return el('div', { class: 'card empty' }, '진행 중인 현장이 없습니다. "현장·장비"와 "근로자" 메뉴에서 현장과 근로자를 먼저 등록하세요.');
+  if (!S.site || !D.sites.has(S.site) || D.sites.get(S.site).status === '준공') { S.site = sites[0][0]; S.draft = null; }
+  if (!S.date) S.date = today();
+  if (!S.draft) loadDraft();
+  const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:14px' });
+  const siteSel = el('select', { id: 'in-site', onchange: e => { S.site = e.target.value; S.draft = null; render(); } },
+    sites.map(([id, s]) => el('option', { value: id, selected: id === S.site }, s.name)));
+  const dateIn = el('input', { id: 'in-date', type: 'date', value: S.date, max: today(), onchange: e => { if (e.target.value) { S.date = e.target.value; S.draft = null; render(); } } });
+  wrap.append(el('div', { class: 'row' },
+    el('div', { style: 'flex:1 1 100%' }, el('h1', { text: '출역·작업일보 입력' }), el('div', { class: 'sub', id: 'in-status' })),
+    el('label', { class: 'f' }, '현장', siteSel),
+    el('label', { class: 'f' }, '날짜', dateIn)));
+  wrap.append(el('div', { id: 'in-stats', class: 'stats' }));
+  wrap.append(el('div', { id: 'in-banner' }));
+  const list = el('section', { class: 'card' },
+    el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;margin-bottom:4px' },
+      el('h2', { text: '근로자별 공수', style: 'margin:0' }),
+      el('button', { type: 'button', class: 'btn', id: 'in-prev', onclick: copyPrev }, '지난 출역 불러오기')),
+    el('div', { id: 'in-list' }));
+  wrap.append(list);
+  wrap.append(el('section', { class: 'card' },
+    el('h2', { text: '장비 가동', style: 'margin:0' }),
+    el('div', { class: 'sub', style: 'margin:2px 0 4px' }, '일대 장비는 8시간을 1일로 보고 시간에 비례해 계산합니다. 월대 장비는 가동 기록만 남깁니다.'),
+    el('div', { id: 'in-eq' })));
+  const weather = el('select', { id: 'in-weather', onchange: e => { S.draft.weather = e.target.value; S.dirty = true; refreshInput(); } },
+    ['맑음', '흐림', '비', '눈'].map(w => el('option', { value: w, selected: S.draft.weather === w }, w)));
+  const work = el('textarea', { id: 'in-work', placeholder: '예) 2층 슬래브 거푸집 설치, 철근 배근 60%', oninput: e => { S.draft.work = e.target.value; S.dirty = true; } });
+  work.value = S.draft.work;
+  const note = el('textarea', { id: 'in-note', placeholder: '예) 연결부 터파기 중 우수관 노출', oninput: e => { S.draft.note = e.target.value; S.dirty = true; } });
+  note.value = S.draft.note;
+  wrap.append(el('section', { class: 'card' }, el('h2', { text: '작업일보' }),
+    el('div', { class: 'row' }, el('label', { class: 'f', style: 'flex:0 1 160px' }, '날씨', weather)),
+    el('label', { class: 'f', style: 'margin-top:10px' }, '오늘 작업', work),
+    el('label', { class: 'f', style: 'margin-top:10px' }, '특이사항', note)));
+  wrap.append(el('div', { class: 'sticky', style: 'display:flex;gap:8px' }, el('button', { type: 'button', class: 'btn pri', id: 'in-save', style: 'flex:1;min-height:52px;font-size:16.5px', onclick: () => saveDay(false) }),
+    el('button', { type: 'button', class: 'btn', id: 'in-off', style: 'flex:none;min-height:52px', onclick: () => saveDay(true) }, '오늘 휴무')));
+  setTimeout(refreshInput, 0);
+  return wrap;
+}
+function refreshInput() {
+  if (S.tab !== 'input' || !$('in-list')) { if (S.tab === 'input') render(); return; }
+  const doc = D.att.get(attId(S.site, S.date));
+  const locked = doc && doc.status === 'confirmed' && S.role === '소장';
+  // external change while not editing -> follow it
+  if (!S.dirty && doc) { const was = JSON.stringify(S.draft); loadDraft(); if (was !== JSON.stringify(S.draft)) { $('in-work').value = S.draft.work; $('in-note').value = S.draft.note; $('in-weather').value = S.draft.weather; } }
+  $('in-status').replaceChildren(...[dlabel(S.date) + ' · ', doc ? el('span', { class: 'pill ' + doc.status }, STATUS[doc.status]) : el('span', { class: 'pill none' }, '아직 저장 안 함'),
+    doc && doc.status === 'returned' && doc.returnMemo ? el('span', { style: 'margin-left:8px;color:var(--bad);font-weight:700' }, '경리 메모: ' + doc.returnMemo) : null].filter(Boolean));
+  const ws = siteWorkers(S.site);
+  const list = $('in-list'); list.replaceChildren();
+  if (!ws.length) list.append(el('div', { class: 'empty' }, '이 현장에 배정된 근로자가 없습니다. "근로자" 메뉴에서 등록하세요.'));
+  for (const [id, w] of ws) {
+    const e = S.draft.entries[id], base = e ? baseOf(e) : null, ex = e ? (e.extra || '') : '';
+    const mk = (val, label, cls) => el('button', { type: 'button', class: cls, 'aria-pressed': String(base === val), disabled: locked, 'aria-label': w.name + ' ' + label,
+      onclick: () => { if (base === val) delete S.draft.entries[id]; else S.draft.entries[id] = mkEntry(val, ex, w); S.dirty = true; refreshInput(); } }, label);
+    const mx = name => el('button', { type: 'button', class: 'ex', 'aria-pressed': String(ex === name), disabled: !!locked || !(base > 0), 'aria-label': w.name + ' ' + name,
+      onclick: () => { S.draft.entries[id] = mkEntry(base, ex === name ? '' : name, w); S.dirty = true; refreshInput(); } }, name + ' +' + g1(CFG[name]));
+    list.append(el('div', { class: 'w' },
+      el('div', { class: 'who' }, el('div', { class: 'nm', text: w.name + (e && e.g > 0 ? ' · ' + g1(e.g) + '공수' : '') }), el('div', { class: 'jb', text: [w.job, w.org, w.wage ? won(w.wage) : ''].filter(Boolean).join(' · ') }), contractOf(id, S.site) ? null : el('div', { class: 'jb', style: 'color:var(--bad);font-weight:700' }, '근로계약서 없음')),
+      el('div', { class: 'btns' },
+        el('div', { class: 'opts', role: 'group', 'aria-label': w.name + ' 기본 공수' }, mk(1, '1.0'), mk(0.5, '0.5'), mk(0, '결근', 'ab')),
+        el('div', { class: 'opts', role: 'group', 'aria-label': w.name + ' 야근·철야' }, mx('야근'), mx('철야')))));
+  }
+  S.draft.equip = S.draft.equip || {};
+  const eqBox = $('in-eq'); eqBox.replaceChildren();
+  const eqs = siteEquip(S.site);
+  if (!eqs.length) eqBox.append(el('div', { class: 'empty' }, '이 현장에 등록된 장비가 없습니다.'));
+  for (const [qid, q] of eqs) {
+    const h = S.draft.equip[qid] ? S.draft.equip[qid].h : 0;
+    const setH = v => { if (v <= 0) delete S.draft.equip[qid]; else S.draft.equip[qid] = { h: v, name: q.name, vendor: q.vendor || '', unit: q.unit, rate: q.rate || 0 }; S.dirty = true; refreshInput(); };
+    eqBox.append(el('div', { class: 'w' },
+      el('div', { class: 'who' }, el('div', { class: 'nm', text: q.name }), el('div', { class: 'jb', text: [q.vendor, rateText(q)].filter(Boolean).join(' · ') })),
+      el('div', { class: 'opts', role: 'group', 'aria-label': q.name + ' 가동 시간' },
+        el('button', { type: 'button', disabled: !!locked || h <= 0, 'aria-label': q.name + ' 1시간 줄이기', onclick: () => setH(h - 1) }, '−'),
+        el('button', { type: 'button', 'aria-pressed': String(h > 0), disabled: !!locked, 'aria-label': q.name + ' 8시간', onclick: () => setH(h === 8 ? 0 : 8), style: 'min-width:76px' }, h > 0 ? h + '시간' : '미가동'),
+        el('button', { type: 'button', disabled: !!locked || h >= 24, 'aria-label': q.name + ' 1시간 늘리기', onclick: () => setH(h + 1) }, '+'))));
+  }
+  const s = sum(S.draft);
+  const absent = Object.values(S.draft.entries).filter(e => e.g === 0).length;
+  $('in-stats').replaceChildren(
+    el('div', { class: 'stat' }, el('span', null, '출역'), el('b', null, s.n + '명')),
+    el('div', { class: 'stat' }, el('span', null, '공수'), el('b', null, g1(s.g))),
+    el('div', { class: 'stat' }, el('span', null, '야근·철야'), el('b', null, Object.values(S.draft.entries).filter(e => e.extra).length + '명')),
+    el('div', { class: 'stat' }, el('span', null, '결근'), el('b', null, absent + '명')),
+    el('div', { class: 'stat' }, el('span', null, '노무비'), el('b', null, won(s.amt))));
+  const banner = $('in-banner'); banner.replaceChildren();
+  if (locked) banner.append(el('div', { class: 'note ok' }, '본사 경리가 확정한 날입니다. 고칠 내용이 있으면 경리에게 요청하세요.'));
+  else if (S.dirty && doc) banner.append(el('div', { class: 'note warn' }, '저장하지 않은 변경이 있습니다.'));
+  const btn = $('in-save');
+  btn.disabled = !!locked || s.n + absent + Object.keys(S.draft.equip).length === 0;
+  btn.textContent = locked ? '확정됨 (수정 불가)' : (doc ? '다시 저장' : '저장') + ' (' + s.n + '명 · ' + g1(s.g) + '공수)';
+  for (const id of ['in-work', 'in-note', 'in-weather']) $(id).disabled = !!locked;
+  $('in-prev').disabled = !!locked;
+  $('in-off').disabled = !!locked;
+}
+function copyPrev() {
+  const prev = [...D.att.values()].filter(a => a.site === S.site && a.date < S.date).sort((a, b) => a.date < b.date ? 1 : -1)[0];
+  if (!prev) { flash('이 현장의 이전 출역 기록이 없습니다.', 'warn'); return; }
+  S.draft.entries = {};
+  for (const [id, w] of siteWorkers(S.site)) { const e = prev.entries && prev.entries[id]; if (e && baseOf(e) > 0) S.draft.entries[id] = mkEntry(baseOf(e), '', w); }
+  S.draft.equip = {};
+  for (const [qid, q] of siteEquip(S.site)) { const x = prev.equip && prev.equip[qid]; if (x && x.h > 0) S.draft.equip[qid] = { h: x.h, name: q.name, vendor: q.vendor || '', unit: q.unit, rate: q.rate || 0 }; }
+  S.dirty = true; refreshInput(); flash(dlabel(prev.date) + ' 명단을 불러왔습니다. 바뀐 사람만 누르세요.');
+}
+async function saveDay(off) {
+  if (!db) return;
+  const id = attId(S.site, S.date), doc = D.att.get(id);
+  if (doc && doc.status === 'confirmed' && S.role === '소장') return;
+  const btn = $('in-save'); btn.disabled = true; btn.textContent = '저장 중…';
+  const hist = (doc && doc.history || []).slice(-19);
+  hist.push({ at: nowStamp(), who: S.role, act: doc ? '수정 저장' : '입력' });
+  const body = { site: S.site, date: S.date, entries: off ? {} : S.draft.entries, equip: off ? {} : (S.draft.equip || {}), off: !!off, weather: S.draft.weather, work: off ? '작업 없음 (휴무)' : S.draft.work.trim(), note: S.draft.note.trim(),
+    status: doc && doc.status === 'confirmed' ? 'confirmed' : 'entered', returnMemo: '', history: hist, updatedAt: new Date().toISOString() };
+  try { await db.collection('att').doc(id).set(body); S.dirty = false; flash('저장했습니다 · 본사 경리 확인 후 노무비가 확정됩니다.'); }
+  catch (e) { flash('저장하지 못했습니다 (' + (e && e.code || '오류') + '). 잠시 후 다시 눌러 주세요.', 'bad'); }
+  refreshInput();
+}
+
+/* 경리 확인 */
+function viewCheck() {
+  const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:14px' });
+  const pend = [...D.att.entries()].filter(([, a]) => a.status !== 'confirmed').sort((a, b) => a[1].date < b[1].date ? 1 : -1);
+  const done = [...D.att.entries()].filter(([, a]) => a.status === 'confirmed').sort((a, b) => a[1].date < b[1].date ? 1 : -1).slice(0, 8);
+  const isAcc = S.role === '경리';
+  wrap.append(el('div', null, el('h1', { text: '경리 확인' }), el('div', { class: 'sub', text: isAcc ? '소장이 입력한 출역을 검토해 확정하세요. 확정되면 노무비에 반영되고 소장은 고칠 수 없습니다.' : '현장소장 보기입니다. 확정·수정 요청은 본사 경리만 할 수 있습니다.' })));
+  const al = alerts();
+  if (al.length) wrap.append(el('section', { class: 'card' }, el('h2', { text: '점검 알림 ' + al.length + '건' }),
+    el('ul', { style: 'margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px' }, al.map(([k, m]) => el('li', { style: 'color:var(--' + k + ');font-weight:600' }, m)))));
+  if (!pend.length) wrap.append(el('div', { class: 'card empty' }, '확인할 출역이 없습니다.'));
+  for (const [id, a] of pend) wrap.append(dayCard(id, a, isAcc, false));
+  if (done.length) {
+    wrap.append(el('h2', { text: '최근 확정', style: 'margin:8px 0 0' }));
+    for (const [id, a] of done) wrap.append(dayCard(id, a, isAcc, true));
+  }
+  return wrap;
+}
+function dayCard(id, a, isAcc, confirmed) {
+  const s = sum(a);
+  const names = Object.values(a.entries || {}).filter(e => e.g > 0).map(e => e.name + tag(e)).join(', ');
+  const card = el('section', { class: 'card' },
+    el('div', { class: 'row', style: 'justify-content:space-between;align-items:center' },
+      el('div', null, el('b', { style: 'font-size:16.5px' }, siteName(a.site) + ' · ' + dlabel(a.date)), ' ', el('span', { class: 'pill ' + a.status }, STATUS[a.status])),
+      el('b', null, s.n + '명 · ' + g1(s.g) + '공수 · ' + won(s.amt))),
+    el('div', { class: 'sub', style: 'margin-top:6px' }, names || '출역 없음'),
+    a.work ? el('div', { style: 'margin-top:6px;font-size:14.5px' }, '작업: ' + a.work + (a.weather ? ' (' + a.weather + ')' : '')) : null,
+    eqLine(a) ? el('div', { style: 'margin-top:2px;font-size:14.5px' }, '장비: ' + eqLine(a)) : null,
+    a.note ? el('div', { style: 'margin-top:2px;font-size:14.5px' }, '특이사항: ' + a.note) : null,
+    a.returnMemo ? el('div', { style: 'margin-top:4px;font-size:14px;color:var(--bad);font-weight:700' }, '수정 요청: ' + a.returnMemo) : null,
+    el('ul', { class: 'hist' }, (a.history || []).slice(-4).map(h => el('li', null, h.at + ' ' + h.who + ' ' + h.act))));
+  if (isAcc) {
+    const act = el('div', { class: 'row', style: 'margin-top:10px' });
+    if (!confirmed) {
+      const memo = el('input', { id: 'memo-' + id, placeholder: '수정 요청 사유 (예: 김○○ 0.5공수 확인)', value: S.memo[id] || '', oninput: e => { S.memo[id] = e.target.value; } });
+      act.append(el('button', { type: 'button', class: 'btn pri', onclick: () => setStatus(id, a, 'confirmed', '확정') }, '확정'),
+        el('div', { style: 'flex:1 1 220px' }, memo),
+        el('button', { type: 'button', class: 'btn', onclick: () => { const m = (S.memo[id] || '').trim(); if (!m) { flash('수정 요청 사유를 적어 주세요.', 'warn'); memo.focus(); return; } setStatus(id, a, 'returned', '수정 요청: ' + m, m); } }, '수정 요청'));
+    } else {
+      act.append(el('button', { type: 'button', class: 'btn', onclick: () => setStatus(id, a, 'entered', '확정 해제') }, '확정 해제 (다시 검토)'));
+    }
+    card.append(act);
+  }
+  return card;
+}
+async function setStatus(id, a, status, act, memo) {
+  if (!db || S.role !== '경리') return;
+  const hist = (a.history || []).slice(-19); hist.push({ at: nowStamp(), who: '경리', act });
+  try { await db.collection('att').doc(id).update({ status, returnMemo: memo || '', history: hist, updatedAt: new Date().toISOString() }); delete S.memo[id]; flash(status === 'confirmed' ? '확정했습니다.' : status === 'returned' ? '소장에게 수정을 요청했습니다.' : '확정을 해제했습니다.'); }
+  catch (e) { flash('처리하지 못했습니다 (' + (e && e.code || '오류') + ').', 'bad'); }
+}
+
+/* 노무비 집계 */
+function viewLabor() {
+  if (!S.month) S.month = today().slice(0, 7);
+  const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:14px' });
+  const mon = el('input', { id: 'lb-month', type: 'month', value: S.month, onchange: e => { if (e.target.value) { S.month = e.target.value; S.pick = ''; render(); } } });
+  wrap.append(el('div', { class: 'row' }, el('div', { style: 'flex:1 1 300px' }, el('h1', { text: '노무비·장비 집계' }), el('div', { class: 'sub', text: '확정된 출역만 합산합니다. 일당은 저장 당시 금액입니다.' })), el('label', { class: 'f', style: 'flex:0 1 200px' }, '월', mon)));
+  const docs = [...D.att.values()].filter(a => (a.date || '').slice(0, 7) === S.month);
+  const per = new Map(); let pendAmt = 0, pendDays = 0;
+  for (const a of docs) for (const wid in (a.entries || {})) {
+    const e = a.entries[wid]; if (!(e.g > 0)) continue;
+    if (a.status !== 'confirmed') { pendAmt += e.g * (e.wage || 0); pendDays++; continue; }
+    const p = per.get(wid) || { name: e.name, days: 0, g: 0, amt: 0, ot: 0, night: 0, sites: new Set() };
+    if (e.extra === '야근') p.ot++; else if (e.extra === '철야') p.night++;
+    p.days++; p.g += e.g; p.amt += e.g * (e.wage || 0); p.sites.add(siteName(a.site)); per.set(wid, p);
+  }
+  const rows = [...per.entries()].sort((a, b) => b[1].amt - a[1].amt);
+  const tot = rows.reduce((t, [, p]) => ({ d: t.d + p.days, g: t.g + p.g, a: t.a + p.amt }), { d: 0, g: 0, a: 0 });
+  wrap.append(el('div', { class: 'stats' },
+    el('div', { class: 'stat' }, el('span', null, '확정 노무비'), el('b', null, won(tot.a))),
+    el('div', { class: 'stat' }, el('span', null, '근로자'), el('b', null, rows.length + '명')),
+    el('div', { class: 'stat' }, el('span', null, '총 공수'), el('b', null, g1(tot.g))),
+    el('div', { class: 'stat' }, el('span', null, '미확정 (확인 대기)'), el('b', null, won(pendAmt)))));
+  const card = el('section', { class: 'card', style: 'padding:0;overflow:hidden' });
+  if (!rows.length) card.append(el('div', { class: 'empty' }, pendDays ? '확정된 출역이 없습니다. 경리 확인 메뉴에서 확정하면 여기에 합산됩니다.' : '이 달의 출역이 없습니다.'));
+  else card.append(el('div', { class: 'scroll' }, el('table', null,
+    el('thead', null, el('tr', null, el('th', { scope: 'col' }, '근로자'), el('th', { scope: 'col' }, '현장'), el('th', { scope: 'col', class: 'n' }, '출근일'), el('th', { scope: 'col', class: 'n' }, '야근·철야'), el('th', { scope: 'col', class: 'n' }, '공수'), el('th', { scope: 'col', class: 'n' }, '노무비'))),
+    el('tbody', null, rows.map(([wid, p]) => el('tr', { class: 'click', tabindex: '0', onclick: () => { S.pick = wid; render(); }, onkeydown: e => { if (e.key === 'Enter') { S.pick = wid; render(); } } },
+      el('td', null, el('b', null, p.name)), el('td', null, [...p.sites].join(', ')), el('td', { class: 'n' }, p.days + '일'), el('td', { class: 'n' }, p.ot + p.night ? (p.ot ? '야근 ' + p.ot : '') + (p.ot && p.night ? ' · ' : '') + (p.night ? '철야 ' + p.night : '') : '—'), el('td', { class: 'n' }, g1(p.g)), el('td', { class: 'n' }, won(p.amt))))),
+    el('tfoot', null, el('tr', null, el('td', null, '합계'), el('td'), el('td', { class: 'n' }, tot.d + '일'), el('td'), el('td', { class: 'n' }, g1(tot.g)), el('td', { class: 'n' }, won(tot.a)))))));
+  wrap.append(card);
+  wrap.append(orgSettle(docs));
+  const pickId = S.pick || (rows[0] && rows[0][0]);
+  if (pickId) wrap.append(calendar(pickId, docs));
+  wrap.append(equipSettle(docs));
+  return wrap;
+}
+function calendar(wid, docs) {
+  const [y, m] = S.month.split('-').map(Number);
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  const byDay = {}; let name = (D.workers.get(wid) || {}).name || '';
+  for (const a of docs) { const e = a.entries && a.entries[wid]; if (e && e.g > 0) { const d = Number(a.date.slice(8)); byDay[d] = { g: (byDay[d] ? byDay[d].g : 0) + e.g, pend: a.status !== 'confirmed' || (byDay[d] && byDay[d].pend), site: siteName(a.site) }; name = name || e.name; } }
+  const grid = el('div', { class: 'cal' }, DOW.map(d => el('div', { class: 'h' }, d)));
+  for (let i = 0; i < first; i++) grid.append(el('div'));
+  for (let d = 1; d <= days; d++) {
+    const x = byDay[d];
+    const cls = 'd' + (x ? (x.g > 1 ? ' over' : x.g >= 1 ? ' on' : ' half') + (x.pend ? ' pend' : '') : '');
+    grid.append(el('div', { class: cls, title: x ? x.site + ' ' + g1(x.g) + '공수' + (x.pend ? ' (미확정)' : '') : '' }, el('span', null, d), el('span', null, x ? g1(x.g) : '')));
+  }
+  return el('section', { class: 'card' }, el('h2', { text: name + ' · ' + m + '월 출근 달력' }),
+    el('div', { class: 'sub', style: 'margin-bottom:10px' }, '진한 주황 야근·철야 (1공수 초과) · 주황 1공수 · 연한 주황 0.5공수 · 점선은 아직 확정 전'), grid);
+}
+
+/* 장비 정산 · 소속별 정산 */
+function equipSettle(docs) {
+  const per = new Map(); let pend = 0;
+  for (const a of docs) for (const qid in (a.equip || {})) {
+    const x = a.equip[qid]; if (!(x.h > 0)) continue;
+    const cost = x.unit === '월' ? 0 : (x.rate || 0) * x.h / 8;
+    if (a.status !== 'confirmed') { pend += cost; continue; }
+    const p = per.get(qid) || { name: x.name, vendor: x.vendor, unit: x.unit, rate: x.rate, days: 0, h: 0, amt: 0, sites: new Set() };
+    p.days++; p.h += x.h; p.amt += cost; p.sites.add(siteName(a.site)); per.set(qid, p);
+  }
+  for (const p of per.values()) if (p.unit === '월') p.amt = p.rate || 0;
+  const rows = [...per.values()].sort((a, b) => b.amt - a.amt), total = rows.reduce((t, p) => t + p.amt, 0);
+  const card = el('section', { class: 'card', style: 'padding:0;overflow:hidden' },
+    el('div', { style: 'padding:14px 16px 4px' }, el('h2', { text: '장비 대여대금 (확정분)', style: 'margin:0' }),
+      el('div', { class: 'sub' }, '일대: 단가 × 가동시간 ÷ 8 · 월대: 월 단가' + (pend ? ' · 확인 대기 ' + won(pend) + ' 별도' : ''))));
+  if (!rows.length) card.append(el('div', { class: 'empty' }, '확정된 장비 가동 기록이 없습니다.'));
+  else card.append(el('div', { class: 'scroll' }, el('table', null,
+    el('thead', null, el('tr', null, ['장비', '임대업체', '현장', '단가', '가동일', '시간', '대여대금'].map((h, i) => el('th', { scope: 'col', class: i >= 4 ? 'n' : null }, h)))),
+    el('tbody', null, rows.map(p => el('tr', null, el('td', null, el('b', null, p.name)), el('td', null, p.vendor || '—'), el('td', null, [...p.sites].join(', ')), el('td', null, rateText(p)),
+      el('td', { class: 'n' }, p.days + '일'), el('td', { class: 'n' }, p.h + '시간'), el('td', { class: 'n' }, won(p.amt))))),
+    el('tfoot', null, el('tr', null, el('td', null, '합계'), el('td'), el('td'), el('td'), el('td'), el('td'), el('td', { class: 'n' }, won(total)))))));
+  return card;
+}
+function orgSettle(docs) {
+  const per = new Map();
+  for (const a of docs) {
+    if (a.status !== 'confirmed') continue;
+    for (const wid in (a.entries || {})) {
+      const e = a.entries[wid]; if (!(e.g > 0)) continue;
+      const org = e.org || (D.workers.get(wid) || {}).org || '미지정';
+      const p = per.get(org) || { people: new Set(), days: 0, g: 0, amt: 0 };
+      p.people.add(wid); p.days++; p.g += e.g; p.amt += e.g * (e.wage || 0); per.set(org, p);
+    }
+  }
+  const rows = [...per.entries()].sort((a, b) => b[1].amt - a[1].amt);
+  const card = el('section', { class: 'card', style: 'padding:0;overflow:hidden' },
+    el('div', { style: 'padding:14px 16px 4px' }, el('h2', { text: '소속별 정산 (직영·소개업소)', style: 'margin:0' }),
+      el('div', { class: 'sub' }, '소개업소별 근로자 임금 합계입니다. 소개수수료는 업소와 약정한 비율로 따로 계산합니다.')));
+  if (!rows.length) card.append(el('div', { class: 'empty' }, '확정된 출역이 없습니다.'));
+  else card.append(el('div', { class: 'scroll' }, el('table', null,
+    el('thead', null, el('tr', null, ['소속', '인원', '연인원', '공수', '노무비'].map((h, i) => el('th', { scope: 'col', class: i ? 'n' : null }, h)))),
+    el('tbody', null, rows.map(([org, p]) => el('tr', null, el('td', null, el('b', null, org)), el('td', { class: 'n' }, p.people.size + '명'), el('td', { class: 'n' }, p.days + '일'),
+      el('td', { class: 'n' }, g1(p.g)), el('td', { class: 'n' }, won(p.amt))))))));
+  return card;
+}
+
+/* 근로자 (누적 이력 · 서류 · 근로계약) */
+function workerHistory() {
+  const h = new Map();
+  for (const a of D.att.values()) {
+    if (a.status !== 'confirmed') continue;
+    for (const wid in (a.entries || {})) {
+      const e = a.entries[wid]; if (!(e.g > 0)) continue;
+      const p = h.get(wid) || { days: 0, g: 0, last: '', sites: new Map() };
+      p.days++; p.g += e.g; if (a.date > p.last) p.last = a.date;
+      p.sites.set(a.site, (p.sites.get(a.site) || 0) + 1); h.set(wid, p);
+    }
+  }
+  return h;
+}
+const contractOf = (wid, sid) => [...D.contracts.values()].filter(c => c.worker === wid && c.site === sid).sort((a, b) => a.signedAt < b.signedAt ? 1 : -1)[0];
+const docsOk = w => !!(w.edu && w.idc && w.bank) && !(w.foreign && (!w.visaUntil || w.visaUntil < today()));
+function viewWorkers() {
+  const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:14px' });
+  wrap.append(el('div', null, el('h1', { text: '근로자' }), el('div', { class: 'sub', text: '회사의 근로자 명부입니다. 현장이 바뀌거나 퇴사해도 지우지 않고 출근 이력이 계속 쌓입니다.' })));
+  const sites = sortBy([...D.sites.entries()].filter(([, s]) => s.status !== '준공'), ([, s]) => s.createdAt || '');
+  const f = {
+    name: el('input', { id: 'wk-name', placeholder: '홍길동' }), job: el('input', { id: 'wk-job', placeholder: '형틀목공' }),
+    org: el('input', { id: 'wk-org', placeholder: '직영 또는 소개업소명' }),
+    wage: el('input', { id: 'wk-wage', type: 'number', inputmode: 'numeric', min: '0', step: '1000', placeholder: '230000' }),
+    site: el('select', { id: 'wk-site' }, sites.map(([id, s]) => el('option', { value: id }, s.name))),
+    foreign: el('select', { id: 'wk-foreign' }, el('option', { value: '' }, '내국인'), el('option', { value: '1' }, '외국인'))
+  };
+  wrap.append(el('form', { class: 'card', onsubmit: async e => { e.preventDefault(); const n = f.name.value.trim(); if (!n || !f.site.value || !db) { flash('이름과 현장을 입력하세요.', 'warn'); return; }
+      const dup = [...D.workers.values()].find(w => w.name === n && w.job === f.job.value.trim());
+      if (dup && !f.name.dataset.ok) { f.name.dataset.ok = '1'; flash('같은 이름·직종의 근로자가 이미 있습니다. 다른 사람이면 한 번 더 누르세요.', 'warn'); return; }
+      try { await db.collection('workers').add({ name: n, job: f.job.value.trim(), org: f.org.value.trim() || '직영', wage: Number(f.wage.value) || 0, site: f.site.value, foreign: !!f.foreign.value,
+          edu: false, idc: false, bank: false, visaUntil: '', active: true, createdAt: new Date().toISOString() });
+        for (const k of ['name', 'job', 'org', 'wage']) f[k].value = ''; delete f.name.dataset.ok; flash('근로자를 등록했습니다. 서류와 근로계약은 아래 목록에서 처리하세요.'); }
+      catch (er) { flash('등록하지 못했습니다.', 'bad'); } } },
+    el('h2', { text: '근로자 등록' }),
+    el('div', { class: 'row' }, el('label', { class: 'f' }, '이름', f.name), el('label', { class: 'f' }, '직종', f.job), el('label', { class: 'f' }, '소속', f.org),
+      el('label', { class: 'f' }, '일당 (원)', f.wage), el('label', { class: 'f' }, '현장', f.site), el('label', { class: 'f' }, '국적', f.foreign), el('button', { class: 'btn dark', type: 'submit' }, '근로자 추가'))));
+  const hist = workerHistory();
+  const q = el('input', { id: 'wk-q', type: 'search', placeholder: '이름·직종·소속 검색', value: S.q || '', oninput: e => { S.q = e.target.value; drawList(); } });
+  const showOld = el('select', { id: 'wk-show', 'aria-label': '표시할 근로자', onchange: e => { S.showOld = e.target.value; drawList(); } },
+    el('option', { value: '', selected: !S.showOld }, '재직 중'), el('option', { value: 'all', selected: S.showOld === 'all' }, '퇴사 포함 전체'));
+  const listBox = el('div');
+  wrap.append(el('section', { class: 'card', style: 'padding:0;overflow:hidden' },
+    el('div', { class: 'row', style: 'padding:14px 16px' }, el('label', { class: 'f', style: 'flex:3 1 220px' }, '검색', q), el('label', { class: 'f' }, '보기', showOld)), listBox));
+  function drawList() {
+    const kw = (S.q || '').trim();
+    const ws = sortBy([...D.workers.entries()].filter(([, w]) => (S.showOld === 'all' || w.active !== false) && (!kw || [w.name, w.job, w.org].join(' ').includes(kw))), ([, w]) => w.name || '');
+    listBox.replaceChildren();
+    if (!ws.length) { listBox.append(el('div', { class: 'empty' }, kw ? '찾는 근로자가 없습니다.' : '등록된 근로자가 없습니다.')); return; }
+    listBox.append(el('div', { class: 'scroll' }, el('table', null,
+      el('thead', null, el('tr', null, ['이름', '직종 · 소속', '일당', '배정 현장', '누적 출근', '마지막 출근', '서류', '근로계약'].map((h, i) => el('th', { scope: 'col', class: i === 2 || i === 4 ? 'n' : null }, h)))),
+      el('tbody', null, ws.map(([id, w]) => {
+        const hs = hist.get(id), con = w.site ? contractOf(id, w.site) : null;
+        return el('tr', { class: 'click', tabindex: '0', onclick: () => { S.pickW = id; render(); }, onkeydown: e => { if (e.key === 'Enter') { S.pickW = id; render(); } }, style: w.active === false ? 'opacity:.55' : null },
+          el('td', null, el('b', null, w.name), w.active === false ? ' (퇴사)' : '', w.foreign ? el('span', { class: 'pill none', style: 'margin-left:6px' }, '외국인') : null),
+          el('td', null, (w.job || '—') + ' · ' + (w.org || '—')), el('td', { class: 'n' }, w.wage ? won(w.wage) : '—'), el('td', null, w.site ? siteName(w.site) : '—'),
+          el('td', { class: 'n' }, hs ? hs.days + '일 · ' + hs.sites.size + '개 현장' : '—'), el('td', null, hs ? dlabel(hs.last) : '—'),
+          el('td', null, docsOk(w) ? el('span', { class: 'pill confirmed' }, '완비') : el('span', { class: 'pill returned' }, '미비')),
+          el('td', null, con ? el('span', { class: 'pill confirmed' }, '서명 완료') : el('span', { class: 'pill returned' }, '없음')));
+      })))));
+  }
+  drawList();
+  if (S.pickW && D.workers.has(S.pickW)) wrap.append(workerDetail(S.pickW, hist.get(S.pickW)));
+  return wrap;
+}
+function workerDetail(id, hs) {
+  const w = D.workers.get(id), isAcc = S.role === '경리';
+  const box = el('section', { class: 'card', id: 'wk-detail', style: 'display:flex;flex-direction:column;gap:14px;border:2px solid var(--or)' });
+  box.append(el('div', { class: 'row', style: 'justify-content:space-between;align-items:center' },
+    el('h2', { text: w.name + ' · ' + (w.job || '') + ' · ' + (w.org || ''), style: 'margin:0' }),
+    el('button', { type: 'button', class: 'btn', onclick: async () => { try { await db.collection('workers').doc(id).update({ active: w.active === false }); flash(w.active === false ? '재직으로 되돌렸습니다.' : '퇴사 처리했습니다. 이력은 그대로 남습니다.'); } catch (er) { flash('바꾸지 못했습니다.', 'bad'); } } },
+      w.active === false ? '재직으로 되돌리기' : '퇴사 처리')));
+  const siteRows = hs ? [...hs.sites.entries()].map(([sid, n]) => siteName(sid) + ' ' + n + '일').join(' · ') : '아직 확정된 출근이 없습니다.';
+  box.append(el('div', null, el('b', null, '누적 이력 '), el('span', { class: 'sub' }, hs ? '확정 ' + hs.days + '일 · ' + g1(hs.g) + '공수 — ' + siteRows : siteRows)));
+  // 서류
+  const ck = (key, label) => el('label', { style: 'display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px' },
+    el('input', { type: 'checkbox', id: 'doc-' + key + '-' + id, checked: !!w[key], style: 'width:22px;min-height:22px', onchange: async e => { try { await db.collection('workers').doc(id).update({ [key]: e.target.checked }); } catch (er) { flash('저장하지 못했습니다.', 'bad'); } } }), label);
+  const visa = el('input', { type: 'date', id: 'doc-visa-' + id, value: w.visaUntil || '', onchange: async e => { try { await db.collection('workers').doc(id).update({ visaUntil: e.target.value }); } catch (er) { flash('저장하지 못했습니다.', 'bad'); } } });
+  box.append(el('div', null, el('b', null, '서류 확인'),
+    el('div', { class: 'row', style: 'align-items:center;gap:4px 18px' }, ck('edu', '기초안전보건교육 이수증'), ck('idc', '신분증 확인'), ck('bank', '통장 사본 확인'),
+      w.foreign ? el('label', { class: 'f', style: 'flex:0 1 200px' }, '체류 만료일', visa) : null),
+    el('div', { class: 'sub' }, '신분증·통장 사본 파일은 정식 서비스에서 암호화해 보관합니다. 시제품은 확인 여부만 기록합니다.')));
+  // 근로계약
+  const sid = w.site, con = sid ? contractOf(id, sid) : null;
+  const cbox = el('div', null, el('b', null, '근로계약 · ' + (sid ? siteName(sid) : '현장 미배정')));
+  if (con) {
+    const img = el('img', { alt: w.name + ' 서명', style: 'height:70px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:6px' });
+    if (typeof con.sig === 'string' && con.sig.startsWith('data:image/png;base64,')) img.src = con.sig;
+    cbox.append(el('div', { class: 'sub' }, '서명 ' + fmtTime(con.signedAt) + ' · ' + con.method + ' · 일당 ' + won(con.wage) + ' · ' + con.hours + ' · 임금 지급 ' + con.payday), img);
+  } else if (sid) {
+    const hours = el('input', { id: 'ct-hours', value: '08:00~17:00 (휴게 1시간)' }), pay = el('input', { id: 'ct-pay', value: '매월 10일 (전월분)' });
+    const agree = el('input', { type: 'checkbox', id: 'ct-agree', style: 'width:22px;min-height:22px' });
+    const sp = sigPad();
+    cbox.append(el('div', { class: 'sub', style: 'margin:2px 0 8px' }, '근로자가 소장 휴대폰 화면에서 조건을 읽고 직접 서명합니다. 서명본은 근로자에게 문자로 보내는 것을 전제로 합니다.'),
+      el('div', { class: 'row' }, el('label', { class: 'f' }, '일당', el('input', { value: won(w.wage || 0), disabled: true })), el('label', { class: 'f' }, '근로시간', hours), el('label', { class: 'f' }, '임금 지급일', pay)),
+      el('div', { class: 'sub', style: 'margin-top:8px' }, '계약기간: 해당 현장 공사 기간 중 일용 · 연장·야간 근로 시 회사 공수 기준(야근 +' + g1(CFG.야근) + ', 철야 +' + g1(CFG.철야) + ')에 따라 지급'),
+      el('div', { style: 'margin-top:8px' }, sp.c),
+      el('label', { style: 'display:flex;align-items:center;gap:8px;min-height:44px' }, agree, '근로자 본인이 위 근로조건을 확인했습니다'),
+      el('div', { class: 'row' },
+        el('button', { type: 'button', class: 'btn', onclick: () => sp.clear() }, '서명 지우기'),
+        el('button', { type: 'button', class: 'btn pri', onclick: async () => {
+          if (!sp.has()) { flash('근로자 서명을 받아 주세요.', 'warn'); return; }
+          if (!agree.checked) { flash('근로조건 확인에 체크해 주세요.', 'warn'); return; }
+          try { await db.collection('contracts').add({ worker: id, site: sid, name: w.name, wage: w.wage || 0, hours: hours.value.trim(), payday: pay.value.trim(), method: '대면 서명 (' + S.role + ' 휴대폰)', sig: sp.data(), signedAt: new Date().toISOString() });
+            S.signing = false; flash('근로계약서 서명을 저장했습니다.'); } catch (er) { flash('저장하지 못했습니다 (' + (er && er.code || '오류') + ').', 'bad'); } } }, '서명 저장'),
+        el('button', { type: 'button', class: 'btn', disabled: true, title: '정식 서비스에서 제공' }, '카카오톡 링크로 보내기 (정식 서비스)')));
+  }
+  box.append(cbox);
+  return box;
+}
+function sigPad() {
+  const c = el('canvas', { width: '600', height: '180', 'aria-label': '서명란', style: 'width:100%;max-width:600px;height:150px;border:1px dashed var(--line2);border-radius:10px;background:#fff;touch-action:none;display:block' });
+  const ctx = c.getContext('2d'); let on = false, has = false;
+  const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.addEventListener('pointerdown', e => { on = true; has = true; S.signing = true; c.setPointerCapture(e.pointerId); const [x, y] = pos(e); ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.moveTo(x, y); });
+  c.addEventListener('pointermove', e => { if (!on) return; const [x, y] = pos(e); ctx.lineTo(x, y); ctx.stroke(); });
+  const end = () => { on = false; };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  return { c, has: () => has, clear: () => { ctx.clearRect(0, 0, c.width, c.height); has = false; S.signing = false; refreshLater(); }, data: () => c.toDataURL('image/png') };
+}
+function refreshLater() { if (refresh.later) { refresh.later = false; refresh(); } }
+
+/* 현장·장비·이용료 */
+function fee() {
+  const act = [...D.sites.values()].filter(s => s.status === '진행').length, sleep = [...D.sites.values()].filter(s => s.status === '휴면').length;
+  const base = act <= 1 && !sleep ? 10 : 15, extra = Math.max(0, act - 2);
+  return { act, sleep, base, extra, total: base + extra * 5 + sleep * 3 };
+}
+function viewSites() {
+  const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:14px' });
+  const fe = fee();
+  wrap.append(el('div', null, el('h1', { text: '현장·장비' }), el('div', { class: 'sub', text: '현장 상태가 이용료를 정합니다. 준공 처리하면 다음 달부터 추가 요금이 빠집니다.' })));
+  wrap.append(el('div', { class: 'stats' },
+    el('div', { class: 'stat' }, el('span', null, '진행 현장'), el('b', null, fe.act + '개소')),
+    el('div', { class: 'stat' }, el('span', null, '휴면 현장'), el('b', null, fe.sleep + '개소')),
+    el('div', { class: 'stat' }, el('span', null, '이번 달 이용료 (부가세 별도)'), el('b', null, fe.total + '만 원')),
+    el('div', { class: 'stat' }, el('span', null, '계산'), el('b', { style: 'font-size:15px;line-height:1.4' }, (fe.base === 10 ? '1개소 요금 10만' : '기본 15만 (2개소 포함)') + (fe.extra ? ' + 추가 ' + fe.extra + '×5만' : '') + (fe.sleep ? ' + 휴면 ' + fe.sleep + '×3만' : '')))));
+  const isAcc = S.role === '경리';
+  const cOt = el('input', { id: 'cfg-ot', type: 'number', min: '0', max: '3', step: '0.25', value: String(CFG.야근), disabled: !isAcc });
+  const cNight = el('input', { id: 'cfg-night', type: 'number', min: '0', max: '3', step: '0.25', value: String(CFG.철야), disabled: !isAcc });
+  wrap.append(el('form', { class: 'card', onsubmit: async e => { e.preventDefault(); if (!db || !isAcc) return;
+      const ot = Number(cOt.value), night = Number(cNight.value);
+      if (!(ot > 0 && ot <= 3 && night > 0 && night <= 3)) { flash('0보다 크고 3 이하인 공수로 적어 주세요.', 'warn'); return; }
+      try { await db.doc('config/main').set({ ot, night, updatedAt: new Date().toISOString() }); flash('공수 기준을 저장했습니다. 이미 저장된 출역은 바뀌지 않습니다.'); } catch (er) { flash('저장하지 못했습니다.', 'bad'); } } },
+    el('h2', { text: '야근·철야 공수 기준' }),
+    el('div', { class: 'sub', style: 'margin:-4px 0 10px' }, '기본 공수(1.0 또는 0.5)에 더해지는 공수입니다. 회사 기준과 노무사 의견에 맞춰 정하세요. ' + (isAcc ? '' : '본사 경리만 바꿀 수 있습니다.')),
+    el('div', { class: 'row' }, el('label', { class: 'f' }, '야근 추가 공수', cOt), el('label', { class: 'f' }, '철야 추가 공수', cNight),
+      el('button', { class: 'btn dark', type: 'submit', disabled: !isAcc }, '기준 저장'))));
+  const sName = el('input', { id: 'st-name', placeholder: '예) 김해 공장 증축' });
+  const all = sortBy([...D.sites.entries()], ([, s]) => s.createdAt || '');
+  wrap.append(el('form', { class: 'card', onsubmit: async e => { e.preventDefault(); const n = sName.value.trim(); if (!n || !db) return;
+      try { await db.collection('sites').add({ name: n, status: '진행', createdAt: new Date().toISOString() }); sName.value = ''; flash('현장을 등록했습니다.'); } catch (er) { flash('등록하지 못했습니다.', 'bad'); } } },
+    el('h2', { text: '현장 등록' }), el('div', { class: 'row' }, el('label', { class: 'f', style: 'flex:3 1 240px' }, '현장명', sName), el('button', { class: 'btn dark', type: 'submit' }, '현장 추가'))));
+  const sc = el('section', { class: 'card', style: 'padding:0;overflow:hidden' });
+  if (!all.length) sc.append(el('div', { class: 'empty' }, '등록된 현장이 없습니다.'));
+  else sc.append(el('div', { class: 'scroll' }, el('table', null,
+    el('thead', null, el('tr', null, el('th', { scope: 'col' }, '현장'), el('th', { scope: 'col' }, '상태'), el('th', { scope: 'col', class: 'n' }, '근로자'), el('th', { scope: 'col', class: 'n' }, '장비'))),
+    el('tbody', null, all.map(([id, s]) => el('tr', null, el('td', null, el('b', null, s.name)),
+      el('td', null, el('select', { 'aria-label': s.name + ' 상태', style: 'min-height:38px;width:auto', onchange: async e => { try { await db.collection('sites').doc(id).update({ status: e.target.value }); } catch (er) { flash('바꾸지 못했습니다.', 'bad'); } } },
+        ['진행', '휴면', '준공'].map(v => el('option', { value: v, selected: s.status === v }, v)))),
+      el('td', { class: 'n' }, siteWorkers(id).length + '명'), el('td', { class: 'n' }, siteEquip(id).length + '대')))))));
+  wrap.append(sc);
+  const live = all.filter(([, s]) => s.status !== '준공');
+  const e = { name: el('input', { id: 'eq-name', placeholder: '굴착기 0.6㎥' }), vendor: el('input', { id: 'eq-vendor', placeholder: '임대업체명' }),
+    unit: el('select', { id: 'eq-unit' }, el('option', { value: '일' }, '일대'), el('option', { value: '월' }, '월대')),
+    rate: el('input', { id: 'eq-rate', type: 'number', inputmode: 'numeric', min: '0', step: '10000', placeholder: '750000' }),
+    site: el('select', { id: 'eq-site' }, live.map(([id, s]) => el('option', { value: id }, s.name))) };
+  wrap.append(el('form', { class: 'card', onsubmit: async ev => { ev.preventDefault(); const n = e.name.value.trim(); if (!n || !e.site.value || !db) { flash('장비명과 현장을 입력하세요.', 'warn'); return; }
+      try { await db.collection('equip').add({ name: n, vendor: e.vendor.value.trim(), unit: e.unit.value, rate: Number(e.rate.value) || 0, site: e.site.value, active: true, createdAt: new Date().toISOString() });
+        e.name.value = ''; e.vendor.value = ''; e.rate.value = ''; flash('장비를 등록했습니다.'); } catch (er) { flash('등록하지 못했습니다.', 'bad'); } } },
+    el('h2', { text: '장비 투입 등록' }),
+    el('div', { class: 'row' }, el('label', { class: 'f' }, '장비', e.name), el('label', { class: 'f' }, '임대업체', e.vendor), el('label', { class: 'f' }, '단가 기준', e.unit),
+      el('label', { class: 'f' }, '단가 (원)', e.rate), el('label', { class: 'f' }, '현장', e.site), el('button', { class: 'btn dark', type: 'submit' }, '장비 추가'))));
+  const eqAll = sortBy([...D.equip.entries()], ([, q]) => q.createdAt || '');
+  const ec = el('section', { class: 'card', style: 'padding:0;overflow:hidden' });
+  if (!eqAll.length) ec.append(el('div', { class: 'empty' }, '등록된 장비가 없습니다.'));
+  else ec.append(el('div', { class: 'scroll' }, el('table', null,
+    el('thead', null, el('tr', null, ['장비', '임대업체', '단가', '현장', '상태'].map(h => el('th', { scope: 'col' }, h)))),
+    el('tbody', null, eqAll.map(([id, q]) => el('tr', { style: q.active === false ? 'opacity:.55' : null }, el('td', null, el('b', null, q.name)), el('td', null, q.vendor || '—'), el('td', null, rateText(q)),
+      el('td', null, el('select', { 'aria-label': q.name + ' 현장', style: 'min-height:38px;width:auto', onchange: async ev => { try { await db.collection('equip').doc(id).update({ site: ev.target.value }); } catch (er) { flash('바꾸지 못했습니다.', 'bad'); } } },
+        all.map(([sid, s]) => el('option', { value: sid, selected: q.site === sid }, s.name)))),
+      el('td', null, el('button', { type: 'button', class: 'btn', style: 'min-height:38px', onclick: async () => { try { await db.collection('equip').doc(id).update({ active: q.active === false }); } catch (er) { flash('바꾸지 못했습니다.', 'bad'); } } }, q.active === false ? '재투입' : '반납 처리'))))))));
+  wrap.append(ec);
+  return wrap;
+}
+
+/* 신고 자료 */
+function viewReport() {
+  if (!S.month) S.month = today().slice(0, 7);
+  const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:14px' });
+  const mon = el('input', { id: 'rp-month', type: 'month', value: S.month, onchange: e => { if (e.target.value) { S.month = e.target.value; render(); } } });
+  wrap.append(el('div', { class: 'row' }, el('div', { style: 'flex:1 1 300px' }, el('h1', { text: '신고 자료' }),
+    el('div', { class: 'sub', text: '확정된 출역으로 근로내용확인신고·일용근로소득 지급명세서에 옮길 표를 만듭니다. 신고는 회사나 담당 노무사·세무사가 합니다.' })),
+    el('label', { class: 'f', style: 'flex:0 1 200px' }, '월', mon)));
+  const docs = [...D.att.values()].filter(a => (a.date || '').slice(0, 7) === S.month);
+  const pend = docs.filter(a => a.status !== 'confirmed').length;
+  if (pend) wrap.append(el('div', { class: 'note warn' }, '확인 대기·수정 요청인 출역이 ' + pend + '건 있습니다. 모두 확정한 뒤 신고 자료를 쓰세요.'));
+  const per = new Map();
+  for (const a of docs) { if (a.status !== 'confirmed') continue;
+    for (const wid in (a.entries || {})) { const e = a.entries[wid]; if (!(e.g > 0)) continue;
+      const w = D.workers.get(wid) || {};
+      const p = per.get(wid) || { name: e.name, org: e.org || w.org || '', foreign: !!w.foreign, days: new Set(), amt: 0 };
+      p.days.add(Number(a.date.slice(8))); p.amt += e.g * (e.wage || 0); per.set(wid, p); } }
+  const rows = [...per.values()].sort((a, b) => a.name < b.name ? -1 : 1);
+  const head = ['성명', '소속', '내·외국인', '근로일자', '근로일수', '보수총액(원)'];
+  const lines = rows.map(p => [p.name, p.org, p.foreign ? '외국인' : '내국인', [...p.days].sort((a, b) => a - b).join(','), p.days.size, Math.round(p.amt)]);
+  const card = el('section', { class: 'card', style: 'padding:0;overflow:hidden' });
+  card.append(el('div', { class: 'row', style: 'padding:14px 16px;justify-content:space-between;align-items:center' },
+    el('h2', { text: S.month.slice(5).replace(/^0/, '') + '월분 일용근로자 근로내용', style: 'margin:0' }),
+    el('button', { type: 'button', class: 'btn pri', disabled: !rows.length, onclick: async () => {
+      const tsv = [head].concat(lines).map(r => r.join('\t')).join('\n');
+      try { await navigator.clipboard.writeText(tsv); flash('표를 복사했습니다. 엑셀에 붙여 넣으세요.'); } catch (er) { flash('복사가 막혔습니다. 표를 직접 선택해 복사해 주세요.', 'warn'); } } }, '엑셀용으로 복사')));
+  if (!rows.length) card.append(el('div', { class: 'empty' }, '확정된 출역이 없습니다.'));
+  else card.append(el('div', { class: 'scroll' }, el('table', null,
+    el('thead', null, el('tr', null, head.map((h, i) => el('th', { scope: 'col', class: i >= 4 ? 'n' : null }, h)))),
+    el('tbody', null, lines.map(r => el('tr', null, r.map((v, i) => el('td', { class: i >= 4 ? 'n' : null, style: i === 3 ? 'white-space:normal;min-width:180px' : null }, i === 5 ? won(v) : i === 4 ? v + '일' : v))))))));
+  wrap.append(card);
+  wrap.append(el('div', { class: 'card sub' }, '마감 안내 (2026년 기준, 노무사 확인 권장): 근로내용확인신고는 다음 달 15일까지 근로복지공단, 일용근로소득 지급명세서는 다음 달 말일까지 국세청. 주민등록번호·외국인등록번호 등 신고 필수 항목은 시제품에 담지 않았으며, 정식 서비스에서 암호화해 보관합니다.'));
+  return wrap;
+}
+
+/* 경리 확인 알림 */
+function alerts() {
+  const out = [];
+  const byDate = new Map();
+  for (const a of D.att.values()) for (const wid in (a.entries || {})) { if (!(a.entries[wid].g > 0)) continue; const k = wid + '|' + a.date; const v = byDate.get(k) || []; v.push(a.site); byDate.set(k, v); }
+  for (const [k, v] of byDate) if (v.length > 1) { const [wid, date] = k.split('|'); out.push(['bad', ((D.workers.get(wid) || {}).name || '근로자') + ' · ' + dlabel(date) + ' 두 현장에 중복 출역 (' + v.map(siteName).join(', ') + ')']); }
+  const t = today();
+  for (const [sid, s] of D.sites) {
+    if (s.status !== '진행') continue;
+    const dates = [...D.att.values()].filter(a => a.site === sid).map(a => a.date).sort();
+    if (!dates.length) continue;
+    const miss = [];
+    const d = new Date(dates[0] + 'T00:00:00');
+    for (; ; d.setDate(d.getDate() + 1)) {
+      const ds = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      if (ds >= t) break;
+      if (d.getDay() !== 0 && !D.att.has(attId(sid, ds))) miss.push(dlabel(ds));
+    }
+    if (miss.length) out.push(['warn', s.name + ' · 출역 미입력 ' + miss.length + '일 (' + miss.slice(-3).join(', ') + ') · 쉬는 날이었다면 "작업 없음"으로 저장하세요']);
+  }
+  const noCon = new Set();
+  for (const a of D.att.values()) for (const wid in (a.entries || {})) if (a.entries[wid].g > 0 && !contractOf(wid, a.site)) noCon.add(((D.workers.get(wid) || {}).name || '?') + '(' + siteName(a.site) + ')');
+  if (noCon.size) out.push(['warn', '근로계약서 없이 출역한 근로자 ' + noCon.size + '명: ' + [...noCon].slice(0, 6).join(', ') + (noCon.size > 6 ? ' 외' : '')]);
+  const wk = new Map();
+  for (const a of D.att.values()) for (const wid in (a.entries || {})) {
+    const g = a.entries[wid].g; if (!(g > 0)) continue;
+    const d = new Date(a.date + 'T00:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    const k = wid + '|' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); wk.set(k, (wk.get(k) || 0) + g);
+  }
+  for (const [k, g] of wk) if (g * 8 > 52) { const [wid, mon] = k.split('|'); out.push(['warn', ((D.workers.get(wid) || {}).name || '근로자') + ' · ' + dlabel(mon) + ' 시작 주 ' + g1(g) + '공수 (1공수 8시간 환산 약 ' + Math.round(g * 8) + '시간) · 주 52시간 초과 가능, 실제 근로시간 확인 필요']); }
+  for (const [, w] of D.workers) if (w.active !== false && w.foreign && w.visaUntil && w.visaUntil < t) out.push(['bad', w.name + ' · 체류 기간 만료 (' + w.visaUntil + ')']);
+  return out;
+}
+
+/* ---------- 저장소 어댑터 (localStorage) ---------- */
+const LSK = 'gongmuon.demo.v1';
+const STORE = { sites: {}, workers: {}, att: {}, equip: {}, contracts: {}, config: {} };
+const subs = { col: {}, doc: {} };
+const CL = v => JSON.parse(JSON.stringify(v));
+let storageOK = true;
+
+function saveNow() {
+  try { localStorage.setItem(LSK, JSON.stringify(STORE)); storageOK = true; }
+  catch (e) { storageOK = false; }
+}
+function loadStore() {
+  let raw = null;
+  try { raw = localStorage.getItem(LSK); } catch (e) { storageOK = false; return null; }
+  if (!raw) return null;
+  let o = null;
+  try { o = JSON.parse(raw); } catch (e) { return null; }
+  if (!o || typeof o !== 'object' || !o.sites || !Object.keys(o.sites).length) return null;
+  for (const k in STORE) STORE[k] = (o[k] && typeof o[k] === 'object') ? o[k] : {};
+  return o;
+}
+function emit(col) {
+  const snap = { docs: Object.keys(STORE[col] || {}).map(id => ({ id, data: () => CL(STORE[col][id]) })), metadata: { fromCache: false } };
+  for (const cb of (subs.col[col] || []).slice()) setTimeout(() => { try { cb(snap); } catch (e) { console.error(e); } }, 0);
+  const byId = subs.doc[col] || {};
+  for (const id in byId) {
+    const d = STORE[col][id], s = { exists: !!d, data: () => CL(d || {}) };
+    for (const cb of byId[id].slice()) setTimeout(() => { try { cb(s); } catch (e) { console.error(e); } }, 0);
+  }
+}
+function docRef(col, id) {
+  return {
+    async set(obj) { STORE[col][id] = CL(obj); saveNow(); emit(col); },
+    async update(patch) { STORE[col][id] = Object.assign({}, STORE[col][id] || {}, CL(patch)); saveNow(); emit(col); },
+    onSnapshot(cb) {
+      const byId = (subs.doc[col] = subs.doc[col] || {});
+      byId[id] = (byId[id] || []).concat([cb]);
+      const d = STORE[col][id];
+      setTimeout(() => { try { cb({ exists: !!d, data: () => CL(d || {}) }); } catch (e) { console.error(e); } }, 0);
+    }
+  };
+}
+const dbAdapter = {
+  collection(name) {
+    return {
+      onSnapshot(cb) { (subs.col[name] = subs.col[name] || []).push(cb); emit(name); },
+      async add(obj) {
+        const id = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        STORE[name][id] = CL(obj); saveNow(); emit(name); return { id };
+      },
+      doc(id) { return docRef(name, id); }
+    };
+  },
+  doc(path) { const p = String(path).split('/'); return docRef(p[0], p[1]); }
+};
+
+/* ---------- 시연용 샘플 데이터 ---------- */
+function dayStr(off) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function isoAt(s, hm) { return new Date(s + 'T' + hm + ':00').toISOString(); }
+function stampAt(s, hm) { return Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 10)) + ' ' + hm; }
+
+function seed() {
+  const S1 = 'site_kimhae', S2 = 'site_beomcheon', S3 = 'site_yangsan';
+  STORE.sites = {
+    [S1]: { name: '김해 공장 증축', status: '진행', createdAt: '2026-10-05T09:10:00.000Z' },
+    [S3]: { name: '양산 물류창고 신축', status: '휴면', createdAt: '2026-10-21T09:00:00.000Z' },
+    [S2]: { name: '부산 범천동 근린생활시설', status: '진행', createdAt: '2026-11-19T08:40:00.000Z' }
+  };
+  const W = {
+    wk_kim: { name: '김성진', job: '형틀목공', org: '직영', wage: 230000, site: S1, foreign: false, edu: true, idc: true, bank: true, visaUntil: '', active: true, createdAt: '2026-10-05T09:20:00.000Z' },
+    wk_park: { name: '박대호', job: '철근공', org: '직영', wage: 240000, site: S1, foreign: false, edu: true, idc: true, bank: true, visaUntil: '', active: true, createdAt: '2026-10-05T09:22:00.000Z' },
+    wk_lee: { name: '이만수', job: '보통인부', org: '대성인력', wage: 160000, site: S1, foreign: false, edu: true, idc: false, bank: true, visaUntil: '', active: true, createdAt: '2026-10-08T08:30:00.000Z' },
+    wk_nguyen: { name: '응우옌반안', job: '보통인부', org: '대성인력', wage: 160000, site: S1, foreign: true, edu: true, idc: true, bank: true, visaUntil: dayStr(-8), active: true, createdAt: '2026-10-08T08:32:00.000Z' },
+    wk_choi: { name: '최영호', job: '형틀목공', org: '직영', wage: 230000, site: S2, foreign: false, edu: true, idc: true, bank: false, visaUntil: '', active: true, createdAt: '2026-11-19T08:45:00.000Z' },
+    wk_han: { name: '한상우', job: '철근공', org: '직영', wage: 240000, site: S2, foreign: false, edu: true, idc: true, bank: true, visaUntil: '', active: false, createdAt: '2026-11-19T08:47:00.000Z' }
+  };
+  STORE.workers = W;
+  STORE.equip = {
+    eq_exc: { name: '굴착기 0.6㎥', vendor: '대양중기', unit: '일', rate: 750000, site: S1, active: true, createdAt: '2026-10-05T09:30:00.000Z' },
+    eq_truck: { name: '카고트럭 5t', vendor: '대양중기', unit: '일', rate: 420000, site: S1, active: true, createdAt: '2026-10-05T09:32:00.000Z' },
+    eq_crane: { name: '이동식 크레인 25t', vendor: '한성기계', unit: '월', rate: 3500000, site: S2, active: true, createdAt: '2026-11-19T08:50:00.000Z' },
+    eq_roller: { name: '진동롤러 3t', vendor: '대양중기', unit: '일', rate: 380000, site: S3, active: false, createdAt: '2026-10-21T09:10:00.000Z' }
+  };
+  const con = (wid, sid, d) => ({ worker: wid, site: sid, name: W[wid].name, wage: W[wid].wage || 0, hours: '08:00~17:00 (휴게 1시간)', payday: '매월 10일 (전월분)', method: '대면 서명 (현장소장 휴대폰)', sig: '', signedAt: d + 'T09:00:00.000Z' });
+  STORE.contracts = {
+    ct_kim: con('wk_kim', S1, '2026-10-06'),
+    ct_park: con('wk_park', S1, '2026-10-06'),
+    ct_nguyen: con('wk_nguyen', S1, '2026-10-08'),
+    ct_choi: con('wk_choi', S2, '2026-11-19')
+  };
+  STORE.config = { main: { ot: 0.5, night: 1.0, updatedAt: isoAt(today(), '08:00') } };
+
+  function makeAtt(site, date, rows, eq, meta) {
+    const entries = {}, equip = {};
+    for (const r of rows) {
+      const w = W[r[0]], base = r[1], ex = (base > 0 && r[2]) ? r[2] : '';
+      entries[r[0]] = { base, extra: ex, g: base + (ex ? CFG[ex] : 0), wage: w.wage || 0, name: w.name, org: w.org || '' };
+    }
+    for (const q of eq) { const e = STORE.equip[q[0]]; if (q[1] > 0) equip[q[0]] = { h: q[1], name: e.name, vendor: e.vendor || '', unit: e.unit, rate: e.rate || 0 }; }
+    const status = meta.status || 'confirmed';
+    const hist = [{ at: stampAt(date, '17:40'), who: '소장', act: '입력' }];
+    if (status === 'confirmed') hist.push({ at: stampAt(date, '18:20'), who: '경리', act: '확정' });
+    if (status === 'returned') hist.push({ at: stampAt(date, '18:25'), who: '경리', act: '수정 요청: ' + meta.returnMemo });
+    return { site, date, entries, equip, off: false, weather: meta.weather || '맑음', work: meta.work || '', note: meta.note || '',
+      status, returnMemo: meta.returnMemo || '', history: hist, updatedAt: isoAt(date, '18:20') };
+  }
+  const att = {};
+  const put = (site, date, rows, eq, meta) => { att[site + '_' + date] = makeAtt(site, date, rows, eq, meta); };
+
+  let P = [];
+  const mm = today().slice(0, 7);
+  for (let i = 6; i >= 1; i--) { const s = dayStr(-i); if (s.slice(0, 7) === mm) P.push(s); }
+  if (P.length < 4) P = [dayStr(-4), dayStr(-3), dayStr(-2), dayStr(-1)];
+  const L = P.length;
+
+  for (let i = 0; i < L; i++) {
+    const date = P[i], fromEnd = L - 1 - i;
+    if (fromEnd === 0) put(S1, date, [['wk_kim', 1], ['wk_park', 1, '야근'], ['wk_lee', 1], ['wk_nguyen', 1]], [['eq_exc', 8], ['eq_truck', 8]],
+      { status: 'entered', weather: '맑음', work: '2층 슬래브 철근 배근 60%', note: '연결부 터파기 중 우수관 노출' });
+    else if (fromEnd === 1) put(S1, date, [['wk_kim', 1], ['wk_park', 1, '철야'], ['wk_lee', 0.5], ['wk_nguyen', 1]], [['eq_exc', 8], ['eq_truck', 4]],
+      { status: 'returned', weather: '비', work: '2층 거푸집 설치', returnMemo: '이만수 0.5공수 확인 부탁드립니다. 오후 작업 기록이 없습니다.' });
+    else if (fromEnd === 2) put(S1, date, [['wk_kim', 1], ['wk_park', 1, '철야'], ['wk_lee', 1], ['wk_nguyen', 1]], [['eq_exc', 8]],
+      { weather: '맑음', work: '철골 앵커볼트 설치 및 그라우트' });
+    else if (fromEnd === 3) put(S1, date, [['wk_kim', 1], ['wk_park', 1, '야근'], ['wk_lee', 1], ['wk_nguyen', 0.5]], [['eq_exc', 8], ['eq_truck', 6]],
+      { weather: '흐림', work: '1층 바닥 콘크리트 타설' });
+    else put(S1, date, [['wk_kim', 1], ['wk_park', 1], ['wk_lee', 1], ['wk_nguyen', 1]], [['eq_exc', 8], ['eq_truck', 8]],
+      { weather: '맑음', work: '기초 터파기 및 잡석 다짐' });
+  }
+  for (let i = 0; i < L; i++) {
+    const date = P[i], fromEnd = L - 1 - i;
+    if (fromEnd === 0) put(S2, date, [['wk_choi', 1, '야근']], [['eq_crane', 8]], { status: 'entered', weather: '맑음', work: '3층 슬래브 거푸집 보강' });
+    else if (fromEnd === 1) put(S2, date, [['wk_choi', 1]], [['eq_crane', 8]], { weather: '비', work: '우천으로 실내 배관 자재 정리' });
+    else if (fromEnd === 2) put(S2, date, [['wk_choi', 1], ['wk_kim', 1]], [['eq_crane', 8]], { weather: '맑음', work: '2층 조적 마감' });
+    else if (fromEnd === 3) put(S2, date, [['wk_choi', 1], ['wk_han', 1]], [['eq_crane', 8]], { weather: '맑음', work: '골조 철근 조립' });
+    else put(S2, date, [['wk_choi', 1], ['wk_han', 1]], [['eq_crane', 8]], { weather: '맑음', work: '지반 고르기 및 기준점 확인' });
+  }
+  STORE.att = att;
+}
+
+/* ---------- boot ---------- */
+for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => setRole(b.dataset.role));
+for (const b of document.querySelectorAll('nav.tabs button')) b.addEventListener('click', () => setTab(b.dataset.tab));
+$('demo-reset').addEventListener('click', () => {
+  if (!confirm('시연 데이터를 처음 상태로 되돌립니다. 이 브라우저에 입력한 내용은 모두 지워집니다. 계속할까요?')) return;
+  try { localStorage.removeItem(LSK); } catch (e) {}
+  location.reload();
+});
+
+function start(saved) {
+  if (saved && typeof saved === 'object') {
+    for (const k of ['role', 'tab', 'site', 'date', 'month', 'pick', 'pickW', 'q', 'showOld']) if (typeof saved[k] === 'string') S[k] = saved[k];
+    if (saved.draft && typeof saved.draft === 'object') { S.draft = saved.draft; S.dirty = !!saved.dirty; }
+  }
+  for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(b.dataset.role === S.role));
+  for (const b of document.querySelectorAll('nav.tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === S.tab));
+  render();
+  connect();
+}
+start({});
+
+async function connect() {
+  const c = $('conn');
+  const seeded = !loadStore();
+  if (seeded) { seed(); saveNow(); }
+  db = dbAdapter;
+  const sub = (name, map) => db.collection(name).onSnapshot(snap => {
+    map.clear();
+    for (const d of snap.docs) map.set(d.id, d.data());
+    D.ready[name] = true;
+    refresh();
+  }, () => {});
+  sub('sites', D.sites); sub('workers', D.workers); sub('att', D.att); sub('equip', D.equip); sub('contracts', D.contracts);
+  db.doc('config/main').onSnapshot(s => {
+    if (s.exists) { const d = s.data(); if (d.ot > 0) CFG.야근 = d.ot; if (d.night > 0) CFG.철야 = d.night; }
+    refresh();
+  }, () => {});
+  if (!storageOK) { c.hidden = false; c.className = 'note bad'; c.dataset.k = 'bad'; c.textContent = '이 브라우저에서는 저장이 막혀 있습니다. 화면은 쓸 수 있지만 새로 고침하면 입력한 내용이 사라집니다.'; }
+  else if (seeded) flash('시연 데이터로 시작했습니다. 입력한 내용은 이 브라우저(localStorage)에만 저장됩니다.');
+  else c.hidden = true;
+}
+}
+</script>
+</body>
+</html>
