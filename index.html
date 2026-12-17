@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="공무온 시제품입니다. 현장소장이 근로자별 공수와 작업 내용을 입력해 저장하고, 본사 경리가 확인해 확정하면 월별 개인 노무비와 출근 달력이 집계됩니다. 시연용 데이터로 동작하며 입력한 내용은 이 브라우저(localStorage)에만 저장됩니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F4F6F8,#12171D);--card:light-dark(#FFFFFF,#1B222B);--ink:light-dark(#1F2A37,#E9EDF2);--sub:light-dark(#475467,#AAB4C0);--line:light-dark(#EAECF0,#2C3540);--line2:light-dark(#D0D5DD,#3A4552);--or:#F26A21;--ort:light-dark(#9A3412,#FDBA74);--tint:light-dark(#FFF1E8,#3A2617);--ok:light-dark(#067647,#6CE9A6);--okbg:light-dark(#ECFDF3,#123222);--warn:light-dark(#B54708,#FEC84B);--warnbg:light-dark(#FFFAEB,#3A2C10);--bad:light-dark(#B42318,#FDA29B);--badbg:light-dark(#FEF3F2,#3B1714);--dark:#1F2A37}
@@ -562,9 +563,9 @@ function workerDetail(id, hs) {
   const sid = w.site, con = sid ? contractOf(id, sid) : null;
   const cbox = el('div', null, el('b', null, '근로계약 · ' + (sid ? siteName(sid) : '현장 미배정')));
   if (con) {
-    const img = el('img', { alt: w.name + ' 서명', style: 'height:70px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:6px' });
-    if (typeof con.sig === 'string' && con.sig.startsWith('data:image/png;base64,')) img.src = con.sig;
-    cbox.append(el('div', { class: 'sub' }, '서명 ' + fmtTime(con.signedAt) + ' · ' + con.method + ' · 일당 ' + won(con.wage) + ' · ' + con.hours + ' · 임금 지급 ' + con.payday), img);
+    const signed = typeof con.sig === 'string' && con.sig.startsWith('data:image/png;base64,');
+    cbox.append(el('div', { class: 'sub' }, '서명 ' + fmtTime(con.signedAt) + ' · ' + con.method + ' · 일당 ' + won(con.wage) + ' · ' + con.hours + ' · 임금 지급 ' + con.payday));
+    if (signed) cbox.append(el('img', { alt: w.name + ' 서명', src: con.sig, style: 'height:70px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:6px' }));
   } else if (sid) {
     const hours = el('input', { id: 'ct-hours', value: '08:00~17:00 (휴게 1시간)' }), pay = el('input', { id: 'ct-pay', value: '매월 10일 (전월분)' });
     const agree = el('input', { type: 'checkbox', id: 'ct-agree', style: 'width:22px;min-height:22px' });
