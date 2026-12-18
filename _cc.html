@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>console check</title>
+<style>body{font:13px/1.5 monospace;padding:16px}#out{white-space:pre-wrap;background:#f6f6f6;padding:12px;border-radius:8px}</style>
+</head><body>
+<pre id="out">running…</pre>
+<script>
+(async function () {
+  const out = document.getElementById('out');
+  const report = { errs: [], checks: [], notes: [] };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    const html = await (await fetch('app.html?cc=' + Date.now())).text();
+    const hook = '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||e.error))});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+((e.reason&&e.reason.message)||e.reason))});(function(){var c=console.error;console.error=function(){window.__errs.push("console.error: "+Array.prototype.slice.call(arguments).map(String).join(" "));c.apply(console,arguments)}})();<\/script>';
+    const doc = html.replace('<head>', '<head>' + hook);
+    const f = document.createElement('iframe');
+    f.style.cssText = 'width:1200px;height:800px;border:1px solid #ccc;margin-top:8px';
+    f.srcdoc = doc;
+    document.body.appendChild(f);
+    await new Promise(r => f.addEventListener('load', r, { once: true }));
+    await wait(1800);
+    const d = f.contentDocument, w = f.contentWindow;
+    const tabs = [...d.querySelectorAll('nav.tabs button')];
+    const roleBtn = name => [...d.querySelectorAll('.seg button')].find(b => b.textContent.includes(name));
+    const closeModalBtn = () => { const b = d.querySelector('#modal .row.between button'); if (b) b.click(); };
+    const sendBtnCount = root => [...root.querySelectorAll('button,a')].filter(b => /문자 보내기|카톡 문구 복사/.test(b.textContent)).length;
+    const smsCount = root => root.querySelectorAll('a[href^="sms:"]').length;
+    const BANNER = '매일 아침 09:00 담당자 자동 발송 (정식 연동)';
+
+    for (const role of ['소장', '본사']) {
+      roleBtn(role).click(); await wait(500);
+      d.querySelector('nav.tabs button[data-tab="check"]').click(); await wait(450);
+      const v = d.getElementById('view');
+      const banners = [...v.querySelectorAll('[data-auto0900]')].map(x => x.textContent.trim());
+      report.checks.push(role + ' check: banner=' + banners.some(t => t.includes(BANNER)) + ' previewBtn=' + !!([...v.querySelectorAll('button')].find(b => b.textContent.trim() === '09:00 발송 문구 미리보기')) + ' smsLinks=' + smsCount(v) + ' sendBtns=' + sendBtnCount(v));
+      // 확인 화면 배너의 미리보기 버튼 → 알림함 모달 + 문구 미리보기 토글
+      const pvBtn = [...v.querySelectorAll('button')].find(b => b.textContent.trim() === '09:00 발송 문구 미리보기');
+      if (pvBtn) {
+        pvBtn.click(); await wait(450);
+        const m = d.getElementById('modal');
+        const open = !m.hidden;
+        const det = d.getElementById('sendPreview0900');
+        const sum = det ? det.querySelector('summary') : null;
+        const before = det ? det.open : null;
+        if (sum) { sum.click(); await wait(250); }
+        const pre = d.getElementById('sendPreviewText');
+        report.checks.push(role + ' preview(from check): modalOpen=' + open + ' bannerInModal=' + /매일 아침 09:00 담당자 자동 발송 \(정식 연동\)/.test(m.textContent) + ' summary=' + (sum ? sum.textContent.trim() : 'none') + ' opened=' + (before + '->' + (det && det.open)) + ' hasText=' + !!(pre && pre.textContent.length > 20) + ' headOk=' + !!(pre && pre.textContent.indexOf('[공무온]') === 0) + ' addrOk=' + !!(pre && (role === '본사' ? /본사 담당자/.test(pre.textContent) : /김현우 소장/.test(pre.textContent))) + ' modalSmsLinks=' + smsCount(m) + ' modalSendBtns=' + sendBtnCount(m));
+        report.notes.push(role + ' previewText: ' + (pre ? pre.textContent.replace(/\n/g, ' | ') : 'none'));
+        closeModalBtn(); await wait(250);
+      }
+      // 헤더 알림함 버튼으로도 열기
+      d.getElementById('bellBtn').click(); await wait(450);
+      {
+        const m = d.getElementById('modal');
+        report.checks.push(role + ' inbox(bell): title=' + m.querySelector('h2').textContent + ' banner=' + /매일 아침 09:00 담당자 자동 발송 \(정식 연동\)/.test(m.textContent) + ' smsLinks=' + smsCount(m) + ' sendBtns=' + sendBtnCount(m) + ' items=' + m.querySelectorAll('.w').length);
+        closeModalBtn(); await wait(250);
+      }
+      // 모든 탭 렌더 확인 (콘솔 에러 수집)
+      for (const t of tabs) {
+        if (t.hidden) continue;
+        t.click(); await wait(350);
+        const view = d.getElementById('view');
+        if (view && view.querySelector('.note.bad')) report.notes.push('BAD note in ' + role + ':' + t.textContent.trim());
+      }
+      d.querySelector('nav.tabs button[data-tab="check"]').click(); await wait(350);
+    }
+
+    // 계약서 서명 완료본 모달의 '사본 문자로 다시 보내기' 유지 확인 (본사)
+    roleBtn('본사').click(); await wait(400);
+    d.querySelector('nav.tabs button[data-tab="workers"]').click(); await wait(450);
+    const row = [...d.querySelectorAll('#view tbody tr')].find(r => r.textContent.includes('박정우'));
+    if (row) { row.click(); await wait(400); }
+    const viewBtn = [...d.querySelectorAll('#view button')].find(b => b.textContent.trim() === '보기');
+    if (viewBtn) { viewBtn.click(); await wait(400); }
+    {
+      const m = d.getElementById('modal');
+      const a = [...m.querySelectorAll('a')].find(x => /사본 문자로 다시 보내기/.test(x.textContent));
+      report.checks.push('contract modal: open=' + !m.hidden + ' resendBtn=' + !!a + ' smsHref=' + (a ? a.getAttribute('href').slice(0, 20) : 'none') + ' kakaoDisabled=' + !![...m.querySelectorAll('button')].find(b => /카카오톡 알림톡 재전송/.test(b.textContent) && b.disabled));
+      closeModalBtn(); await wait(200);
+    }
+
+    report.errs = (w.__errs || []).slice(0, 30);
+    out.textContent = JSON.stringify(report, null, 1);
+    window.__CC = report;
+  } catch (e) {
+    report.errs.push('harness: ' + (e && e.message));
+    out.textContent = JSON.stringify(report, null, 1);
+    window.__CC = report;
+  }
+})();
+</script>
+</body></html>
