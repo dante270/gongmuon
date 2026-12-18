@@ -544,7 +544,10 @@ footer p{margin:14px 0 0;font-size:12.5px;color:var(--sub2)}
   const items = [...document.querySelectorAll('[data-t]')];
   let tag = 'all';
 
-  const rowsOf = el => el.tagName === 'TABLE' ? [...el.querySelectorAll('tbody tr')] : [...el.children];
+  const rowsOf = el => {
+    const t = el.tagName === 'TABLE' ? el : el.querySelector(':scope > table');
+    return t ? [...t.querySelectorAll('tbody tr')] : [...el.children];
+  };
 
   function apply() {
     const q = (input.value || '').trim().toLowerCase();
@@ -571,7 +574,7 @@ footer p{margin:14px 0 0;font-size:12.5px;color:var(--sub2)}
     });
 
     sections.forEach(s => {
-      const vis = [...s.querySelectorAll('[data-t]')].some(x => !x.hidden);
+      const vis = [...s.querySelectorAll('[data-t]')].some(x => x.getClientRects().length > 0);
       s.hidden = !vis;
     });
 
