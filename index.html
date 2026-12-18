@@ -150,6 +150,7 @@ canvas.pad{width:100%;height:140px;border:1px dashed #98A2B3;border-radius:10px;
       </div>
       <button type="button" class="btn sm" id="resetDemo" style="background:#2B3747;color:#fff;border-color:#3A4552" title="시연 데이터를 처음 상태로 되돌립니다">시연 데이터 초기화</button>
       <label class="mgr" id="mgrWrap">어느 소장으로 볼지 <select id="mgrSel" aria-label="현장소장 선택"></select></label>
+      <button type="button" id="bellBtn" aria-label="알림함 열기" style="background:#2B3747;color:#fff;border:1px solid #3A4552;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:36px">알림함<span class="badge" id="bellBadge" hidden>0</span></button>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="메뉴">
@@ -575,6 +576,7 @@ function badge() {
   const vis = visSet();
   const n = [...D.att.values()].filter(a => a.status === (isHQ() ? 'entered' : 'returned') && vis.has(a.site)).length;
   const b = $('pendBadge'); b.hidden = n === 0; b.textContent = n;
+  const bb = $('bellBadge'), ni = inbox().length; bb.hidden = ni === 0; bb.textContent = ni;
 }
 
 /* ---------- modal & signature ---------- */
@@ -1013,13 +1015,87 @@ function todoCard(sites) {
     const go = (d, label) => isHQ() ? null : el('button', { type: 'button', class: 'btn pri sm', onclick: () => goDay(sid, d) }, label);
     if (!dt) line(dlabel(t) + ' 출력·작업일보 아직 작성 안 함', 'warn', go(t, '오늘 작성하기'));
     else line(dlabel(t) + ' ' + STATUS[dt.status] + (dt.by ? ' · ' + dt.by : ''), dt.status === 'returned' ? 'bad' : '', dt.status === 'returned' ? go(t, '고치러 가기') : null);
-    if (!dy && !isRest(y)) line(dlabel(y) + ' 미작성' + (canWriteDate(y) ? ' · 오늘 오전 ' + CLOSE_HOUR + '시 마감' : ' · 마감됨'), 'bad', canWriteDate(y) ? go(y, '어제 작성하기') : null);
+    if (!dy && !isRest(y)) line(dlabel(y) + ' 미작성' + (canWriteDate(y) ? ' · 오늘 오전 ' + CLOSE_HOUR + '시 마감' : ' · 마감됨' + (isHQ() ? '' : ' (본사에 작성 허용 요청)')), 'bad',
+      canWriteDate(y) ? go(y, '어제 작성하기') : isHQ() ? el('button', { type: 'button', class: 'btn sm', onclick: () => allowLate(sid, y) }, '작성 허용') : null);
   }
   for (const [id, a] of [...D.att.entries()].filter(([, a]) => a.status === 'returned' && sites.some(([sid]) => sid === a.site) && a.date !== t)) {
     box.append(el('div', { class: 'w' }, el('div', { class: 'who' }, el('div', { class: 'nm' }, siteName(a.site) + ' · ' + dlabel(a.date)), el('div', { class: 'jb', style: 'color:var(--bad);font-weight:700' }, '수정 요청: ' + (a.returnMemo || ''))),
       isHQ() ? null : el('button', { type: 'button', class: 'btn pri sm', onclick: () => goDay(a.site, a.date) }, '고치러 가기')));
   }
   return box.childNodes.length ? el('section', { class: 'card' }, el('h2', { text: isHQ() ? '현장별 오늘 현황' : '오늘 할 일' }), box) : null;
+}
+/* ---------- 알림함·문자 ---------- */
+const smsHref = (phone, body) => 'sms:' + String(phone || '').replace(/[^0-9]/g, '') + '?&body=' + encodeURIComponent(body);
+function smsBtn(phone, body, label) {
+  return phone ? el('a', { class: 'btn sm', href: smsHref(phone, body), onclick: () => flash('휴대폰에서는 문자 앱이 내용이 채워진 채로 열립니다. 정식 서비스에서는 자동으로 보냅니다.') }, label || '문자 보내기') : el('span', { class: 'sub' }, '연락처 없음');
+}
+const mgrsOf = sid => ((D.sites.get(sid) || {}).managers || []).map(m => [m, D.managers.get(m)]).filter(([, m]) => m);
+const goBtn = (label, fn) => el('button', { type: 'button', class: 'btn pri sm', onclick: () => { closeModal(); fn(); } }, label);
+async function allowLate(sid, date) {
+  if (!db || D.att.get(attId(sid, date))) return;
+  try {
+    await db.collection('att').doc(attId(sid, date)).set({ site: sid, date, entries: {}, equip: {}, off: false, weather: '', work: '', note: '', status: 'returned', returnMemo: '마감 후 작성 허용 (본사)', history: [{ at: nowStamp(), who: '본사', act: '마감 후 작성 허용' }], by: '', byId: '', updatedAt: iso() });
+    flash(siteName(sid) + ' · ' + dlabel(date) + ' 작성을 허용했습니다. 소장 화면 "오늘 할 일"에 나타납니다.');
+  } catch (e) { errMsg('저장하지', e); }
+}
+function notifyMgr(mid, sid, on, sname) {
+  const m = D.managers.get(mid), s = D.sites.get(sid) || { name: sname }; if (!m) return;
+  const body = on ? '[공무온] ' + m.name + ' 소장님, ' + (s.name || '') + ' 현장 담당으로 지정되었습니다. 공무온에서 매일 출력·작업일보를 작성해 주세요. (그날 기록은 다음날 오전 ' + CLOSE_HOUR + '시 마감)'
+    : '[공무온] ' + m.name + ' 소장님, ' + (s.name || '') + ' 현장 담당에서 해제되었습니다. 그동안 작성한 기록은 그대로 남습니다.';
+  openModal((on ? '담당 지정' : '담당 해제') + ' 알림 문자', el('div', { class: 'col', style: 'gap:8px' },
+    el('div', { class: 'sub' }, '받는 사람: ' + m.name + ' 소장 · ' + (m.phone || '연락처 없음')),
+    el('div', { class: 'note ok', style: 'white-space:pre-wrap' }, body),
+    el('div', { class: 'sub' }, '정식 서비스에서는 지정하는 순간 문자(알림톡)가 자동으로 갑니다. 시제품은 "문자 보내기"를 누르면 휴대폰 문자 앱에 이 내용이 채워져 열립니다.')),
+    [smsBtn(m.phone, body)]);
+}
+const ALERT_RULES = [
+  ['현장소장', '담당 현장 지정·해제', '즉시 문자'], ['현장소장', '본사 수정 요청', '즉시 문자'], ['현장소장', '오늘 출력·작업일보 미작성', '당일 18:00 문자'],
+  ['현장소장', '어제 기록 마감 임박', '다음날 09:00 문자'], ['현장소장', '계약서 미서명·체류 만료·서류 미비·장비 검사·보험 만료', '저장할 때 화면 경고'],
+  ['본사', '확인 대기 건수', '매일 10:00 요약'], ['본사', '10시 마감까지 미작성 현장', '10:00 문자'], ['본사', '현장에서 새로 등록한 근로자·장비', '즉시 알림'],
+  ['본사', '체류기간·장비 검사·보험 만료', '30일 전 요약 · 7일 전 문자'], ['본사', '신고 기한', 'D-3 문자'], ['본사', '세금계산서 미수취', '매월 5일 (정식 서비스)'], ['본사', '장비 대금 지급기한', '7일 전 (정식 서비스)']];
+function deadlines(m) { const nm = nextMonth(m); return [['일용근로자 근로내용확인신고 (근로복지공단)', nm + '-15'], ['노무제공자(특고·화물차) 노무제공내역·입이직 신고', nm + '-15'], ['고용·산재 보험료 납부 (매월 10일)', nm + '-10'], ['일용근로소득 지급명세서 (국세청)', nm + '-' + pad(monthEnd(nm))]]; }
+function inbox() {
+  const out = [], t = today(), y = addD(t, -1), h = new Date().getHours(), vis = visSet();
+  const add = (k, when, text, acts) => out.push({ k, when, text, acts: acts || [] });
+  if (!isHQ()) {
+    const me = mgrName(S.mgr) + ' 소장';
+    for (const [, s] of D.sites) for (const L of (s.log || []).slice(-10)) if ((L.act || '').includes(me) && (L.act || '').includes('권한'))
+      add(L.act.includes('회수') ? 'warn' : 'ok', '즉시 문자 · ' + L.at, s.name + (L.act.includes('회수') ? ' · 담당에서 해제되었습니다.' : ' · 담당 현장으로 지정되었습니다.'));
+    for (const a of D.att.values()) if (vis.has(a.site) && a.status === 'returned')
+      add('bad', '즉시 문자', siteName(a.site) + ' · ' + dlabel(a.date) + ' 본사 수정 요청: ' + (a.returnMemo || ''), [goBtn('고치러 가기', () => goDay(a.site, a.date))]);
+    for (const [sid, s] of mySites()) {
+      if (s.status !== '진행') continue;
+      if (!D.att.get(attId(sid, t))) add('warn', h >= 18 ? '18:00 문자 (보냄)' : '18:00 문자 예정', s.name + ' · 오늘 출력·작업일보를 아직 쓰지 않았습니다.', [goBtn('오늘 작성하기', () => goDay(sid, t))]);
+      if (!D.att.get(attId(sid, y)) && !isRest(y) && canWriteDate(y)) add('bad', '09:00 문자', s.name + ' · 어제(' + dlabel(y) + ') 기록이 없습니다. 오늘 오전 ' + CLOSE_HOUR + '시 마감입니다.', [goBtn('어제 작성하기', () => goDay(sid, y))]);
+    }
+  } else {
+    const pend = [...D.att.values()].filter(a => a.status === 'entered').length;
+    if (pend) add('warn', '10:00 요약', '확인 대기 출력·작업일보 ' + pend + '건', [goBtn('확인으로', () => { S.csite = ''; setTab('check'); })]);
+    for (const [sid, s] of D.sites) {
+      if (s.status !== '진행' || D.att.get(attId(sid, y)) || isRest(y) || canWriteDate(y)) continue;
+      add('bad', '10:00 문자 (본사·소장)', s.name + ' · ' + dlabel(y) + ' 기록 없이 마감되었습니다.', mgrsOf(sid).map(([, m]) => smsBtn(m.phone, '[공무온] ' + s.name + ' ' + dlabel(y) + ' 출력·작업일보가 없습니다. 본사에서 작성을 허용하면 바로 써 주세요.', m.name + ' 소장에게 문자'))
+        .concat(el('button', { type: 'button', class: 'btn pri sm', onclick: async () => { await allowLate(sid, y); closeModal(); } }, '작성 허용')));
+    }
+    for (const [id, w] of D.workers) if (w.active !== false && w.fromSite) add('warn', '즉시 알림', '현장 신규 등록 근로자 · ' + w.name + ' (' + (w.fromBy || '현장') + ')', [goBtn('명부에서 보기', () => { S.pickW = id; setTab('workers'); })]);
+    for (const [id, q] of D.equip) if (q.active !== false && q.fromSite) add('warn', '즉시 알림', '현장 신규 등록 장비 · ' + eqTitle(q) + ' ' + (q.regNo || '') + ' (' + (q.fromBy || '현장') + ')', [goBtn('명부에서 보기', () => { S.pickE = id; setTab('equip'); })]);
+    const exp = (name, label, d, go) => { if (!d) return; const r = dayDiff(t, d); if (r >= 0 && r <= 30) add(r <= 7 ? 'bad' : 'warn', r <= 7 ? '7일 전 문자' : '30일 전 요약', name + ' · ' + label + ' ' + dshort(d) + ' 만료 (D-' + r + ')', [goBtn('명부에서 보기', go)]); };
+    for (const [id, w] of D.workers) if (w.active !== false && w.foreign) exp(w.name, '체류기간', w.visaUntil, () => { S.pickW = id; setTab('workers'); });
+    for (const [id, q] of D.equip) if (q.active !== false) { const go = () => { S.pickE = id; setTab('equip'); }; exp(eqTitle(q) + ' ' + (q.regNo || ''), '검사', q.inspUntil, go); exp(eqTitle(q) + ' ' + (q.regNo || ''), '보험', q.insUntil, go); }
+    for (const m of [addD(t.slice(0, 7) + '-01', -1).slice(0, 7), t.slice(0, 7)]) for (const [n, d] of deadlines(m)) { const r = dayDiff(t, d); if (r >= 0 && r <= 3) add('bad', 'D-3 문자', mlabel(m) + '분 ' + n + ' · ' + dlabel(d) + (r ? ' (D-' + r + ')' : ' (오늘)'), [goBtn('신고 자료로', () => { S.month = m; setTab('report'); })]); }
+  }
+  const order = { bad: 0, warn: 1, ok: 2 };
+  return out.sort((a, b) => order[a.k] - order[b.k]);
+}
+function openInbox() {
+  const xs = inbox();
+  const list = xs.length ? el('div', { class: 'todo' }, xs.map(x => el('div', { class: 'w' },
+    el('div', { class: 'who' }, el('div', { class: 'nm', style: 'color:var(--' + x.k + ')' }, x.text), el('div', { class: 'jb' }, chips([[x.k, x.when]]))),
+    x.acts.length ? el('div', { class: 'row', style: 'gap:6px' }, x.acts) : null))) : el('div', { class: 'empty' }, '새 알림이 없습니다.');
+  openModal('알림함 · ' + (isHQ() ? '본사' : mgrName(S.mgr) + ' 소장'), el('div', { class: 'col', style: 'gap:12px' },
+    el('div', { class: 'sub' }, '정식 서비스에서 문자(알림톡)로 보내는 알림입니다. 시제품은 여기에 모아 보여 주고, "문자 보내기"는 휴대폰 문자 앱을 엽니다. 근로자·장비 점검 알림 전체는 "확인" 화면에 있습니다.'),
+    list,
+    el('details', null, el('summary', null, '알림 규칙 (받는 사람 · 보내는 때)'),
+      table(['받는 사람', '알림', '보내는 때'], ALERT_RULES.map(r => el('tr', null, td(r[0]), td(r[1]), td(r[2])))))));
 }
 function viewCheck() {
   const wrap = col(), all = mySites();
@@ -1295,14 +1371,47 @@ function histView() {
 
 /* ---------- 근로자 등록 ---------- */
 function workedMap(m) { const r = new Map(); for (const a of D.att.values()) if ((a.date || '').startsWith(m)) for (const k in (a.entries || {})) { const p = r.get(k); if (!p || p.date < a.date) r.set(k, { date: a.date, site: a.site }); } return r; }
+function photoRows(kind, id) {
+  const isW = kind === 'w', x = (isW ? D.workers : D.equip).get(id); if (!x) return el('div');
+  const box = el('div');
+  for (const [k, label, uk] of (isW ? DOCS : EQDOCS)) {
+    const d = x.docs && x.docs[k];
+    const fname = isW ? docFile(x, label) : eqDocFile(x, label, uk && x[uk] ? x[uk].replace(/-/g, '') : '');
+    const inp = el('input', { type: 'file', accept: 'image/*', capture: 'environment', 'aria-label': label + ' 사진 찍기', onchange: async ev => {
+      const file = ev.target.files && ev.target.files[0]; if (!file) return;
+      const ext = (file.name.match(/\.[a-z0-9]+$/i) || ['.jpg'])[0].toLowerCase();
+      await updDoc(isW ? 'workers' : 'equip', id, { docs: Object.assign({}, x.docs || {}, { [k]: { file: fname + ext, at: today(), by: who(), cam: true } }) }, label + ' 사진을 올렸습니다. 본사 명부에 바로 들어갑니다.');
+    } });
+    box.append(el('div', { class: 'docrow' }, el('span', { class: 'dn' }, label), el('span', { class: 'ox ' + (d ? 'o' : 'x') }, d ? 'O' : 'X'),
+      el('span', { class: 'fn' }, d ? '올림 ' + dshort(d.at) + (d.by ? ' · ' + d.by : '') : '아직 없음'),
+      el('label', { class: 'btn sm filebtn' + (d ? '' : ' pri') }, d ? '다시 찍기' : '사진 찍기', inp)));
+  }
+  return box;
+}
+function photoCard(kind) {
+  const isW = kind === 'w', me = who(), vis = visSet(), m = today().slice(0, 7), used = new Set();
+  for (const a of D.att.values()) if (vis.has(a.site) && a.date >= addD(today(), -45)) { if (isW) for (const k in (a.entries || {})) used.add(k); else for (const k in (a.equip || {})) if (a.equip[k].eq) used.add(a.equip[k].eq); }
+  if (!isW) for (const r of D.rentals.values()) if (vis.has(r.site) && !r.end) used.add(r.eq);
+  const list = isW ? DOCS : EQDOCS, has = x => list.filter(([k]) => x.docs && x.docs[k]).length;
+  const cands = [...(isW ? D.workers : D.equip).entries()].filter(([id, x]) => x.active !== false && (used.has(id) || x.fromBy === me))
+    .sort((a, b) => (has(a[1]) - list.length === 0) - (has(b[1]) - list.length === 0) || ((b[1].createdAt || '') > (a[1].createdAt || '') ? 1 : -1));
+  const key = isW ? 'photoW' : 'photoE';
+  if (!cands.some(([id]) => id === S[key])) S[key] = cands.length ? cands[0][0] : '';
+  return el('section', { class: 'card col', style: 'gap:10px' }, el('h2', { style: 'margin:0' }, '서류 사진 찍어 올리기'),
+    el('div', { class: 'sub' }, '휴대폰에서 "사진 찍기"를 누르면 카메라가 바로 열립니다. 찍은 사진은 본사 명부의 서류로 들어가고 파일 이름은 자동으로 붙습니다. (시제품은 파일 이름과 날짜만 남깁니다)'),
+    cands.length ? el('label', { class: 'f' }, isW ? '근로자 (이 현장 출력자·내가 등록한 사람)' : '장비 (이 현장 사용 장비·내가 등록한 장비)',
+      el('select', { onchange: e => { S[key] = e.target.value; render(); } }, cands.map(([id, x]) => el('option', { value: id, selected: id === S[key] }, (isW ? x.name + ' · ' + (x.job || '') : eqTitle(x) + ' · ' + (x.regNo || x.vendor || '')) + ' (서류 ' + has(x) + '/' + list.length + ')')))) : el('div', { class: 'empty' }, '아직 대상이 없습니다. 먼저 등록하세요.'),
+    S[key] ? photoRows(kind, S[key]) : null);
+}
 function siteRegView(kind) {
   const isW = kind === 'w', me = who();
-  const mine = sortBy([...(isW ? D.workers : D.equip).entries()].filter(([, x]) => x.fromSite && x.fromBy === me), ([, x]) => x.createdAt || '').reverse().slice(0, 20);
+  const mine = sortBy([...(isW ? D.workers : D.equip).entries()].filter(([, x]) => x.fromBy === me), ([, x]) => x.createdAt || '').reverse().slice(0, 20);
   return col(
-    el('div', null, el('h1', { text: isW ? '근로자 등록' : '장비 등록' }), el('div', { class: 'sub', text: (isW ? '현장에서 새 근로자를 등록합니다.' : '현장에 들어온 새 장비를 등록합니다.') + ' 등록한 정보는 본사 명부로 들어가고, 명부 조회·서류 확인·수정은 본사가 합니다. 출력·작업일보에서는 이름으로 검색해 바로 쓸 수 있습니다.' })),
+    el('div', null, el('h1', { text: isW ? '근로자 등록' : '장비 등록' }), el('div', { class: 'sub', text: (isW ? '현장에서 새 근로자를 등록합니다.' : '현장에 들어온 새 장비를 등록합니다.') + ' 등록한 정보는 본사 명부로 들어가고, 명부 조회·수정은 본사가 합니다. 서류는 아래에서 사진으로 찍어 바로 올립니다.' })),
     el('section', { class: 'card' }, el('h2', null, isW ? '새 근로자 등록' : '새 장비 등록'), isW ? workerForm('') : equipForm('')),
+    photoCard(kind),
     el('section', { class: 'card' }, el('h2', null, '내가 등록한 ' + (isW ? '근로자' : '장비') + ' (본사 확인 상태)'),
-      mine.length ? el('div', { class: 'todo' }, mine.map(([, x]) => el('div', { class: 'w' }, el('div', { class: 'who' }, el('div', { class: 'nm' }, isW ? x.name : eqTitle(x)), el('div', { class: 'jb' }, (isW ? (x.job || '') : (x.vendor || '')) + ' · 등록 ' + dshort((x.createdAt || '').slice(0, 10)))), chips([['warn', '본사 확인 대기']])))) : el('div', { class: 'empty' }, '아직 등록한 ' + (isW ? '근로자' : '장비') + '가 없습니다.')));
+      mine.length ? el('div', { class: 'todo' }, mine.map(([, x]) => el('div', { class: 'w' }, el('div', { class: 'who' }, el('div', { class: 'nm' }, isW ? x.name : eqTitle(x)), el('div', { class: 'jb' }, (isW ? (x.job || '') : (x.vendor || '')) + ' · 등록 ' + dshort((x.createdAt || '').slice(0, 10)))), chips([x.fromSite ? ['warn', '본사 확인 대기'] : ['ok', '본사 확인 완료']])))) : el('div', { class: 'empty' }, '아직 등록한 ' + (isW ? '근로자' : '장비') + '가 없습니다.')));
 }
 function viewWorkers() {
   if (!isHQ()) return siteRegView('w');
@@ -1401,7 +1510,7 @@ function workerDetail(id) {
       await updDoc('workers', id, { docs: nd }, label + ' 사진을 "' + docFile(w, label) + ext + '" 이름으로 올렸습니다.');
     } });
     docs.append(el('div', { class: 'docrow' }, el('span', { class: 'dn' }, label), el('span', { class: 'ox ' + (d ? 'o' : 'x') }, d ? 'O' : 'X'),
-      el('span', { class: 'fn' }, d ? d.file + ' · ' + dshort(d.at) : '자동 이름: ' + docFile(w, label)),
+      el('span', { class: 'fn' }, d ? d.file + ' · ' + dshort(d.at) + (d.cam ? ' · 현장 촬영 (' + (d.by || '') + ')' : '') : '자동 이름: ' + docFile(w, label)),
       el('label', { class: 'btn sm filebtn' }, d ? '다시 올리기' : '사진 올리기', inp),
       d ? el('button', { type: 'button', class: 'btn sm bad', onclick: () => { const nd = Object.assign({}, w.docs); delete nd[k]; updDoc('workers', id, { docs: nd }, label + '을(를) 지웠습니다.'); } }, '지우기') : null));
   }
@@ -1499,7 +1608,7 @@ function equipDetail(id) {
       await updDoc('equip', id, { docs: Object.assign({}, q.docs || {}, { [k]: { file: auto + ext, at: today() } }) }, label + '을(를) "' + auto + ext + '" 이름으로 올렸습니다.');
     } });
     docs.append(el('div', { class: 'docrow' }, el('span', { class: 'dn' }, label), el('span', { class: 'ox ' + (d ? 'o' : 'x') }, d ? 'O' : 'X'),
-      el('span', { class: 'fn' }, (d ? d.file + ' · ' + dshort(d.at) : '자동 이름: ' + auto) + (uk ? ' · 유효기간 ' + (until ? dshort(until) : '미입력') : '')),
+      el('span', { class: 'fn' }, (d ? d.file + ' · ' + dshort(d.at) + (d.cam ? ' · 현장 촬영 (' + (d.by || '') + ')' : '') : '자동 이름: ' + auto) + (uk ? ' · 유효기간 ' + (until ? dshort(until) : '미입력') : '')),
       el('label', { class: 'btn sm filebtn' }, d ? '다시 올리기' : '사진 올리기', inp),
       d ? el('button', { type: 'button', class: 'btn sm bad', onclick: () => { const nd = Object.assign({}, q.docs); delete nd[k]; updDoc('equip', id, { docs: nd }, label + '을(를) 지웠습니다.'); } }, '지우기') : null));
   }
@@ -1541,7 +1650,7 @@ function viewSites() {
     const data = { name, owner: f.owner.value.trim(), amount: unc(f.amount.value), start: f.start.value, end: f.end.value, status: f.status.value, addr: f.addr.value.trim() };
     try {
       if (es) { await siteLog(S.editSite, data, '현장 정보 수정', '현장 정보를 저장했습니다.'); S.editSite = ''; render(); }
-      else { const mg = f.mgr.value; await db.collection('sites').doc(newId('s')).set(Object.assign(data, { managers: mg ? [mg] : [], log: [{ at: nowStamp(), act: '현장 등록' + (mg ? ' · ' + mgrName(mg) + ' 소장 권한 부여' : '') }], createdAt: iso() })); for (const k of ['name', 'owner', 'amount', 'start', 'end', 'addr']) f[k].value = ''; flash(name + ' 현장을 등록했습니다.'); }
+      else { const mg = f.mgr.value, nid = newId('s'); setTimeout(() => { if (mg) notifyMgr(mg, nid, true, name); }, 300); await db.collection('sites').doc(nid).set(Object.assign(data, { managers: mg ? [mg] : [], log: [{ at: nowStamp(), act: '현장 등록' + (mg ? ' · ' + mgrName(mg) + ' 소장 권한 부여' : '') }], createdAt: iso() })); for (const k of ['name', 'owner', 'amount', 'start', 'end', 'addr']) f[k].value = ''; flash(name + ' 현장을 등록했습니다.'); }
     } catch (er) { errMsg('저장하지', er); }
   } },
     el('h2', { style: 'margin:0' }, es ? '현장 정보 수정 · ' + es.name : '현장 등록'),
@@ -1558,13 +1667,13 @@ function viewSites() {
     all.map(([id, s]) => {
       const cur = s.managers || [];
       const grant = el('select', { 'aria-label': s.name + ' 권한 줄 소장', style: 'min-height:36px;width:auto' }, el('option', { value: '' }, '+ 소장 지정'), ms.filter(([mid]) => !cur.includes(mid)).map(([mid, m]) => el('option', { value: mid }, m.name)));
-      grant.addEventListener('change', () => { const mid = grant.value; if (!mid) return; grant.blur(); siteLog(id, { managers: cur.concat(mid) }, '권한 부여: ' + mgrName(mid) + ' 소장', mgrName(mid) + ' 소장에게 ' + s.name + ' 권한을 주었습니다.'); });
+      grant.addEventListener('change', () => { const mid = grant.value; if (!mid) return; grant.blur(); siteLog(id, { managers: cur.concat(mid) }, '권한 부여: ' + mgrName(mid) + ' 소장', mgrName(mid) + ' 소장에게 ' + s.name + ' 권한을 주었습니다.').then(() => notifyMgr(mid, id, true)); });
       const stSel = el('select', { 'aria-label': s.name + ' 진행현황', style: 'min-height:36px;width:auto' }, ['준비', '진행', '휴면', '준공'].map(v => el('option', { value: v, selected: s.status === v }, v)));
       stSel.addEventListener('change', () => { stSel.blur(); siteLog(id, { status: stSel.value }, '진행현황 → ' + stSel.value, s.name + ' · ' + stSel.value + '(으)로 바꿨습니다.'); });
       return el('tr', null, td(el('div', null, el('b', null, s.name), el('div', { class: 'sub', style: 'font-size:12.5px' }, s.addr || ''))), td(s.owner || '—'), td(s.amount ? won(s.amount) : '—', 'n'), td((s.start ? dshort(s.start) : '—') + ' ~ ' + (s.end ? dshort(s.end) : '—')),
         td(stSel),
         td(el('div', { class: 'row', style: 'gap:6px;align-items:center' }, cur.map(mid => el('span', { class: 'chip or', style: 'display:inline-flex;align-items:center;gap:4px' }, mgrName(mid) || '(삭제된 소장)',
-          el('button', { type: 'button', style: 'border:0;background:none;color:var(--bad);font-weight:800;cursor:pointer;padding:0 2px', 'aria-label': mgrName(mid) + ' 권한 회수', title: '권한 회수', onclick: () => siteLog(id, { managers: cur.filter(x => x !== mid) }, '권한 회수: ' + mgrName(mid) + ' 소장', mgrName(mid) + ' 소장의 권한을 회수했습니다. 그동안 입력한 기록과 입력자 이름은 그대로 남습니다.') }, '×'))), grant)),
+          el('button', { type: 'button', style: 'border:0;background:none;color:var(--bad);font-weight:800;cursor:pointer;padding:0 2px', 'aria-label': mgrName(mid) + ' 권한 회수', title: '권한 회수', onclick: () => siteLog(id, { managers: cur.filter(x => x !== mid) }, '권한 회수: ' + mgrName(mid) + ' 소장', mgrName(mid) + ' 소장의 권한을 회수했습니다. 그동안 입력한 기록과 입력자 이름은 그대로 남습니다.').then(() => notifyMgr(mid, id, false)) }, '×'))), grant)),
         td(el('button', { type: 'button', class: 'btn sm', onclick: () => { S.editSite = id; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }, '수정')));
     }), null, [2]));
   if (all.length) sc.append(el('details', { style: 'padding:6px 16px 14px' }, el('summary', null, '권한·상태 변경 기록'),
@@ -1600,7 +1709,7 @@ function viewReport() {
   const pend = docs.filter(a => a.status !== 'confirmed').length;
   if (pend) wrap.append(el('div', { class: 'note warn' }, '확인 대기·수정 요청인 출력이 ' + pend + '건 있습니다. 모두 확정한 뒤 신고 자료를 쓰세요.'));
   const nm = nextMonth(S.month), t = today();
-  const dl = [['일용근로자 근로내용확인신고 (근로복지공단)', nm + '-15'], ['노무제공자(특고·화물차) 노무제공내역·입이직 신고', nm + '-15'], ['고용·산재 보험료 납부 (매월 10일)', nm + '-10'], ['일용근로소득 지급명세서 (국세청)', nm + '-' + pad(monthEnd(nm))]];
+  const dl = deadlines(S.month);
   wrap.append(el('section', { class: 'card' }, el('h2', null, mlabel(S.month) + '분 신고 기한'),
     el('div', { class: 'col', style: 'gap:6px' }, dl.sort((a, b) => a[1] < b[1] ? -1 : 1).map(([n, d]) => { const r = dayDiff(t, d); return el('div', { class: 'row between', style: 'border-bottom:1px solid var(--line);padding-bottom:6px' }, el('span', { style: 'font-weight:600' }, n), el('span', null, dlabel(d) + ' ', el('span', { class: 'chip ' + (r < 0 ? '' : r <= 7 ? 'bad' : r <= 20 ? 'warn' : 'ok') }, r < 0 ? '지남' : r === 0 ? '오늘' : 'D-' + r))); })),
     el('div', { class: 'sub', style: 'margin-top:8px' }, '기한은 2026년 기준 일반 원칙입니다. 휴일이면 다음 날로 넘어갈 수 있으니 노무사에게 확인하세요.')));
@@ -1645,6 +1754,7 @@ async function copyTsv(rows) { try { await navigator.clipboard.writeText(rows.ma
 /* ---------- boot ---------- */
 for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => setRole(b.dataset.role));
 for (const b of document.querySelectorAll('nav.tabs button')) b.addEventListener('click', () => setTab(b.dataset.tab));
+$('bellBtn').addEventListener('click', openInbox);
 $('mgrSel').addEventListener('change', e => { S.mgr = e.target.value; S.site = ''; S.draft = null; e.target.blur(); render(); });
 
 function start(saved) {
