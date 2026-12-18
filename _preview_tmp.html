@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>preview</title>
+<style>html,body{margin:0;background:#fff;overflow:hidden}iframe{position:absolute;left:0;top:0;border:0;visibility:hidden}</style></head>
+<body>
+<iframe id="pc" src="index.html" width="1440" height="900"></iframe>
+<iframe id="mo" src="index.html" width="390" height="844"></iframe>
+<script>
+const m = location.hash === '#mobile';
+const f = document.getElementById(m ? 'mo' : 'pc');
+document.getElementById(m ? 'pc' : 'mo').style.display = 'none';
+f.style.visibility = 'visible';
+</script>
+</body></html>
