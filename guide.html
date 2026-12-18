@@ -428,17 +428,17 @@ footer p{margin:14px 0 0;font-size:12.5px;color:var(--sub2)}
         <table>
           <thead><tr><th>상황</th><th>O 이렇게</th><th>X 이렇게 하면</th><th>결과</th></tr></thead>
           <tbody>
-            <tr><td><b>보호구 지급</b></td><td><span class="ox-k o">O</span>지급대장 + 수령 서명 + 지급 사진</td><td><span class="ox-k x">X</span>카드영수증만 있고 누구에게 줬는지 없음</td><td>인정</td></tr>
-            <tr><td><b>안전난간 설치</b></td><td><span class="ox-k o">O</span>설치 전·후 사진 + 거래명세서(수량·단가)</td><td><span class="ox-k x">X</span>철거 후 완공 사진만 남음</td><td>설치 사실 증명 불가 → 삭감</td></tr>
-            <tr><td><b>안전관리비 품명</b></td><td><span class="ox-k o">O</span>“이동식 안전난간 40m”처럼 구체적으로</td><td><span class="ox-k x">X</span>“잡화”, “공사비”로 뭉쳐 청구</td><td>용도 확인 불가 → 불인정</td></tr>
-            <tr><td><b>구두 추가공사</b></td><td><span class="ox-k o">O</span>그날 작업일보 기록 + 문자 + 전후 사진</td><td><span class="ox-k x">X</span>“나중에 정산 때 정리” (기억 의존)</td><td>지시 부인 시 전액 미수</td></tr>
-            <tr><td><b>근로계약서</b></td><td><span class="ox-k o">O</span>첫 출근일 현장에서 서면·전자 서명 후 교부</td><td><span class="ox-k x">X</span>“월말에 한꺼번에” 미교부</td><td>과태료, 근로조건 분쟁</td></tr>
-            <tr><td><b>원천세</b></td><td><span class="ox-k o">O</span>매월 10일 신고·납부</td><td><span class="ox-k x">X</span>분기·연말에 몰아서</td><td>가산세</td></tr>
-            <tr><td><b>4대보험 판별</b></td><td><span class="ox-k o">O</span>월 8일 이상·220만 원 이상이면 대상 확인</td><td><span class="ox-k x">X</span>“일용직은 다 해당 없다”고 단정</td><td>소급 보험료·과태료</td></tr>
-            <tr><td><b>키스콘 통보</b></td><td><span class="ox-k o">O</span>착공·변경·준공 후 30일 이내 통보</td><td><span class="ox-k x">X</span>준공 때 한 번에 몰아서</td><td>실적 반영 누락, 행정지도</td></tr>
-            <tr><td><b>장비 대금</b></td><td><span class="ox-k o">O</span>투입·반납일 기록, 지급기한(60일) 관리</td><td><span class="ox-k x">X</span>월말에 기억으로 금액 산정</td><td>지연이자·분쟁</td></tr>
-            <tr><td><b>공수 기록</b></td><td><span class="ox-k o">O</span>야근·철야·반공수를 규칙대로 남김</td><td><span class="ox-k x">X</span>일당에 포함해 두루뭉실하게 지급</td><td>노무비 검증 불가, 분쟁</td></tr>
-            <tr><td><b>현장 경비</b></td><td><span class="ox-k o">O</span>영수증 사진 + 항목·결제구분(카드/현금)</td><td><span class="ox-k x">X</span>현금 지출만 있고 증빙 없음</td><td>비용 인정 불가</td></tr>
+            <tr data-rt="ox safety"><td><b>보호구 지급</b></td><td><span class="ox-k o">O</span>지급대장 + 수령 서명 + 지급 사진</td><td><span class="ox-k x">X</span>카드영수증만 있고 누구에게 줬는지 없음</td><td>인정</td></tr>
+            <tr data-rt="ox safety"><td><b>안전난간 설치</b></td><td><span class="ox-k o">O</span>설치 전·후 사진 + 거래명세서(수량·단가)</td><td><span class="ox-k x">X</span>철거 후 완공 사진만 남음</td><td>설치 사실 증명 불가 → 삭감</td></tr>
+            <tr data-rt="ox safety"><td><b>안전관리비 품명</b></td><td><span class="ox-k o">O</span>“이동식 안전난간 40m”처럼 구체적으로</td><td><span class="ox-k x">X</span>“잡화”, “공사비”로 뭉쳐 청구</td><td>용도 확인 불가 → 불인정</td></tr>
+            <tr data-rt="ox change"><td><b>구두 추가공사</b></td><td><span class="ox-k o">O</span>그날 작업일보 기록 + 문자 + 전후 사진</td><td><span class="ox-k x">X</span>“나중에 정산 때 정리” (기억 의존)</td><td>지시 부인 시 전액 미수</td></tr>
+            <tr data-rt="ox labor"><td><b>근로계약서</b></td><td><span class="ox-k o">O</span>첫 출근일 현장에서 서면·전자 서명 후 교부</td><td><span class="ox-k x">X</span>“월말에 한꺼번에” 미교부</td><td>과태료, 근로조건 분쟁</td></tr>
+            <tr data-rt="ox deadline"><td><b>원천세</b></td><td><span class="ox-k o">O</span>매월 10일 신고·납부</td><td><span class="ox-k x">X</span>분기·연말에 몰아서</td><td>가산세</td></tr>
+            <tr data-rt="ox labor"><td><b>4대보험 판별</b></td><td><span class="ox-k o">O</span>월 8일 이상·220만 원 이상이면 대상 확인</td><td><span class="ox-k x">X</span>“일용직은 다 해당 없다”고 단정</td><td>소급 보험료·과태료</td></tr>
+            <tr data-rt="ox deadline"><td><b>키스콘 통보</b></td><td><span class="ox-k o">O</span>착공·변경·준공 후 30일 이내 통보</td><td><span class="ox-k x">X</span>준공 때 한 번에 몰아서</td><td>실적 반영 누락, 행정지도</td></tr>
+            <tr data-rt="ox tip deadline"><td><b>장비 대금</b></td><td><span class="ox-k o">O</span>투입·반납일 기록, 지급기한(60일) 관리</td><td><span class="ox-k x">X</span>월말에 기억으로 금액 산정</td><td>지연이자·분쟁</td></tr>
+            <tr data-rt="ox labor"><td><b>공수 기록</b></td><td><span class="ox-k o">O</span>야근·철야·반공수를 규칙대로 남김</td><td><span class="ox-k x">X</span>일당에 포함해 두루뭉실하게 지급</td><td>노무비 검증 불가, 분쟁</td></tr>
+            <tr data-rt="ox tip safety"><td><b>현장 경비</b></td><td><span class="ox-k o">O</span>영수증 사진 + 항목·결제구분(카드/현금)</td><td><span class="ox-k x">X</span>현금 지출만 있고 증빙 없음</td><td>비용 인정 불가</td></tr>
           </tbody>
         </table>
       </div>
@@ -561,7 +561,9 @@ footer p{margin:14px 0 0;font-size:12.5px;color:var(--sub2)}
       if (el.hasAttribute('data-rows')) {
         let any = false;
         rowsOf(el).forEach(r => {
-          const ok = !q || r.textContent.toLowerCase().includes(q);
+          const rt = r.dataset ? (r.dataset.rt || '') : '';
+          const tagOk = tag === 'all' || !rt || (' ' + rt + ' ').includes(' ' + tag + ' ');
+          const ok = tagOk && (!q || r.textContent.toLowerCase().includes(q));
           r.hidden = !ok;
           if (ok) any = true;
         });
