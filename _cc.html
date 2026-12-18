@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>console check</title>
+<style>body{font:14px/1.5 monospace;padding:16px}#out{white-space:pre-wrap;background:#f6f6f6;padding:12px;border-radius:8px}iframe{width:100%;height:420px;border:1px solid #ccc;margin-top:12px}</style>
+</head><body>
+<pre id="out">running…</pre>
+<script>
+(async function () {
+  const out = document.getElementById('out');
+  const report = { errs: [], views: [], notes: [] };
+  try {
+    const html = await (await fetch('app.html?cc=' + Date.now())).text();
+    const hook = '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||e.error))});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+((e.reason&&e.reason.message)||e.reason))});(function(){var c=console.error;console.error=function(){window.__errs.push("console.error: "+Array.prototype.slice.call(arguments).map(String).join(" "));c.apply(console,arguments)}})();<\/script>';
+    const doc = html.replace('<head>', '<head>' + hook);
+    const f = document.createElement('iframe');
+    f.srcdoc = doc;
+    document.body.appendChild(f);
+    await new Promise(r => f.addEventListener('load', r, { once: true }));
+    await new Promise(r => setTimeout(r, 2000));
+    const d = f.contentDocument, w = f.contentWindow;
+    report.notes.push('title=' + d.title);
+    report.notes.push('tabs=' + [...d.querySelectorAll('nav.tabs button')].filter(b => !b.hidden).length);
+    const tabs = [...d.querySelectorAll('nav.tabs button')].filter(b => !b.hidden);
+    for (const t of tabs) {
+      t.click();
+      await new Promise(r => setTimeout(r, 600));
+      const view = d.getElementById('view');
+      const txt = view ? view.textContent : '';
+      const bad = view ? [...view.querySelectorAll('.note.bad')].map(x => x.textContent.slice(0, 60)) : [];
+      report.views.push({ tab: t.textContent.trim(), chars: txt.length, bad: bad });
+    }
+    // sub buttons inside 공무·정산
+    const gm = [...d.querySelectorAll('nav.tabs button')].find(b => b.dataset.tab === 'gongmu');
+    if (gm) {
+      gm.click(); await new Promise(r => setTimeout(r, 500));
+      for (const s of [...d.querySelectorAll('.subtabs button')]) {
+        s.click(); await new Promise(r => setTimeout(r, 500));
+        const view = d.getElementById('view');
+        report.views.push({ sub: s.textContent.trim(), chars: view.textContent.length, bad: [...view.querySelectorAll('.note.bad')].map(x => x.textContent.slice(0, 60)) });
+      }
+    }
+    // role switch to 본사 then back
+    for (const r of [...d.querySelectorAll('.seg button')]) {
+      r.click(); await new Promise(r2 => setTimeout(r2, 600));
+      report.notes.push('role ' + r.textContent.trim() + ' rendered=' + d.getElementById('view').textContent.length);
+    }
+    report.errs = (w.__errs || []).slice(0, 30);
+    out.textContent = JSON.stringify(report, null, 1);
+    window.__CC = report;
+  } catch (e) {
+    report.errs.push('harness: ' + e.message);
+    out.textContent = JSON.stringify(report, null, 1);
+    window.__CC = report;
+  }
+})();
+</script>
+</body></html>
