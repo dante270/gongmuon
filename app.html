@@ -6,7 +6,7 @@
 <title>공무온 · 건설 현장 출력·노무비 시제품</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="건설 현장 출력·작업일보 관리 시제품입니다. 현장소장이 본사 근로자 명부와 장비 명부에서 검색해 그날 출력 인원과 장비를 추가하고, 본사가 확인해 확정하면 노무비·인력사무소 수수료·장비 대금과 월 출역표, 신고 자료가 집계됩니다. 현장 경비 영수증, 관급 대비 안전관리비 증빙 4종 체크, 추가공사·설계변경 근거, 법정기한 D-day 알림을 함께 담았습니다. 근로계약서·작업확인서 휴대폰 서명, 건설기계 임대차 표준계약서 자동 작성, 장비 검사·보험 만료 알림도 포함합니다. 시연용 데이터로 동작하며 입력한 내용은 이 브라우저(localStorage)에만 저장됩니다.">
+<meta name="description" content="건설 현장 출력·작업일보 관리 시제품입니다. 현장소장이 본사 근로자 명부와 장비 명부에서 검색해 그날 출력 인원과 장비를 추가하고, 본사가 확인해 확정하면 노무비·인력사무소 수수료·장비 대금과 월 출역표, 신고 자료가 집계됩니다. 현장 경비 영수증, 관급 대비 안전관리비 증빙 체크(개인보호구 5종·그 외 4종), 추가공사·설계변경 근거, 법정기한 D-day 알림을 함께 담았습니다. 근로계약서·작업확인서 휴대폰 서명, 건설기계 임대차 표준계약서 자동 작성, 장비 검사·보험 만료 알림도 포함합니다. 시연용 데이터로 동작하며 입력한 내용은 이 브라우저(localStorage)에만 저장됩니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -330,13 +330,13 @@ const budgets = {
   s1: { site: 's1', safety: 42000000, updatedAt: T0 },
   s2: { site: 's2', safety: 12000000, updatedAt: T0 }
 };
-// 3) 안전관리비 사용 내역 (정상 1건 · 서류 누락 1건)
+// 3) 안전관리비 사용 내역 (증빙 2유형: 개인보호구 5종 / 그 외 4종) — 정상 1건 · 서류 누락 1건
 const safety = {
-  sf1: { site: 's1', date: '2026-12-10', cat: '안전시설비', name: '3층 슬래브 안전난간·작업발판 (이동식 40m)', vendor: '한결안전', amount: 1860000, memo: '설치 전·후 사진과 거래명세서까지 첨부 완료',
-    docs: { tax: { file: '세금계산서_한결안전.jpg', url: shot('세금계산서', '#F4F6F8'), at: '2026-12-10' }, bill: { file: '거래명세서_한결안전.jpg', url: shot('거래명세서', '#F1F5F2'), at: '2026-12-10' }, photo: { file: '안전난간_설치전후.jpg', url: shot('안전난간 설치 전후', '#EAF0F6'), at: '2026-12-10' }, receipt: { file: '설치확인서_서명.jpg', url: shot('설치 확인서 (서명)', '#FFF7EE'), at: '2026-12-10' } },
+  sf1: { site: 's1', date: '2026-12-10', cat: '안전시설비', name: '3층 슬래브 안전난간·작업발판 (이동식 40m)', vendor: '한결안전', amount: 1860000, memo: '구매사진·설치 전후 사진과 거래명세서까지 첨부 완료',
+    docs: { tax: { file: '세금계산서_한결안전.jpg', url: shot('세금계산서', '#F4F6F8'), at: '2026-12-10' }, bill: { file: '거래명세서_한결안전.jpg', url: shot('거래명세서', '#F1F5F2'), at: '2026-12-10' }, photo: { file: '안전난간_자재_납품.jpg', url: shot('구매사진 (물품 납품)', '#EAF0F6'), at: '2026-12-10' }, site: { file: '안전난간_설치전후.jpg', url: shot('현장·설치 사진 (설치 전후)', '#FFF7EE'), at: '2026-12-10' } },
     status: 'ok', by: '김현우 소장', createdAt: '2026-12-10T09:20:00.000Z' },
-  sf2: { site: 's1', date: '2026-12-16', cat: '개인보호구', name: '안전화·안전모·안전장갑 지급 (8명)', vendor: '대한안전', amount: 960000, memo: '현장에서 급히 지급 · 수령확인서 서명을 아직 못 받음',
-    docs: { tax: { file: '카드영수증_대한안전.jpg', url: shot('카드영수증', '#F4F6F8'), at: '2026-12-16' }, bill: { file: '거래명세서_대한안전.jpg', url: shot('거래명세서', '#F1F5F2'), at: '2026-12-16' } },
+  sf2: { site: 's1', date: '2026-12-16', cat: '개인보호구', name: '안전화·안전모·안전장갑 지급 (8명)', vendor: '대한안전', amount: 960000, memo: '현장에서 급히 지급 · 지급대장 날인과 착용사진을 아직 못 받음',
+    docs: { tax: { file: '카드영수증_대한안전.jpg', url: shot('카드영수증', '#F4F6F8'), at: '2026-12-16' }, bill: { file: '거래명세서_대한안전.jpg', url: shot('거래명세서', '#F1F5F2'), at: '2026-12-16' }, photo: { file: '보호구_반입검수.jpg', url: shot('구매사진 (반입·검수)', '#EAF0F6'), at: '2026-12-16' } },
     status: 'miss', by: '이현수 소장', createdAt: '2026-12-16T18:05:00.000Z' }
 };
 // 4) 추가공사·설계변경 근거
@@ -371,6 +371,20 @@ window.__SEEDOBJ = { managers, sites, workers, equip, att, contracts, rentals, f
     for (const k in window.__SEEDOBJ.att) {
       const sd = window.__SEEDOBJ.att[k], td = store.att[k];
       if (sd && sd.expenses && td && td.expenses === undefined) { td.expenses = copy(sd.expenses); touched = true; }
+    }
+    if (touched) { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  }
+  // 옛 안전관리비 증빙 키를 새 2유형 체계(개인보호구 5종 / 그 외 4종)로 옮긴다.
+  // 옛 photo(설치·지급 전후 사진) → 현장·설치 사진(site), 옛 receipt(수령확인서) → 지급대장(ledger)
+  if (!first && store.safety) {
+    let touched = false;
+    for (const id in store.safety) {
+      const x = store.safety[id], d = x && x.docs; if (!d) continue;
+      if (x.cat === '개인보호구') {
+        if (d.receipt && !d.ledger) { d.ledger = d.receipt; delete d.receipt; touched = true; }
+      } else if (d.photo && !d.site && !d.ledger) {
+        d.site = d.photo; delete d.photo; touched = true;
+      }
     }
     if (touched) { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   }
@@ -2053,16 +2067,23 @@ function expRow(x, locked) {
 /* ---------- 공무·정산 (관급 대비) ---------- */
 const SAFE_CATS = ['안전시설비', '개인보호구', '안전관리자 인건비', '안전진단·기술지도', '교육·행사', '건강장해예방', '기타'];
 const SAFE_HINT = {
-  '안전시설비': ['ok', '가설 난간·방호망·작업발판처럼 현장에 남는 시설입니다. 설치 전·후 사진이 없으면 정산에서 깎이기 쉽습니다.'],
-  '개인보호구': ['ok', '근로자별 지급대장과 수령확인서(서명)가 함께 있어야 인정됩니다. 지급 장면 사진을 남기세요.'],
+  '안전시설비': ['ok', '가설 난간·방호망·작업발판처럼 현장에 남는 시설입니다. 구매사진(물품 납품)과 설치 전후 사진이 없으면 정산에서 깎이기 쉽습니다.'],
+  '개인보호구': ['ok', '근로자별 지급대장(날인·서명)과 착용사진까지 5종이 있어야 인정됩니다. 반입·검수 구매사진도 함께 남기세요.'],
   '안전관리자 인건비': ['warn', '선임계약서·급여대장·출근부로 집행을 증명합니다. 안전관리자 선임 신고의 인원·기간과 맞아야 합니다.'],
   '안전진단·기술지도': ['warn', '법정 진단 대상·주기를 먼저 확인하세요. 결과보고서와 세금계산서가 짝을 이뤄야 인정됩니다.'],
   '교육·행사': ['ok', '교육일지·참석자 서명·사진. 교육 시간과 인원이 일지와 맞아야 합니다.'],
   '건강장해예방': ['warn', '특수건강진단 결과·유해물질 구입 내역이 대상 작업과 연결돼야 인정됩니다.'],
   '기타': ['bad', '발주처 사전 승인 없는 항목은 불인정 위험이 큽니다. 협의 기록을 남겨 두세요.']
 };
-const SAFE_DOCS = [['tax', '세금계산서·카드영수증'], ['bill', '거래명세서'], ['photo', '설치·지급 전후 사진'], ['receipt', '수령확인서 (보호구 등)']];
-const safeMiss = x => SAFE_DOCS.filter(([k]) => !(x.docs && x.docs[k]));
+// 증빙 체크리스트는 품목 분류에 따라 2유형으로 분기한다.
+//  - 개인보호구: 세금계산서·카드영수증, 거래명세서, 구매사진(반입·검수), 지급대장(근로자 날인/서명), 착용사진(현장 착용) 5종
+//  - 그 외(안전시설비 등): 세금계산서·카드영수증, 거래명세서, 구매사진(물품 납품), 현장·설치 사진(설치 전후·현장 배치) 4종
+const SAFE_DOCS_COMMON = [['tax', '세금계산서·카드영수증'], ['bill', '거래명세서']];
+const SAFE_DOCS_GENERAL = SAFE_DOCS_COMMON.concat([['photo', '구매사진 (물품 납품 사진)'], ['site', '현장·설치 사진 (설치 전후·현장 배치 사진)']]);
+const SAFE_DOCS_PPE = SAFE_DOCS_COMMON.concat([['photo', '구매사진 (반입·검수 사진)'], ['ledger', '지급대장 (근로자 날인/서명)'], ['wear', '착용사진 (현장 착용 사진)']]);
+const safeDocsFor = cat => cat === '개인보호구' ? SAFE_DOCS_PPE : SAFE_DOCS_GENERAL;
+const safeDocTitle = cat => cat === '개인보호구' ? '관급 정산 필수 증빙 5종 (개인보호구)' : '관급 정산 필수 증빙 4종 (안전시설비 등)';
+const safeMiss = x => safeDocsFor(x.cat).filter(([k]) => !(x.docs && x.docs[k]));
 const safeAmt = x => (x.status === 'rej' ? 0 : (x.amount || 0));
 function gongmuTodo() {
   const vis = visSet(); let n = 0;
@@ -2099,16 +2120,16 @@ function safeDocRow(k, label, st) {
   return box;
 }
 function openSafeDocs(id, x) {
-  const st = {};
-  for (const [k] of SAFE_DOCS) { const d = (x.docs || {})[k]; st[k] = { checked: !!d, file: d ? (d.file || '') : '', url: (d && d.url) || '' }; }
+  const docs = safeDocsFor(x.cat), st = {};
+  for (const [k] of docs) { const d = (x.docs || {})[k]; st[k] = { checked: !!d, file: d ? (d.file || '') : '', url: (d && d.url) || '' }; }
   const rows = el('div', { class: 'col', style: 'gap:2px' });
-  for (const [k, label] of SAFE_DOCS) rows.append(safeDocRow(k, label, st[k]));
-  openModal('증빙 보완 · ' + x.name, col(el('div', { class: 'note warn noprint' }, '관급 정산 필수 증빙 4종입니다. 사진을 붙이면 자동으로 "있음"으로 체크됩니다.'), rows), [
+  for (const [k, label] of docs) rows.append(safeDocRow(k, label, st[k]));
+  openModal('증빙 보완 · ' + x.name, col(el('div', { class: 'note warn noprint' }, x.cat + ' · ' + safeDocTitle(x.cat) + '입니다. 사진을 붙이면 자동으로 "있음"으로 체크됩니다.'), rows), [
     el('button', { type: 'button', class: 'btn pri', onclick: async () => {
       const d = {};
-      for (const [k] of SAFE_DOCS) { const s = st[k]; if (s.checked || s.file) d[k] = { file: s.file || '첨부 확인', url: s.url || '', at: today(), by: who() }; }
-      const miss = SAFE_DOCS.filter(([k]) => !d[k]).length;
-      try { await db.collection('safety').doc(id).update({ docs: d, status: miss ? 'miss' : 'ok' }); closeModal(); flash(miss ? '저장했습니다. 아직 ' + miss + '종이 비어 있어 "서류 누락"으로 표시됩니다.' : '증빙 4종이 모두 갖춰졌습니다.', miss ? 'warn' : 'ok'); }
+      for (const [k] of docs) { const s = st[k]; if (s.checked || s.file) d[k] = { file: s.file || '첨부 확인', url: s.url || '', at: today(), by: who() }; }
+      const miss = docs.filter(([k]) => !d[k]).length;
+      try { await db.collection('safety').doc(id).update({ docs: d, status: miss ? 'miss' : 'ok' }); closeModal(); flash(miss ? '저장했습니다. 아직 ' + miss + '종이 비어 있어 "서류 누락"으로 표시됩니다.' : '증빙 ' + docs.length + '종이 모두 갖춰졌습니다.', miss ? 'warn' : 'ok'); }
       catch (e) { errMsg('저장하지', e); }
     } }, '저장')]);
 }
@@ -2137,46 +2158,49 @@ function viewSafe(sites) {
   // 사용 건 등록
   const f = { date: el('input', { type: 'date', value: today() }), cat: el('select', { id: 'sf-cat' }, SAFE_CATS.map(c => el('option', { value: c }, c))), name: el('input', { placeholder: '예: 3층 안전난간·작업발판 40m' }), vendor: el('input', { placeholder: '거래처' }), amount: commaIn({ placeholder: '1,860,000' }), memo: el('input', { placeholder: '예: 설치 전·후 사진 첨부' }) };
   const hint = el('div', { class: 'note ' + SAFE_HINT[f.cat.value][0] }, SAFE_HINT[f.cat.value][1]);
-  f.cat.addEventListener('change', () => { const h = SAFE_HINT[f.cat.value]; hint.className = 'note ' + h[0]; hint.textContent = h[1]; });
+  const docTitle = el('h3', { style: 'margin:2px 0 0' }, safeDocTitle(f.cat.value));
   const st = {};
-  for (const [k] of SAFE_DOCS) st[k] = { checked: false, file: '', url: '' };
+  const getSt = k => st[k] || (st[k] = { checked: false, file: '', url: '' });
   const docBox = el('div', { class: 'col', style: 'gap:2px' });
-  for (const [k, label] of SAFE_DOCS) docBox.append(safeDocRow(k, label, st[k]));
+  const drawDocs = () => { docBox.replaceChildren(); for (const [k, label] of safeDocsFor(f.cat.value)) docBox.append(safeDocRow(k, label, getSt(k))); };
+  f.cat.addEventListener('change', () => { const h = SAFE_HINT[f.cat.value]; hint.className = 'note ' + h[0]; hint.textContent = h[1]; docTitle.textContent = safeDocTitle(f.cat.value); drawDocs(); });
+  drawDocs();
   wrap.append(el('section', { class: 'card' }, el('details', { open: S.safeOpen ? '' : null, ontoggle: e => { S.safeOpen = e.target.open; } },
     el('summary', null, '+ 안전관리비 사용 건 등록'),
     el('div', { class: 'col', style: 'gap:10px;padding-top:8px' },
       el('div', { class: 'row' }, el('label', { class: 'f' }, '사용일자', f.date), el('label', { class: 'f' }, '법정 사용항목', f.cat), el('label', { class: 'f', style: 'flex:2 1 240px' }, '품명', f.name), el('label', { class: 'f' }, '금액 (원)', f.amount)),
       el('div', { class: 'row' }, el('label', { class: 'f' }, '거래처', f.vendor), el('label', { class: 'f', style: 'flex:3 1 260px' }, '메모', f.memo)),
       hint,
-      el('h3', { style: 'margin:2px 0 0' }, '관급 정산 필수 증빙 4종'),
+      docTitle,
+      el('div', { class: 'sub', style: 'margin-top:-4px' }, '품목 분류를 바꾸면 그 유형에 맞는 필수 증빙이 자동으로 바뀝니다. 개인보호구는 5종(지급대장·착용사진 포함), 그 외는 4종입니다.'),
       docBox,
       el('div', { class: 'row', style: 'align-items:center' }, el('button', { type: 'button', class: 'btn pri', onclick: async () => {
         const name = f.name.value.trim(); if (!name) { flash('품명을 적어 주세요.', 'warn'); f.name.focus(); return; }
         const amount = unc(f.amount.value); if (!amount) { flash('금액을 적어 주세요.', 'warn'); f.amount.focus(); return; }
-        const d = {};
-        for (const [k] of SAFE_DOCS) { const s = st[k]; if (s.checked || s.file) d[k] = { file: s.file || '첨부 확인', url: s.url || '', at: today(), by: who() }; }
-        const miss = SAFE_DOCS.filter(([k]) => !d[k]).length;
+        const reqDocs = safeDocsFor(f.cat.value), d = {};
+        for (const [k] of reqDocs) { const s = getSt(k); if (s.checked || s.file) d[k] = { file: s.file || '첨부 확인', url: s.url || '', at: today(), by: who() }; }
+        const miss = reqDocs.filter(([k]) => !d[k]).length;
         try {
           await db.collection('safety').doc(newId('sf')).set({ site: sid, date: f.date.value || today(), cat: f.cat.value, name, vendor: f.vendor.value.trim(), amount, memo: f.memo.value.trim(), docs: d, status: miss ? 'miss' : 'ok', by: who(), createdAt: iso() });
           S.safeOpen = true;
-          flash(miss ? '저장했습니다. 필수 증빙 ' + miss + '종이 비어 있어 "서류 누락"으로 표시됩니다.' : '저장했습니다. 필수 증빙 4종이 모두 있습니다.', miss ? 'warn' : 'ok');
+          flash(miss ? '저장했습니다. 필수 증빙 ' + miss + '종이 비어 있어 "서류 누락"으로 표시됩니다.' : '저장했습니다. 필수 증빙 ' + reqDocs.length + '종이 모두 있습니다.', miss ? 'warn' : 'ok');
           render();
         } catch (e) { errMsg('저장하지', e); }
       } }, '사용 건 저장'),
         el('span', { class: 'sub' }, '증빙이 하나라도 비면 저장은 되지만 "서류 누락 (정산 삭감 위험)" 배지가 붙어 현장에서 챙기게 합니다.'))))));
   // 사용 내역
   const card = el('section', { class: 'card flat' }, el('div', { class: 'hd' }, el('h2', { style: 'margin:0' }, '사용 내역 · 증빙 체크'),
-    el('div', { class: 'sub' }, '관급 정산에서 자주 깎이는 서류 4종입니다. 사진은 눌러서 크게 볼 수 있습니다.')));
+    el('div', { class: 'sub' }, '품목 분류에 따라 개인보호구는 5종, 그 외는 4종의 필수 증빙을 확인합니다. 사진은 눌러서 크게 볼 수 있습니다.')));
   if (!list.length) card.append(el('div', { class: 'empty' }, '등록된 안전관리비 사용 내역이 없습니다.'));
   for (const [xid, x] of list) {
     const miss = safeMiss(x);
     card.append(el('div', { style: 'padding:12px 16px;border-bottom:1px solid var(--line)' },
       el('div', { class: 'row between' },
-        el('div', null, el('b', null, x.cat + ' · ' + x.name), ' ', el('span', { class: 'pill ' + (miss.length ? 'returned' : 'confirmed') }, miss.length ? '서류 누락 (정산 삭감 위험)' : '증빙 완비')),
+        el('div', null, el('b', null, x.cat + ' · ' + x.name), ' ', el('span', { class: 'pill ' + (miss.length ? 'returned' : 'confirmed') }, miss.length ? '서류 누락 (정산 삭감 위험)' : '증빙 완비'), ' ', el('span', { class: 'chip' }, '증빙 ' + safeDocsFor(x.cat).length + '종' + (x.cat === '개인보호구' ? ' · 개인보호구' : ''))),
         el('b', null, won(x.amount))),
       el('div', { class: 'sub', style: 'margin-top:4px' }, [x.date ? dlabel(x.date) : '', x.vendor, x.memo, x.by ? '입력 ' + x.by : ''].filter(Boolean).join(' · ')),
       el('div', { class: 'row', style: 'gap:8px;margin-top:8px;align-items:center' },
-        SAFE_DOCS.map(([k, label]) => { const d = (x.docs || {})[k];
+        safeDocsFor(x.cat).map(([k, label]) => { const d = (x.docs || {})[k];
           return el('div', { class: 'row', style: 'gap:6px;align-items:center;padding:4px 8px;border:1px solid var(--line2);border-radius:10px' },
             el('span', { class: 'chip ' + (d ? 'ok' : 'bad') }, (d ? 'O ' : 'X ') + label), d && d.url ? thumbImg(d.url, label, 40) : null); }),
         el('button', { type: 'button', class: 'btn sm', onclick: () => openSafeDocs(xid, x) }, '증빙 보완'),

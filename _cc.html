@@ -7,6 +7,7 @@
 (async function () {
   const out = document.getElementById('out');
   const report = { errs: [], views: [], notes: [] };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
   try {
     const html = await (await fetch('app.html?cc=' + Date.now())).text();
     const hook = '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||e.error))});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+((e.reason&&e.reason.message)||e.reason))});(function(){var c=console.error;console.error=function(){window.__errs.push("console.error: "+Array.prototype.slice.call(arguments).map(String).join(" "));c.apply(console,arguments)}})();<\/script>';
@@ -16,40 +17,71 @@
     f.srcdoc = doc;
     document.body.appendChild(f);
     await new Promise(r => f.addEventListener('load', r, { once: true }));
-    await new Promise(r => setTimeout(r, 1800));
+    await wait(1800);
     const d = f.contentDocument, w = f.contentWindow;
     const tabs = [...d.querySelectorAll('nav.tabs button')];
     const txt = () => (d.getElementById('view') || {}).textContent || '';
+    const roleBtn = name => [...d.querySelectorAll('.seg button')].find(b => b.textContent.includes(name));
+    const closeModalBtn = () => { const b = d.querySelector('#modal .row.between button'); if (b) b.click(); };
     for (const role of ['소장', '본사']) {
-      const rb = [...d.querySelectorAll('.seg button')].find(b => b.textContent.includes(role));
-      rb.click(); await new Promise(r => setTimeout(r, 500));
+      roleBtn(role).click(); await wait(500);
       const t0 = txt();
       report.notes.push(role + ' check: lawCard=' + /법정기한 D-day 알림/.test(t0) + ' insAlert=' + /국민연금·건강보험 가입 대상/.test(t0));
       for (const t of tabs) {
-        t.click(); await new Promise(r => setTimeout(r, 450));
+        t.click(); await wait(450);
         const v = d.getElementById('view');
         report.views.push(role + ':' + t.textContent.trim().replace(/\s*\d+$/, '') + ':' + (v ? v.textContent.length : -1) + (v && v.querySelector('.note.bad') ? ' BAD' : ''));
       }
     }
-    d.querySelector('nav.tabs button[data-tab="gongmu"]').click(); await new Promise(r => setTimeout(r, 400));
+    // 본사 상태에서 공무·정산
+    roleBtn('본사').click(); await wait(400);
+    d.querySelector('nav.tabs button[data-tab="gongmu"]').click(); await wait(400);
     const subs = [...d.querySelectorAll('.subtabs button')].map(b => b.textContent.trim());
     report.notes.push('gongmu subs=' + JSON.stringify(subs) + ' bodyGuideLink=' + !!([...d.querySelectorAll('#view a')].find(a => /공무 기본사항/.test(a.textContent))));
-    for (const s of [...d.querySelectorAll('.subtabs button')]) { s.click(); await new Promise(r => setTimeout(r, 400)); report.views.push('sub:' + s.textContent.trim() + ':' + txt().length); }
-    d.getElementById('bellBtn').click(); await new Promise(r => setTimeout(r, 500));
+    // 안전관리비 2유형 증빙 체크
+    const safeBtn = [...d.querySelectorAll('.subtabs button')].find(b => b.textContent.includes('안전관리비'));
+    if (safeBtn) {
+      safeBtn.click(); await wait(450);
+      const cards = [...d.querySelectorAll('#view .card.flat > div')].filter(x => /사용 내역|안전관리비/.test(x.textContent));
+      const viewTxt = txt();
+      report.notes.push('safe list: 완비=' + (viewTxt.match(/증빙 완비/g) || []).length + ' 누락=' + (viewTxt.match(/서류 누락 \(정산 삭감 위험\)/g) || []).length + ' chips4=' + /증빙 4종/.test(viewTxt) + ' chips5=' + /증빙 5종/.test(viewTxt));
+      const bBtns = [...d.querySelectorAll('#view button')].filter(b => b.textContent === '증빙 보완');
+      for (let i = 0; i < Math.min(bBtns.length, 2); i++) {
+        const bs = [...d.querySelectorAll('#view button')].filter(b => b.textContent === '증빙 보완');
+        if (!bs[i]) break;
+        bs[i].click(); await wait(450);
+        const mt = d.getElementById('modal').textContent;
+        report.notes.push('증빙 보완 modal ' + (i + 1) + ': checks=' + d.querySelectorAll('#modal input[type=checkbox]').length + ' note5=' + /5종/.test(mt) + ' note4=' + /4종/.test(mt) + ' ledger=' + /지급대장/.test(mt) + ' wear=' + /착용사진/.test(mt) + ' site=' + /현장·설치 사진/.test(mt));
+        closeModalBtn(); await wait(300);
+      }
+      // 등록 폼 분류 전환
+      const catSel = d.getElementById('sf-cat');
+      if (catSel) {
+        const countInView = () => [...d.querySelectorAll('#view input[type=checkbox]')].length;
+        catSel.value = '개인보호구'; catSel.dispatchEvent(new Event('change', { bubbles: true })); await wait(250);
+        const a = { n: countInView(), t: /관급 정산 필수 증빙 5종 \(개인보호구\)/.test(txt()) };
+        catSel.value = '안전시설비'; catSel.dispatchEvent(new Event('change', { bubbles: true })); await wait(250);
+        const b = { n: countInView(), t: /관급 정산 필수 증빙 4종 \(안전시설비 등\)/.test(txt()) };
+        report.notes.push('form doc checkboxes: PPE=' + JSON.stringify(a) + ' general=' + JSON.stringify(b));
+      }
+    }
+    // 알림함
+    d.getElementById('bellBtn').click(); await wait(500);
     report.notes.push('HQ inbox lawItems=' + [...d.querySelectorAll('#modal .w .nm')].filter(x => /D-|기한 초과|오늘 마감/.test(x.textContent)).length + ' confirmBtns=' + [...d.querySelectorAll('#modal button')].filter(b => b.textContent === '확인함').length + ' guideLinks=' + [...d.querySelectorAll('#modal a')].filter(a => /공무 기본사항 보기/.test(a.textContent)).length);
-    const cb0 = d.querySelector('#modal .row.between button'); if (cb0) cb0.click();
-    await new Promise(r => setTimeout(r, 300));
-    [...d.querySelectorAll('.seg button')].find(b => b.textContent.includes('소장')).click(); await new Promise(r => setTimeout(r, 500));
-    d.getElementById('bellBtn').click(); await new Promise(r => setTimeout(r, 500));
+    closeModalBtn(); await wait(300);
+    // 소장 알림함
+    roleBtn('소장').click(); await wait(400);
+    d.getElementById('bellBtn').click(); await wait(500);
     report.notes.push('mgr inbox lawItems=' + [...d.querySelectorAll('#modal .w .nm')].filter(x => /D-|기한 초과|오늘 마감/.test(x.textContent)).length + ' hasMonthly=' + /매월 고정/.test(d.getElementById('modal').textContent));
-    const cb1 = d.querySelector('#modal .row.between button'); if (cb1) cb1.click();
-    await new Promise(r => setTimeout(r, 300));
-    d.querySelector('nav.tabs button[data-tab="workers"]').click(); await new Promise(r => setTimeout(r, 500));
+    closeModalBtn(); await wait(300);
+    // 본사 근로계약서 모달
+    roleBtn('본사').click(); await wait(500);
+    d.querySelector('nav.tabs button[data-tab="workers"]').click(); await wait(500);
     const cbtn = [...d.querySelectorAll('#view button')].find(b => /서명 받기/.test(b.textContent)) || [...d.querySelectorAll('#view button')].find(b => /보기/.test(b.textContent) && /계약서/.test(b.textContent));
-    if (cbtn) { cbtn.click(); await new Promise(r => setTimeout(r, 500));
+    if (cbtn) { cbtn.click(); await wait(500);
       const mt = d.getElementById('modal').textContent;
       report.notes.push('contract modal open=' + !d.getElementById('modal').hidden + ' rows=' + d.querySelectorAll('#modal .doc tbody tr').length + ' weekly=' + /주휴일/.test(mt) + ' annual=' + /연차유급휴가/.test(mt) + ' consent=' + /전자문서 교부\(카톡·문자 사본 수령\)에 동의/.test(mt) + ' wage=' + /기본일당/.test(mt) + ' night=' + /22:00~06:00/.test(mt));
-      const c2 = d.querySelector('#modal .row.between button'); if (c2) c2.click();
+      closeModalBtn(); await wait(200);
     } else report.notes.push('contract button not found');
     report.errs = (w.__errs || []).slice(0, 30);
     out.textContent = JSON.stringify(report, null, 1);
