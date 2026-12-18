@@ -6,7 +6,7 @@
 <title>공무온 · 건설 현장 출력·노무비 시제품</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="건설 현장 출력·작업일보 관리 시제품입니다. 현장소장이 본사 근로자 명부와 장비 명부에서 검색해 그날 출력 인원과 장비를 추가하고, 본사가 확인해 확정하면 노무비·인력사무소 수수료·장비 대금과 월 출역표, 신고 자료가 집계됩니다. 근로계약서·작업확인서 휴대폰 서명, 건설기계 임대차 표준계약서 자동 작성, 장비 검사·보험 만료 알림을 담았습니다. 시연용 데이터로 동작하며 입력한 내용은 이 브라우저(localStorage)에만 저장됩니다.">
+<meta name="description" content="건설 현장 출력·작업일보 관리 시제품입니다. 현장소장이 본사 근로자 명부와 장비 명부에서 검색해 그날 출력 인원과 장비를 추가하고, 본사가 확인해 확정하면 노무비·인력사무소 수수료·장비 대금과 월 출역표, 신고 자료가 집계됩니다. 현장 경비 영수증, 관급 대비 안전관리비 증빙 4종 체크, 추가공사·설계변경 근거, 법정기한 D-day 알림을 함께 담았습니다. 근로계약서·작업확인서 휴대폰 서명, 건설기계 임대차 표준계약서 자동 작성, 장비 검사·보험 만료 알림도 포함합니다. 시연용 데이터로 동작하며 입력한 내용은 이 브라우저(localStorage)에만 저장됩니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -151,12 +151,14 @@ canvas.pad{width:100%;height:140px;border:1px dashed #98A2B3;border-radius:10px;
       <button type="button" class="btn sm" id="resetDemo" style="background:#2B3747;color:#fff;border-color:#3A4552" title="시연 데이터를 처음 상태로 되돌립니다">시연 데이터 초기화</button>
       <label class="mgr" id="mgrWrap">어느 소장으로 볼지 <select id="mgrSel" aria-label="현장소장 선택"></select></label>
       <button type="button" id="bellBtn" aria-label="알림함 열기" style="background:#2B3747;color:#fff;border:1px solid #3A4552;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:36px">알림함<span class="badge" id="bellBadge" hidden>0</span></button>
+      <a href="guide.html" title="건설공무 기본사항 보기" style="background:#2B3747;color:#fff;border:1px solid #3A4552;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center">공무 기본사항</a>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="메뉴">
     <button type="button" role="tab" data-tab="check" aria-selected="true">확인<span class="badge" id="pendBadge" hidden>0</span></button>
     <button type="button" role="tab" data-tab="input" aria-selected="false">출력·작업일보</button>
     <button type="button" role="tab" data-tab="labor" aria-selected="false">노무비·장비 집계</button>
+    <button type="button" role="tab" data-tab="gongmu" aria-selected="false">공무·정상<span class="badge" id="gmBadge" hidden>0</span></button>
     <button type="button" role="tab" data-tab="workers" aria-selected="false">근로자 등록</button>
     <button type="button" role="tab" data-tab="equip" aria-selected="false">장비 등록</button>
     <button type="button" role="tab" data-tab="sites" aria-selected="false">현장 등록 관리</button>
@@ -167,6 +169,7 @@ canvas.pad{width:100%;height:140px;border:1px dashed #98A2B3;border-radius:10px;
   <div id="conn" class="note warn" role="status" data-k="wait">저장소에 연결하는 중입니다…</div>
   <div id="view"></div>
   <p class="sub" style="margin:0">시제품입니다. 로그인 대신 위에서 역할과 소장을 골라 화면을 봅니다. 등장하는 사람·업체·번호는 모두 예시이며, 입력한 내용은 이 브라우저(localStorage)에만 저장되고, 다른 기기나 다른 사람에게는 보이지 않습니다. "시연 데이터 초기화"를 누르면 처음 상태로 돌아갑니다.</p>
+  <p class="sub" style="margin:0"><a href="guide.html" style="color:var(--ort);font-weight:700">건설공무 기본사항 보기</a> · <a href="./" style="color:var(--sub);font-weight:700">서비스 소개</a></p>
 </main>
 <div id="modal" hidden></div>
 <script>
@@ -309,7 +312,48 @@ const contracts = {};
 for (const wid in signed) { const w = workers[wid]; const site = ['w5', 'w6', 'w7'].includes(wid) ? 's2' : 's1';
   contracts[wid + '_2026-12'] = { worker: wid, month: '2026-12', site, name: w.name, job: w.job, wage: w.wage, hours: '08:00~17:00 (휴게 1시간)', payday: '매월 10일 (전월분)', method: '대면 서명 (' + MG[site][1] + ' 휴대폰) · 예시 데이터', sig: '', signedAt: signed[wid] + 'T07:40:00.000Z' }; }
 const rentals = { r1: { eq: 'e2', site: 's1', name: '지게차 3톤', vendor: 'E렌탈', rate: 2800000, start: '2026-12-07', end: '', createdAt: '2026-12-07T08:00:00.000Z' } };
-window.__SEEDOBJ = { managers, sites, workers, equip, att, contracts, rentals, fees: {}, wconf: {}, config: { main: { ot: 0.5, night: 1, fee: 0.1, updatedAt: '2026-12-18T00:00:00.000Z' } } };
+// ── 관급·사급 확장 시연 데이터: 현장 경비 · 안전관리비 · 추가공사 · 법정기한 ──
+const DAY0 = new Date();
+const ymd0 = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const ad0 = n => { const x = new Date(DAY0); x.setDate(x.getDate() + n); return ymd0(x); };
+const shot = (label, bg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><rect width="480" height="320" fill="' + (bg || '#E9EDF2') + '"/><rect x="20" y="20" width="440" height="280" rx="8" fill="none" stroke="#AEB8C4" stroke-width="3" stroke-dasharray="9 7"/><text x="240" y="152" font-family="sans-serif" font-size="25" font-weight="700" fill="#4E5A69" text-anchor="middle">' + label + '</text><text x="240" y="192" font-family="sans-serif" font-size="16" fill="#78848F" text-anchor="middle">예시 증빙 사진 (시연 데이터)</text></svg>');
+// 1) 작업일보 현장 경비 (영수증 첨부)
+if (att['s1_2026-12-15']) att['s1_2026-12-15'].expenses = [
+  { id: 'ex1', cat: '식대·간식', amount: 84000, pay: '현장카드', memo: '철근공 5명 중식 (김밥·음료)', rec: { name: '식대_영수증.jpg', url: shot('식대 영수증', '#F2F5F9') }, status: 'ok', at: '2026-12-15', by: '김현우 소장' },
+  { id: 'ex2', cat: '유류·운반', amount: 120000, pay: '현금·개인선지급', memo: '굴착기 경유 20L · 소장 개인카드 선결제', rec: { name: '유류_영수증.jpg', url: shot('주유 영수증', '#FFF6EC') }, status: 'pending', at: '2026-12-15', by: '김현우 소장' }
+];
+if (att['s1_2026-12-17']) att['s1_2026-12-17'].expenses = [
+  { id: 'ex3', cat: '소모품·자재', amount: 38000, pay: '현장카드', memo: '거푸집 박리제·장갑 보충', rec: { name: '철물점_영수증.jpg', url: shot('철물점 영수증', '#F4F2F8') }, status: 'pending', at: '2026-12-17', by: '김현우 소장' }
+];
+// 2) 안전관리비 계상액(예산)
+const budgets = {
+  s1: { site: 's1', safety: 42000000, updatedAt: T0 },
+  s2: { site: 's2', safety: 12000000, updatedAt: T0 }
+};
+// 3) 안전관리비 사용 내역 (정상 1건 · 서류 누락 1건)
+const safety = {
+  sf1: { site: 's1', date: '2026-12-10', cat: '안전시설비', name: '3층 슬래브 안전난간·작업발판 (이동식 40m)', vendor: '한결안전', amount: 1860000, memo: '설치 전·후 사진과 거래명세서까지 첨부 완료',
+    docs: { tax: { file: '세금계산서_한결안전.jpg', url: shot('세금계산서', '#F4F6F8'), at: '2026-12-10' }, bill: { file: '거래명세서_한결안전.jpg', url: shot('거래명세서', '#F1F5F2'), at: '2026-12-10' }, photo: { file: '안전난간_설치전후.jpg', url: shot('안전난간 설치 전후', '#EAF0F6'), at: '2026-12-10' }, receipt: { file: '설치확인서_서명.jpg', url: shot('설치 확인서 (서명)', '#FFF7EE'), at: '2026-12-10' } },
+    status: 'ok', by: '김현우 소장', createdAt: '2026-12-10T09:20:00.000Z' },
+  sf2: { site: 's1', date: '2026-12-16', cat: '개인보호구', name: '안전화·안전모·안전장갑 지급 (8명)', vendor: '대한안전', amount: 960000, memo: '현장에서 급히 지급 · 수령확인서 서명을 아직 못 받음',
+    docs: { tax: { file: '카드영수증_대한안전.jpg', url: shot('카드영수증', '#F4F6F8'), at: '2026-12-16' }, bill: { file: '거래명세서_대한안전.jpg', url: shot('거래명세서', '#F1F5F2'), at: '2026-12-16' } },
+    status: 'miss', by: '이현수 소장', createdAt: '2026-12-16T18:05:00.000Z' }
+};
+// 4) 추가공사·설계변경 근거
+const chg = {
+  cg1: { site: 's1', title: '지하층 배수 보강 (우수 유입)', reason: '현장여건 상이', estAmt: 4200000, agreedAmt: 3800000, status: '협의중', memo: '발주처 현장 확인 후 협의 진행 · 세부 내역서는 오프라인 작성',
+    files: [{ name: '추가공사_배수도면.jpg', url: shot('배수 보강 도면', '#EEF2F6') }, { name: '현장_우수유입.jpg', url: shot('우수 유입 현장', '#E8F0EA') }], by: '김현우 소장', createdAt: '2026-12-16T14:10:00.000Z' },
+  cg2: { site: 's2', title: '외부 계단 난간 추가 설치', reason: '발주처 지시', estAmt: 1500000, agreedAmt: 1500000, status: '합의', memo: '구두 합의 완료 · 계약 변경은 오프라인 처리',
+    files: [], by: '이준호 소장', createdAt: '2026-12-12T11:30:00.000Z' }
+};
+// 5) 법정기한 (임박 2건 · 기한 초과 1건 · 완료 1건)
+const law = {
+  lw1: { site: 's1', title: '근로내용확인신고 (근로복지공단)', due: ad0(3), memo: '12월분 · 매월 15일까지', done: false, by: '본사', createdAt: T0 },
+  lw2: { site: 's1', title: '원천세 신고·납부 (일용근로소득)', due: ad0(1), memo: '매월 10일 · 소장 개인카드 선지급분 포함', done: false, by: '본사', createdAt: T0 },
+  lw3: { site: 's2', title: '건설공사대장(키스콘) 공사완료 통보', due: ad0(-2), memo: '준공 후 30일 이내 · 발주처 통보 여부 확인 필요', done: false, by: '본사', createdAt: T0 },
+  lw4: { site: 's1', title: '안전관리비 집행 정산 (3분기)', due: ad0(-20), memo: '발주처 제출 완료', done: true, by: '본사', createdAt: T0 }
+};
+window.__SEEDOBJ = { managers, sites, workers, equip, att, contracts, rentals, fees: {}, wconf: {}, budgets, safety, chg, law, config: { main: { ot: 0.5, night: 1, fee: 0.1, updatedAt: '2026-12-18T00:00:00.000Z' } } };
 })();
 
 </script>
@@ -321,7 +365,13 @@ window.__SEEDOBJ = { managers, sites, workers, equip, att, contracts, rentals, f
   try { const raw = localStorage.getItem(KEY); if (raw) store = JSON.parse(raw); } catch (e) { canSave = false; }
   const first = !store;
   if (!store) store = copy(window.__SEEDOBJ || {});
-  const save = () => { if (!canSave) return; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { canSave = false; } };
+  // 기존 브라우저 저장분(data v2)에 새 컬렉션(현장 경비·안전관리비·추가공사·법정기한)만 더해 준다. 기존 입력은 건드리지 않는다.
+  if (!first && window.__SEEDOBJ) for (const k in window.__SEEDOBJ) if (!store[k]) store[k] = copy(window.__SEEDOBJ[k]);
+  const save = () => {
+    if (!canSave) return;
+    try { const raw = JSON.stringify(store); localStorage.setItem(KEY, raw); window.__demoBytes = raw.length; }
+    catch (e) { window.__demoQuota = true; throw e; }
+  };
   if (first) save();
   const subs = {};
   let n = 0;
@@ -365,8 +415,8 @@ window.__SEEDOBJ = { managers, sites, workers, equip, att, contracts, rentals, f
 })();
 </script><script>
 {
-const S = { role: '소장', mgr: '', tab: 'check', csite: '', site: '', date: '', month: '', sub: 'pay', lsite: '', sheetSite: '', rsite: '', draft: null, dirty: false, memo: {}, pick: '', pickW: '', pickE: '', q: '', wf: '', eq: '', wq: '', qq: '', showW: false, showE: false, editSite: '' };
-const COLS = ['sites', 'managers', 'workers', 'att', 'equip', 'contracts', 'rentals', 'fees', 'wconf'];
+const S = { role: '소장', mgr: '', tab: 'check', csite: '', site: '', date: '', month: '', sub: 'pay', lsite: '', sheetSite: '', rsite: '', draft: null, dirty: false, memo: {}, pick: '', pickW: '', pickE: '', q: '', wf: '', eq: '', wq: '', qq: '', showW: false, showE: false, editSite: '', gsub: 'safe', safeSite: '', chgSite: '', lawSite: '', safeOpen: false }; 
+const COLS = ['sites', 'managers', 'workers', 'att', 'equip', 'contracts', 'rentals', 'fees', 'wconf', 'budgets', 'safety', 'chg', 'law'];
 const D = { ready: {} }; for (const c of COLS) D[c] = new Map();
 const CFG = { ot: 0.5, night: 1, fee: 0.1 };
 const COMPANY = '○○건설(주) (예시)';
@@ -437,7 +487,14 @@ function flash(msg, kind) {
   const c = $('conn'); c.hidden = false; c.dataset.k = 'flash'; c.className = 'note ' + (kind || 'ok'); c.textContent = msg;
   clearTimeout(flash.t); flash.t = setTimeout(() => { c.hidden = true; }, kind === 'bad' || kind === 'warn' ? 7000 : 4000);
 }
-const errMsg = (what, e) => flash(what + ' 못했습니다 (' + (e && e.code || '오류') + '). 잠시 후 다시 해 주세요.', 'bad');
+const errMsg = (what, e) => {
+  if (window.__demoQuota) {
+    window.__demoQuota = false;
+    flash('브라우저 저장 공간(localStorage)이 가득 찼습니다. 사진은 최대 폭 800px로 줄여 저장하지만 사진이 많으면 넘칠 수 있습니다. 사진이 많은 기록을 줄이거나 "시연 데이터 초기화" 뒤 다시 시도해 주세요.', 'bad');
+    return;
+  }
+  flash(what + ' 못했습니다 (' + (e && e.code || '오류') + '). 잠시 후 다시 해 주세요.', 'bad');
+};
 const chips = list => list.map(([k, t]) => el('span', { class: 'chip ' + (k || '') }, t));
 const ox = v => el('td', { class: 'ox ' + (v ? 'o' : 'x') }, v ? 'O' : 'X');
 function table(head, rows, foot, numCols) {
@@ -552,7 +609,7 @@ function recentAt(sid, kind) {
 const STATUS = { entered: '확인 대기', returned: '수정 요청', confirmed: '확정' };
 
 /* ---------- chrome ---------- */
-const SITE_TABS = ['check', 'input', 'labor', 'workers', 'equip'];
+const SITE_TABS = ['check', 'input', 'labor', 'gongmu', 'workers', 'equip'];
 const allowed = t => isHQ() || SITE_TABS.includes(t);
 function syncChrome() {
   for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(b.dataset.role === S.role));
@@ -571,7 +628,7 @@ function setTab(t) { S.tab = t; syncChrome(); render(); }
 function render() {
   syncChrome();
   const v = $('view'); v.replaceChildren();
-  const f = { input: viewInput, check: viewCheck, labor: viewLabor, workers: viewWorkers, equip: viewEquip, sites: viewSites, report: viewReport }[S.tab] || viewInput;
+  const f = { input: viewInput, check: viewCheck, labor: viewLabor, gongmu: viewGongmu, workers: viewWorkers, equip: viewEquip, sites: viewSites, report: viewReport }[S.tab] || viewInput;
   try { v.append(f()); } catch (e) { console.error(e); v.append(el('div', { class: 'note bad' }, '화면을 그리지 못했습니다: ' + (e && e.message))); }
   badge();
 }
@@ -594,6 +651,8 @@ function badge() {
   const n = [...D.att.values()].filter(a => a.status === (isHQ() ? 'entered' : 'returned') && vis.has(a.site)).length;
   const b = $('pendBadge'); b.hidden = n === 0; b.textContent = n;
   const bb = $('bellBadge'), ni = inbox().length; bb.hidden = ni === 0; bb.textContent = ni;
+  const gm = $('gmBadge');
+  if (gm) { const g = gongmuTodo(); gm.hidden = g === 0; gm.textContent = g; }
 }
 
 /* ---------- modal & signature ---------- */
@@ -738,8 +797,8 @@ function openLease(qid, sid, start, end) {
 /* ---------- 출력·작업일보 ---------- */
 function loadDraft() {
   const doc = D.att.get(attId(S.site, S.date));
-  S.draft = doc ? { entries: clone(doc.entries || {}), equip: clone(doc.equip || {}), weather: doc.weather || '맑음', work: doc.work || '', note: doc.note || '', setBase: {} }
-                : { entries: {}, equip: {}, weather: '맑음', work: '', note: '', setBase: {} };
+  S.draft = doc ? { entries: clone(doc.entries || {}), equip: clone(doc.equip || {}), expenses: clone(doc.expenses || []), weather: doc.weather || '맑음', work: doc.work || '', note: doc.note || '', setBase: {} }
+                : { entries: {}, equip: {}, expenses: [], weather: '맑음', work: '', note: '', setBase: {} };
   S.dirty = false;
 }
 function viewInput() {
@@ -792,6 +851,40 @@ function viewInput() {
           el('label', { class: 'f' }, '업체', ef.vendor), el('label', { class: 'f' }, '연락처', ef.phone), el('label', { class: 'f' }, '1일 기본요금', ef.rate), el('button', { class: 'btn dark', type: 'submit' }, '등록하고 추가')),
         el('div', { class: 'sub', style: 'margin-top:6px' }, '장비 등록 명부에 "현장 신규 등록"으로 들어갑니다. 서류와 검사·보험 유효기간은 본사가 채웁니다.'))),
     el('div', { id: 'in-eq' }), el('div', { id: 'in-rent' })));
+  // 현장 경비 (영수증 첨부)
+  const xc = el('select', { id: 'in-exp-cat' }, EXP_CATS.map(c => el('option', { value: c }, c)));
+  const xa = commaIn({ id: 'in-exp-amt', placeholder: '예: 84,000' });
+  const xp = el('select', { id: 'in-exp-pay' }, EXP_PAYS.map(p => el('option', { value: p }, p)));
+  const xm = el('input', { id: 'in-exp-memo', placeholder: '예: 형틀목공 5명 중식' });
+  let xrec = null;
+  const xr = el('div', { class: 'col', style: 'gap:6px' });
+  const drawRec = () => {
+    xr.replaceChildren();
+    if (!xrec) { xr.append(el('div', { class: 'sub' }, '영수증 사진 없음 (사진을 붙이면 여기에 미리보기가 나옵니다)')); return; }
+    xr.append(el('div', { class: 'row', style: 'gap:8px;align-items:center' }, thumbImg(xrec.url, xrec.name, 56), el('span', { class: 'sub' }, xrec.name + ' · 눌러서 크게 보기'),
+      el('button', { type: 'button', class: 'btn sm bad', onclick: () => { xrec = null; drawRec(); } }, '지우기')));
+  };
+  const addExp = () => {
+    const amt = unc(xa.value);
+    if (!amt) { flash('경비 금액을 적어 주세요.', 'warn'); xa.focus(); return; }
+    S.draft.expenses = S.draft.expenses || [];
+    S.draft.expenses.push({ id: newId('ex'), cat: xc.value, amount: amt, pay: xp.value, memo: xm.value.trim(), rec: xrec ? { name: xrec.name, url: xrec.url } : null, status: 'pending', at: S.date, by: who() });
+    S.dirty = true; xa.value = ''; xm.value = ''; xrec = null; drawRec(); refreshInput();
+    flash(xc.value + ' ' + won(amt) + '을 추가했습니다. 아래 "저장"을 눌러 작업일보와 함께 저장하세요.');
+  };
+  drawRec();
+  wrap.append(el('section', { class: 'card' },
+    el('div', { class: 'row between' }, el('h2', { text: '현장 경비 사용 (영수증 첨부)', style: 'margin:0' }), el('div', { class: 'sub', id: 'in-exp-sum' })),
+    el('div', { class: 'sub' }, '식대·소모품·유류처럼 현장에서 쓴 돈을 영수증 사진과 함께 남깁니다. 저장하면 본사 경리 확인 화면에서 출역·장비와 같이 보고 확인·반려합니다.'),
+    el('div', { id: 'in-exp', style: 'margin-top:6px' }),
+    el('details', { id: 'in-exp-add', style: 'margin-top:6px' }, el('summary', null, '+ 현장 경비 추가'),
+      el('div', { class: 'col', style: 'gap:10px;padding-top:8px' },
+        el('div', { class: 'row' }, el('label', { class: 'f' }, '항목', xc), el('label', { class: 'f' }, '금액 (원)', xa),
+          el('label', { class: 'f' }, '결제구분', xp), el('label', { class: 'f', style: 'flex:2 1 240px' }, '내용', xm)),
+        el('div', { class: 'row', style: 'align-items:end' }, el('label', { class: 'f', style: 'flex:2 1 240px' }, '영수증 사진 (휴대폰 촬영·앨범)', xr),
+          filePick('영수증 사진 첨부', out => { xrec = out[0]; drawRec(); }),
+          el('button', { type: 'button', class: 'btn dark', onclick: addExp }, '경비 추가')),
+        el('div', { class: 'sub' }, '사진은 최대 폭 ' + IMG_MAX + 'px · JPEG로 줄여 저장합니다. 사진 없이도 추가되지만 본사 확인에서 반려될 수 있습니다.')))));
   // daily log
   const weather = el('select', { id: 'in-weather', onchange: e => { S.draft.weather = e.target.value; S.dirty = true; refreshInput(); } }, ['맑음', '흐림', '비', '눈'].map(w => el('option', { value: w, selected: S.draft.weather === w }, w)));
   const work = el('textarea', { id: 'in-work', placeholder: '예) 2층 슬래브 거푸집 설치, 철근 배근 60%', oninput: e => { S.draft.work = e.target.value; S.dirty = true; } }); work.value = S.draft.work;
@@ -899,15 +992,25 @@ function refreshInput() {
   const s = sum(S.draft);
   const flags = Object.values(S.draft.entries).filter(e => e.g !== 1 || flagWage(e)).length + Object.values(S.draft.equip).filter(x => !x.monthly && x.amount !== x.base).length;
   const fee = Object.values(S.draft.entries).reduce((t, e) => t + pay(e).fee, 0);
-  $('in-stats').replaceChildren(stat('출력', s.n + '명'), stat('공수', fg(s.g)), stat('노무비', won(s.amt)), stat('사무소 수수료', won(fee)), stat('장비비 (부가세 별도)', won(s.eq)), stat('확인 표시', flags + '건'));
+  const exps = S.draft.expenses || [];
+  const expSum = exps.reduce((t, x) => t + (x.amount || 0), 0);
+  $('in-stats').replaceChildren(stat('출력', s.n + '명'), stat('공수', fg(s.g)), stat('노무비', won(s.amt)), stat('사무소 수수료', won(fee)), stat('장비비 (부가세 별도)', won(s.eq)), stat('현장 경비', won(expSum)), stat('확인 표시', flags + '건'));
   const banner = $('in-banner'); banner.replaceChildren();
   if (locked) banner.append(el('div', { class: 'note ' + (lockMsg.includes('준공') ? 'bad' : lockMsg.includes('마감') ? 'warn' : 'ok') }, lockMsg));
   else if (doc && doc.status === 'returned') banner.append(el('div', { class: 'note warn' }, '본사 수정 요청: ' + (doc.returnMemo || '내용 확인') + ' · 고친 뒤 다시 저장하세요.'));
   else if (S.dirty && doc) banner.append(el('div', { class: 'note warn' }, '저장하지 않은 변경이 있습니다.'));
   const btn = $('in-save');
-  btn.disabled = locked || s.n + lines.length === 0;
-  btn.textContent = locked ? '입력 불가' : (doc ? '다시 저장' : '저장') + ' (' + s.n + '명 · ' + fg(s.g) + '공수 · 장비 ' + lines.length + '대)';
-  for (const id of ['in-work', 'in-note', 'in-weather', 'in-prev', 'in-off', 'in-addw', 'in-adde']) $(id).disabled = locked;
+  btn.disabled = locked || s.n + lines.length + exps.length === 0;
+  btn.textContent = locked ? '입력 불가' : (doc ? '다시 저장' : '저장') + ' (' + s.n + '명 · ' + fg(s.g) + '공수 · 장비 ' + lines.length + '대' + (exps.length ? ' · 경비 ' + exps.length + '건' : '') + ')';
+  for (const id of ['in-work', 'in-note', 'in-weather', 'in-prev', 'in-off', 'in-addw', 'in-adde']) if ($(id)) $(id).disabled = locked;
+  const eb = $('in-exp');
+  if (eb) {
+    eb.replaceChildren();
+    if (!exps.length) eb.append(el('div', { class: 'empty' }, '오늘 쓴 현장 경비가 없습니다.'));
+    for (const x of exps) eb.append(expRow(x, locked));
+    const se = $('in-exp-sum'); if (se) se.textContent = exps.length ? exps.length + '건 · ' + won(expSum) : '';
+    const ab = $('in-exp-add'); if (ab) ab.hidden = locked;
+  }
   if (locked) { S.showW = S.showE = false; $('in-wpanel').hidden = $('in-epanel').hidden = true; }
 }
 function drawWRes() {
@@ -984,8 +1087,8 @@ async function saveDay(off) {
   const btn = $('in-save'); btn.disabled = true; btn.textContent = '저장 중…';
   const hist = (doc && doc.history || []).slice(-19);
   hist.push({ at: nowStamp(), who: who(), act: off ? '휴무 저장' : doc ? '수정 저장' : '입력' });
-  const entries = off ? {} : S.draft.entries, equip = off ? {} : (S.draft.equip || {});
-  const body = { site: S.site, date: S.date, entries, equip, off: !!off, weather: S.draft.weather, work: off ? '작업 없음 (휴무)' : S.draft.work.trim(), note: S.draft.note.trim(),
+  const entries = off ? {} : S.draft.entries, equip = off ? {} : (S.draft.equip || {}), expenses = off ? [] : (S.draft.expenses || []);
+  const body = { site: S.site, date: S.date, entries, equip, expenses, off: !!off, weather: S.draft.weather, work: off ? '작업 없음 (휴무)' : S.draft.work.trim(), note: S.draft.note.trim(),
     status: doc && doc.status === 'confirmed' ? 'confirmed' : 'entered', returnMemo: '', history: hist,
     by: isHQ() ? (doc && doc.by) || '본사' : mgrName(S.mgr) + ' 소장', byId: isHQ() ? (doc && doc.byId) || '' : S.mgr, updatedAt: iso() };
   try {
@@ -1103,6 +1206,14 @@ function inbox() {
     for (const m of [addD(t.slice(0, 7) + '-01', -1).slice(0, 7), t.slice(0, 7)]) for (const [n, d] of deadlines(m)) { const r = dayDiff(t, d); if (r >= 0 && r <= 3) add('bad', 'D-3 문자', mlabel(m) + '분 ' + n + ' · ' + dlabel(d) + (r ? ' (D-' + r + ')' : ' (오늘)'), [goBtn('신고 자료로', () => { S.month = m; setTab('report'); })]); }
   }
   const order = { bad: 0, warn: 1, ok: 2 };
+  for (const l of D.law.values()) {
+    if (l.done || !vis.has(l.site)) continue;
+    const r = dayDiff(t, l.due);
+    if (r > 7) continue;
+    add(r <= 0 ? 'bad' : 'warn', r <= 0 ? '기한 초과 · 즉시' : 'D-' + r + ' · 문자 예정',
+      siteName(l.site) + ' · ' + l.title + ' (' + dlabel(l.due) + ')' + (l.memo ? ' · ' + l.memo : ''),
+      [goBtn('공무·정산으로', () => { S.gsub = 'law'; S.lawSite = l.site; setTab('gongmu'); })]);
+  }
   return out.sort((a, b) => order[a.k] - order[b.k]);
 }
 function openInbox() {
@@ -1124,12 +1235,12 @@ function viewCheck() {
   const docs = [...D.att.entries()].filter(([, a]) => vis.has(a.site));
   const pend = docs.filter(([, a]) => a.status !== 'confirmed').sort((a, b) => a[1].date < b[1].date ? 1 : -1);
   const done = docs.filter(([, a]) => a.status === 'confirmed').sort((a, b) => a[1].date < b[1].date ? 1 : -1).slice(0, 8);
-  wrap.append(el('div', { class: 'row' }, el('div', { style: 'flex:1 1 300px' }, el('h1', { text: '확인' }), el('div', { class: 'sub', text: isHQ() ? '소장이 작성한 출력·작업일보를 검토해 확정하거나 수정 요청을 보내세요. 본사는 직접 고치지 않습니다. 공수·일당·장비 금액이 바뀐 곳은 노란 줄로 표시됩니다.' : '맡은 현장의 오늘 할 일과 본사 확인 상태입니다. 확정·수정 요청은 본사가 합니다.' })),
+  wrap.append(el('div', { class: 'row' }, el('div', { style: 'flex:1 1 300px' }, el('h1', { text: '확인' }), el('div', { class: 'sub', text: isHQ() ? '본사 경리 확인 화면입니다. 소장이 작성한 출력·작업일보와 현장 경비(영수증)를 검토해 확정하거나 수정 요청·경비 반려를 보내세요. 본사는 직접 고치지 않습니다. 공수·일당·장비 금액이 바뀐 곳은 점검 알림에 표시됩니다.' : '맡은 현장의 오늘 할 일과 본사 확인 상태입니다. 현장 경비는 본사가 확인·반려하고, 확정·수정 요청은 본사가 합니다.' })),
     all.length > 1 ? el('label', { class: 'f', style: 'flex:0 1 240px' }, '현장', el('select', { id: 'ck-site', onchange: e => { S.csite = e.target.value; render(); } }, el('option', { value: '' }, '전체 현장'), all.map(([id, s]) => el('option', { value: id, selected: id === S.csite }, s.name)))) : null));
   const td0 = todoCard(sites); if (td0) wrap.append(td0);
   const al = alerts(vis);
   if (al.length) {
-    const G = [['site', '현장'], ['worker', '근로자'], ['equip', '장비']];
+    const G = [['due', '법정기한·증빙'], ['site', '현장'], ['worker', '근로자'], ['equip', '장비']];
     wrap.append(el('section', { class: 'card' }, el('h2', { text: '점검 알림 ' + al.length + '건' }),
       el('div', { class: 'agrid' }, G.map(([g, label]) => { const xs = al.filter(x => (x[2] || 'site') === g);
         return el('div', null, el('h3', { style: 'margin:0 0 6px' }, label + ' ' + xs.length + '건'),
@@ -1157,6 +1268,22 @@ function dayCard(id, a, confirmed) {
       const wc = D.wconf.has(id + '_' + lid);
       return el('button', { type: 'button', class: 'btn sm', onclick: () => openWorkConf(id, lid) }, x.name + ' ' + (x.monthly ? '월대' : won(x.amount)) + ' · 작업확인서 ' + (wc ? '서명 완료' : '미서명'));
     })) : null,
+    (a.expenses && a.expenses.length) ? el('div', { style: 'margin-top:10px;display:flex;flex-direction:column;gap:2px' },
+      el('div', { class: 'sub', style: 'font-weight:800' }, '현장 경비 ' + a.expenses.length + '건 · ' + won(a.expenses.reduce((t, x) => t + (x.amount || 0), 0)) + (a.expenses.filter(x => x.status === 'pending').length ? ' · 확인 대기 ' + a.expenses.filter(x => x.status === 'pending').length + '건' : '')),
+      a.expenses.map(x => {
+        const st = x.status === 'ok' ? 'ok' : x.status === 'rej' ? 'bad' : 'warn';
+        const label = x.status === 'ok' ? '경비 확정' : x.status === 'rej' ? '경비 반려' : '확인 대기';
+        const rsn = isHQ() ? el('input', { placeholder: '반려 사유', style: 'width:150px;min-height:36px', 'aria-label': x.cat + ' 반려 사유' }) : null;
+        return el('div', { class: 'w', style: 'padding:8px 0' },
+          el('div', { class: 'who' },
+            el('div', { class: 'nm' }, x.cat + ' · ' + won(x.amount) + ' ', el('span', { class: 'chip ' + st }, label)),
+            el('div', { class: 'jb' }, [x.pay, x.memo, x.at ? dlabel(x.at) : '', x.status === 'rej' && x.hqMemo ? '반려 사유: ' + x.hqMemo : ''].filter(Boolean).join(' · '))),
+          el('div', { class: 'row', style: 'gap:8px;align-items:center' },
+            x.rec ? thumbImg(x.rec.url, x.cat + ' 영수증', 56) : el('span', { class: 'chip warn' }, '영수증 없음'),
+            isHQ() ? el('button', { type: 'button', class: 'btn sm pri', onclick: () => setExp(id, a, x.id, 'ok', '') }, '확인') : null,
+            isHQ() ? rsn : null,
+            isHQ() ? el('button', { type: 'button', class: 'btn sm bad', onclick: () => setExp(id, a, x.id, 'rej', rsn.value.trim()) }, '반려') : null));
+      })) : null,
     a.returnMemo ? el('div', { style: 'margin-top:4px;font-size:14px;color:var(--bad);font-weight:700' }, '수정 요청: ' + a.returnMemo) : null,
     el('ul', { class: 'hist' }, (a.history || []).slice(-4).map(h => el('li', null, h.at + ' ' + h.who + ' ' + h.act))));
   if (isHQ()) {
@@ -1170,6 +1297,14 @@ function dayCard(id, a, confirmed) {
     card.append(act);
   } else if (a.status === 'returned') card.append(el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { type: 'button', class: 'btn pri', onclick: () => goDay(a.site, a.date) }, '출력·작업일보에서 고치기')));
   return card;
+}
+async function setExp(aid, a, exId, st, memo) {
+  if (!db || !isHQ()) return;
+  const list = (a.expenses || []).map(x => x.id === exId ? Object.assign({}, x, { status: st, hqMemo: memo || '', hqAt: today(), hqBy: '본사' }) : x);
+  try {
+    await db.collection('att').doc(aid).update({ expenses: list });
+    flash(st === 'ok' ? '경비를 확정했습니다. 정산에 포함됩니다.' : '경비를 반려했습니다. 소장이 확인 화면에서 사유를 보고 고칩니다.', st === 'ok' ? 'ok' : 'warn');
+  } catch (e) { errMsg('저장하지', e); }
 }
 async function setStatus(id, a, status, act, memo) {
   if (!db || !isHQ()) return;
@@ -1226,6 +1361,31 @@ function alerts(vis) {
     if (q.active === false || !((isHQ() && !S.csite) || usedE.has(qid))) continue;
     for (const [k, txt] of eqExp(q, t)) if (!txt.includes('미입력')) out.push([k, eqTitle(q) + ' ' + (q.regNo || '') + ' (' + (q.vendor || '') + ') · ' + txt, 'equip']);
     if (isHQ() && q.fromSite) out.push(['warn', eqTitle(q) + ' ' + (q.regNo || '') + ' · 현장 신규 등록 장비 · 업체·서류·유효기간 확인 필요', 'equip']);
+  }
+  // 법정기한 (등록형 · 자동 D-day) — 7일 이내 임박·기한 초과는 항상 맨 위에 뜽다
+  for (const l of D.law.values()) {
+    if (l.done || !vis.has(l.site)) continue;
+    const r = dayDiff(t, l.due), nm = siteName(l.site) + ' · ' + l.title + ' (' + dshort(l.due) + ')';
+    if (r < 0) out.push(['bad', nm + ' · 기한 ' + (-r) + '일 초과' + (l.memo ? ' · ' + l.memo : ''), 'due']);
+    else if (r === 0) out.push(['bad', nm + ' · 오늘 마감' + (l.memo ? ' · ' + l.memo : ''), 'due']);
+    else if (r <= 7) out.push(['warn', nm + ' · D-' + r + (l.memo ? ' · ' + l.memo : ''), 'due']);
+  }
+  // 안전관리비 계상액·증빙 서류 누락
+  for (const [sid, s] of D.sites) {
+    if (s.status !== '진행' || !vis.has(sid)) continue;
+    const b = D.budgets.get(sid);
+    if (!b || !(b.safety > 0)) out.push(['warn', s.name + ' · 안전관리비 계상액 미입력 · 공무·정산에서 계상액을 정하지 않았습니다', 'due']);
+  }
+  for (const x of D.safety.values()) {
+    if (!vis.has(x.site)) continue;
+    const miss = safeMiss(x);
+    if (miss.length) out.push(['bad', siteName(x.site) + ' · 안전관리비 ' + x.name + ' · 서류 누락 ' + miss.length + '종 (' + miss.map(m => m[1]).join(', ') + ') · 정산 삭감 위험', 'due']);
+  }
+  // 현장 경비 확인 대기 (본사 경리)
+  if (isHQ()) {
+    const px = [];
+    for (const a of D.att.values()) if (vis.has(a.site)) for (const x of (a.expenses || [])) if (x.status === 'pending') px.push(x);
+    if (px.length) out.push(['warn', '현장 경비 확인 대기 ' + px.length + '건 · ' + won(px.reduce((tt, x) => tt + (x.amount || 0), 0)) + ' · 영수증 확인 후 확정/반려', 'due']);
   }
   return out;
 }
@@ -1760,6 +1920,317 @@ function viewSites() {
   return wrap;
 }
 
+/* ---------- 사진·증빙 공통 (용량 줄이기) ---------- */
+const IMG_MAX = 800, IMG_Q = 0.65;
+function shrinkImg(file) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\//.test(file.type || '')) { rej(new Error('사진(JPG·PNG)만 첨부할 수 있습니다.')); return; }
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error('사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => rej(new Error('사진을 열지 못했습니다. 다른 사진으로 시도해 주세요.'));
+      img.onload = () => {
+        try {
+          const sc = Math.min(1, IMG_MAX / (img.width || IMG_MAX));
+          const w = Math.max(1, Math.round((img.width || IMG_MAX) * sc)), h = Math.max(1, Math.round((img.height || IMG_MAX) * sc));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+          const url = c.toDataURL('image/jpeg', IMG_Q);
+          res({ name: (file.name || 'photo.jpg').replace(/\.[^.]+$/, '') + '.jpg', url, w, h, kb: Math.round(url.length * 0.75 / 1024) });
+        } catch (e) { rej(new Error('사진을 줄이는 중 문제가 생겼습니다.')); }
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function openPhoto(url, caption) {
+  openModal(caption || '첨부 사진', col(
+    el('img', { src: url, alt: caption || '첨부 사진', style: 'width:100%;height:auto;border-radius:12px;background:#fff' }),
+    el('div', { class: 'sub' }, '화면에는 최대 폭 ' + IMG_MAX + 'px · JPEG(품질 ' + IMG_Q + ')로 줄여 저장합니다. 정식 서비스에서는 원본을 암호화 저장소에 보관합니다.')), [printBtn()]);
+}
+function thumbImg(url, caption, size) {
+  return el('img', { src: url, alt: caption || '첨부 사진', title: '눌러서 크게 보기',
+    style: 'width:' + (size || 64) + 'px;height:' + (size || 64) + 'px;object-fit:cover;border-radius:8px;border:1px solid var(--line2);cursor:zoom-in;flex:none',
+    onclick: () => openPhoto(url, caption) });
+}
+function filePick(label, onFiles, opts) {
+  const inp = el('input', Object.assign({ type: 'file', accept: 'image/*' }, opts || {}, {
+    onchange: async ev => {
+      const fs = [...(ev.target.files || [])]; ev.target.value = '';
+      if (!fs.length) return;
+      const out = [];
+      for (const f of fs) { try { out.push(await shrinkImg(f)); } catch (e) { flash(e.message || '사진을 읽지 못했습니다.', 'warn'); } }
+      if (out.length) onFiles(out);
+    }
+  }));
+  return el('label', { class: 'btn sm filebtn' }, label, inp);
+}
+
+/* ---------- 현장 경비 (작업일보) ---------- */
+const EXP_CATS = ['식대·간식', '소모품·자재', '유류·운반', '기타'];
+const EXP_PAYS = ['현장카드', '현금·개인선지급'];
+function expRow(x, locked) {
+  const st = x.status === 'ok' ? 'ok' : x.status === 'rej' ? 'bad' : 'warn';
+  const label = x.status === 'ok' ? '본사 확정' : x.status === 'rej' ? '반려' : '본사 확인 대기';
+  return el('div', { class: 'w' },
+    el('div', { class: 'who' },
+      el('div', { class: 'nm' }, x.cat + ' · ' + won(x.amount) + ' ', el('span', { class: 'chip ' + st }, label)),
+      el('div', { class: 'jb' }, [x.pay, x.memo, x.rec ? x.rec.name : '영수증 없음', x.status === 'rej' && x.hqMemo ? '반려 사유: ' + x.hqMemo : ''].filter(Boolean).join(' · '))),
+    el('div', { class: 'row', style: 'gap:8px;align-items:center' },
+      x.rec ? thumbImg(x.rec.url, x.cat + ' 영수증', 56) : el('span', { class: 'chip warn' }, '영수증 없음'),
+      el('button', { type: 'button', class: 'btn sm bad', disabled: locked, onclick: () => { S.draft.expenses = (S.draft.expenses || []).filter(y => y.id !== x.id); S.dirty = true; refreshInput(); } }, '빼기')));
+}
+
+/* ---------- 공무·정산 (관급 대비) ---------- */
+const SAFE_CATS = ['안전시설비', '개인보호구', '안전관리자 인건비', '안전진단·기술지도', '교육·행사', '건강장해예방', '기타'];
+const SAFE_HINT = {
+  '안전시설비': ['ok', '가설 난간·방호망·작업발판처럼 현장에 남는 시설입니다. 설치 전·후 사진이 없으면 정산에서 깎이기 쉽습니다.'],
+  '개인보호구': ['ok', '근로자별 지급대장과 수령확인서(서명)가 함께 있어야 인정됩니다. 지급 장면 사진을 남기세요.'],
+  '안전관리자 인건비': ['warn', '선임계약서·급여대장·출근부로 집행을 증명합니다. 안전관리자 선임 신고의 인원·기간과 맞아야 합니다.'],
+  '안전진단·기술지도': ['warn', '법정 진단 대상·주기를 먼저 확인하세요. 결과보고서와 세금계산서가 짝을 이뤄야 인정됩니다.'],
+  '교육·행사': ['ok', '교육일지·참석자 서명·사진. 교육 시간과 인원이 일지와 맞아야 합니다.'],
+  '건강장해예방': ['warn', '특수건강진단 결과·유해물질 구입 내역이 대상 작업과 연결돼야 인정됩니다.'],
+  '기타': ['bad', '발주처 사전 승인 없는 항목은 불인정 위험이 큽니다. 협의 기록을 남겨 두세요.']
+};
+const SAFE_DOCS = [['tax', '세금계산서·카드영수증'], ['bill', '거래명세서'], ['photo', '설치·지급 전후 사진'], ['receipt', '수령확인서 (보호구 등)']];
+const safeMiss = x => SAFE_DOCS.filter(([k]) => !(x.docs && x.docs[k]));
+const safeAmt = x => (x.status === 'rej' ? 0 : (x.amount || 0));
+const rlabel = r => r < 0 ? '기한 초과 ' + (-r) + '일' : r === 0 ? '오늘 마감' : 'D-' + r;
+function gongmuTodo() {
+  const vis = visSet(), t = today(); let n = 0;
+  for (const x of D.safety.values()) if (vis.has(x.site) && safeMiss(x).length) n++;
+  for (const l of D.law.values()) if (!l.done && vis.has(l.site) && dayDiff(t, l.due) <= 7) n++;
+  return n;
+}
+function viewGongmu() {
+  if (!D.ready.sites) return el('div', { class: 'card empty' }, '불러오는 중…');
+  const sites = mySites();
+  if (!sites.length) return el('div', { class: 'card empty' }, '권한이 부여된 현장이 없습니다. 본사에서 현장 등록 관리로 권한을 주면 여기에 나타납니다.');
+  const subs = [['safe', '안전관리비'], ['chg', '추가공사·설계변경'], ['law', '법정기한']];
+  if (!subs.some(([k]) => k === S.gsub)) S.gsub = 'safe';
+  const wrap = col();
+  wrap.append(el('div', null, el('h1', { text: '공무·정산' }),
+    el('div', { class: 'sub' }, '관급·사급 현장에서 공통으로 쓰는 정산 대비 화면입니다. 안전관리비 증빙, 추가공사 근거, 법정기한을 현장에서 모아 두면 서류 부족으로 깎이는 일을 줄입니다.'),
+    el('div', { class: 'row', style: 'margin-top:8px' }, el('a', { class: 'btn sm', href: 'guide.html', style: 'display:inline-flex;align-items:center;text-decoration:none' }, '공무 기본사항 보기'), el('span', { class: 'sub' }, '법정기한·안전관리비 증빙·O/X 사례를 정리한 교육용 페이지'))));
+  wrap.append(el('div', { class: 'subtabs', role: 'group', 'aria-label': '공무·정산 보기' }, subs.map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(S.gsub === k), onclick: () => { S.gsub = k; render(); } }, t))));
+  if (S.gsub === 'chg') wrap.append(viewChg(sites));
+  else if (S.gsub === 'law') wrap.append(viewLaw(sites));
+  else wrap.append(viewSafe(sites));
+  return wrap;
+}
+function safeDocRow(k, label, st) {
+  const box = el('div', { class: 'row', style: 'gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)' });
+  const ck = el('input', { type: 'checkbox', checked: !!st.checked, style: 'width:22px;min-height:22px', 'aria-label': label + ' 있음', onchange: e => { st.checked = e.target.checked; draw(); } });
+  const imgs = el('div', { class: 'row', style: 'gap:6px;align-items:center;flex:1 1 200px' });
+  const draw = () => {
+    imgs.replaceChildren();
+    if (st.file) imgs.append(thumbImg(st.url, label, 48), el('span', { class: 'sub' }, st.file), el('button', { type: 'button', class: 'btn sm bad', onclick: () => { st.file = ''; st.url = ''; draw(); } }, '지우기'));
+    else imgs.append(el('span', { class: 'sub' }, st.checked ? '있음 (파일 미첨부)' : '없음'));
+  };
+  const pick = filePick('사진 첨부', out => { st.file = out[0].name; st.url = out[0].url; st.checked = true; ck.checked = true; draw(); });
+  draw();
+  box.append(ck, el('span', { style: 'flex:1 1 150px;font-size:14px;font-weight:700' }, label), imgs, pick);
+  return box;
+}
+function openSafeDocs(id, x) {
+  const st = {};
+  for (const [k] of SAFE_DOCS) { const d = (x.docs || {})[k]; st[k] = { checked: !!d, file: d ? (d.file || '') : '', url: (d && d.url) || '' }; }
+  const rows = el('div', { class: 'col', style: 'gap:2px' });
+  for (const [k, label] of SAFE_DOCS) rows.append(safeDocRow(k, label, st[k]));
+  openModal('증빙 보완 · ' + x.name, col(el('div', { class: 'note warn noprint' }, '관급 정산 필수 증빙 4종입니다. 사진을 붙이면 자동으로 "있음"으로 체크됩니다.'), rows), [
+    el('button', { type: 'button', class: 'btn pri', onclick: async () => {
+      const d = {};
+      for (const [k] of SAFE_DOCS) { const s = st[k]; if (s.checked || s.file) d[k] = { file: s.file || '첨부 확인', url: s.url || '', at: today(), by: who() }; }
+      const miss = SAFE_DOCS.filter(([k]) => !d[k]).length;
+      try { await db.collection('safety').doc(id).update({ docs: d, status: miss ? 'miss' : 'ok' }); closeModal(); flash(miss ? '저장했습니다. 아직 ' + miss + '종이 비어 있어 "서류 누락"으로 표시됩니다.' : '증빙 4종이 모두 갖춰졌습니다.', miss ? 'warn' : 'ok'); }
+      catch (e) { errMsg('저장하지', e); }
+    } }, '저장')]);
+}
+function viewSafe(sites) {
+  if (!S.safeSite || !sites.some(([id]) => id === S.safeSite)) S.safeSite = (S.site && sites.some(([id]) => id === S.site)) ? S.site : sites[0][0];
+  const sid = S.safeSite;
+  const bud = D.budgets.get(sid) || {};
+  const list = [...D.safety.entries()].filter(([, x]) => x.site === sid).sort((a, b) => ((a[1].date || '') < (b[1].date || '') ? 1 : -1));
+  const used = list.reduce((t, [, x]) => t + safeAmt(x), 0), plan = bud.safety || 0;
+  const rate = plan ? Math.round(used / plan * 1000) / 10 : 0;
+  const wrap = col();
+  wrap.append(el('div', { class: 'row' },
+    el('label', { class: 'f', style: 'flex:0 1 320px' }, '현장', el('select', { id: 'sf-site', onchange: e => { S.safeSite = e.target.value; render(); } }, sites.map(([id, x]) => el('option', { value: id, selected: id === sid }, x.name)))),
+    isHQ() ? null : el('div', { class: 'sub', style: 'flex:1 1 240px' }, '계상액(예산)은 본사가 정합니다. 현장에서는 쓴 내역과 증빙만 올려 주세요.')));
+  const bIn = commaIn({ value: plan ? num(plan) : '', placeholder: '예: 42,000,000', disabled: isHQ() ? null : true });
+  wrap.append(el('section', { class: 'card' },
+    el('h2', null, '안전관리비 계상액 · 집행'),
+    el('div', { class: 'sub', style: 'margin:-4px 0 8px' }, '관급 현장은 안전관리비를 따로 계상해 정산합니다. 반려된 건은 사용액에서 빼고 집행률을 계산합니다.'),
+    el('div', { class: 'row', style: 'align-items:end' },
+      el('label', { class: 'f' }, '계상액 (예산, 원)', bIn),
+      isHQ() ? el('button', { type: 'button', class: 'btn dark', onclick: async () => { const v = unc(bIn.value); try { await db.collection('budgets').doc(sid).set({ site: sid, safety: v, updatedAt: iso() }); flash(siteName(sid) + ' 안전관리비 계상액을 ' + won(v) + '으로 저장했습니다.'); } catch (e) { errMsg('저장하지', e); } } }, '계상액 저장') : null),
+    el('div', { class: 'stats', style: 'margin-top:10px' }, stat('계상액', won(plan)), stat('누적 사용액', won(used)), stat('잔액', won(plan - used)), stat('집행률', rate + '%')),
+    el('div', { style: 'height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:10px' },
+      el('div', { style: 'height:100%;width:' + Math.min(100, Math.max(0, rate)) + '%;background:' + (rate > 100 ? 'var(--bad)' : rate >= 90 ? 'var(--warn)' : 'var(--or)') })),
+    rate > 100 ? el('div', { class: 'note bad', style: 'margin-top:10px' }, '계상액을 넘었습니다. 초과분은 발주처 승인·설계변경 근거가 없으면 정산에서 불인정될 수 있습니다. "추가공사·설계변경"에 근거를 남겨 두세요.') : null));
+  // 사용 건 등록
+  const f = { date: el('input', { type: 'date', value: today() }), cat: el('select', { id: 'sf-cat' }, SAFE_CATS.map(c => el('option', { value: c }, c))), name: el('input', { placeholder: '예: 3층 안전난간·작업발판 40m' }), vendor: el('input', { placeholder: '거래처' }), amount: commaIn({ placeholder: '1,860,000' }), memo: el('input', { placeholder: '예: 설치 전·후 사진 첨부' }) };
+  const hint = el('div', { class: 'note ' + SAFE_HINT[f.cat.value][0] }, SAFE_HINT[f.cat.value][1]);
+  f.cat.addEventListener('change', () => { const h = SAFE_HINT[f.cat.value]; hint.className = 'note ' + h[0]; hint.textContent = h[1]; });
+  const st = {};
+  for (const [k] of SAFE_DOCS) st[k] = { checked: false, file: '', url: '' };
+  const docBox = el('div', { class: 'col', style: 'gap:2px' });
+  for (const [k, label] of SAFE_DOCS) docBox.append(safeDocRow(k, label, st[k]));
+  wrap.append(el('section', { class: 'card' }, el('details', { open: S.safeOpen ? '' : null, ontoggle: e => { S.safeOpen = e.target.open; } },
+    el('summary', null, '+ 안전관리비 사용 건 등록'),
+    el('div', { class: 'col', style: 'gap:10px;padding-top:8px' },
+      el('div', { class: 'row' }, el('label', { class: 'f' }, '사용일자', f.date), el('label', { class: 'f' }, '법정 사용항목', f.cat), el('label', { class: 'f', style: 'flex:2 1 240px' }, '품명', f.name), el('label', { class: 'f' }, '금액 (원)', f.amount)),
+      el('div', { class: 'row' }, el('label', { class: 'f' }, '거래처', f.vendor), el('label', { class: 'f', style: 'flex:3 1 260px' }, '메모', f.memo)),
+      hint,
+      el('h3', { style: 'margin:2px 0 0' }, '관급 정산 필수 증빙 4종'),
+      docBox,
+      el('div', { class: 'row', style: 'align-items:center' }, el('button', { type: 'button', class: 'btn pri', onclick: async () => {
+        const name = f.name.value.trim(); if (!name) { flash('품명을 적어 주세요.', 'warn'); f.name.focus(); return; }
+        const amount = unc(f.amount.value); if (!amount) { flash('금액을 적어 주세요.', 'warn'); f.amount.focus(); return; }
+        const d = {};
+        for (const [k] of SAFE_DOCS) { const s = st[k]; if (s.checked || s.file) d[k] = { file: s.file || '첨부 확인', url: s.url || '', at: today(), by: who() }; }
+        const miss = SAFE_DOCS.filter(([k]) => !d[k]).length;
+        try {
+          await db.collection('safety').doc(newId('sf')).set({ site: sid, date: f.date.value || today(), cat: f.cat.value, name, vendor: f.vendor.value.trim(), amount, memo: f.memo.value.trim(), docs: d, status: miss ? 'miss' : 'ok', by: who(), createdAt: iso() });
+          S.safeOpen = true;
+          flash(miss ? '저장했습니다. 필수 증빙 ' + miss + '종이 비어 있어 "서류 누락"으로 표시됩니다.' : '저장했습니다. 필수 증빙 4종이 모두 있습니다.', miss ? 'warn' : 'ok');
+          render();
+        } catch (e) { errMsg('저장하지', e); }
+      } }, '사용 건 저장'),
+        el('span', { class: 'sub' }, '증빙이 하나라도 비면 저장은 되지만 "서류 누락 (정산 삭감 위험)" 배지가 붙어 현장에서 챙기게 합니다.'))))));
+  // 사용 내역
+  const card = el('section', { class: 'card flat' }, el('div', { class: 'hd' }, el('h2', { style: 'margin:0' }, '사용 내역 · 증빙 체크'),
+    el('div', { class: 'sub' }, '관급 정산에서 자주 깎이는 서류 4종입니다. 사진은 눌러서 크게 볼 수 있습니다.')));
+  if (!list.length) card.append(el('div', { class: 'empty' }, '등록된 안전관리비 사용 내역이 없습니다.'));
+  for (const [xid, x] of list) {
+    const miss = safeMiss(x);
+    card.append(el('div', { style: 'padding:12px 16px;border-bottom:1px solid var(--line)' },
+      el('div', { class: 'row between' },
+        el('div', null, el('b', null, x.cat + ' · ' + x.name), ' ', el('span', { class: 'pill ' + (miss.length ? 'returned' : 'confirmed') }, miss.length ? '서류 누락 (정산 삭감 위험)' : '증빙 완비')),
+        el('b', null, won(x.amount))),
+      el('div', { class: 'sub', style: 'margin-top:4px' }, [x.date ? dlabel(x.date) : '', x.vendor, x.memo, x.by ? '입력 ' + x.by : ''].filter(Boolean).join(' · ')),
+      el('div', { class: 'row', style: 'gap:8px;margin-top:8px;align-items:center' },
+        SAFE_DOCS.map(([k, label]) => { const d = (x.docs || {})[k];
+          return el('div', { class: 'row', style: 'gap:6px;align-items:center;padding:4px 8px;border:1px solid var(--line2);border-radius:10px' },
+            el('span', { class: 'chip ' + (d ? 'ok' : 'bad') }, (d ? 'O ' : 'X ') + label), d && d.url ? thumbImg(d.url, label, 40) : null); }),
+        el('button', { type: 'button', class: 'btn sm', onclick: () => openSafeDocs(xid, x) }, '증빙 보완'),
+        el('button', { type: 'button', class: 'btn sm bad', onclick: async () => { if (!window.confirm('이 사용 내역을 지울까요?')) return; try { await db.collection('safety').doc(xid).delete(); flash('사용 내역을 지웠습니다.'); } catch (e) { errMsg('지우지', e); } } }, '삭제'))));
+  }
+  wrap.append(card);
+  return wrap;
+}
+function viewChg(sites) {
+  if (!S.chgSite || !sites.some(([id]) => id === S.chgSite)) S.chgSite = (S.site && sites.some(([id]) => id === S.site)) ? S.site : sites[0][0];
+  const sid = S.chgSite;
+  const list = [...D.chg.entries()].filter(([, x]) => x.site === sid).sort((a, b) => ((a[1].createdAt || '') < (b[1].createdAt || '') ? 1 : -1));
+  const est = list.reduce((t, [, x]) => t + (x.estAmt || 0), 0), agr = list.reduce((t, [, x]) => t + (x.agreedAmt || 0), 0);
+  const wrap = col();
+  wrap.append(el('div', { class: 'row' }, el('label', { class: 'f', style: 'flex:0 1 320px' }, '현장', el('select', { id: 'cg-site', onchange: e => { S.chgSite = e.target.value; render(); } }, sites.map(([id, x]) => el('option', { value: id, selected: id === sid }, x.name))))));
+  wrap.append(el('div', { class: 'note warn' }, '세부 내역서 작성과 계약 변경은 오프라인(기존 방식)으로 처리하고, 현장에서 근거 자료만 유실되지 않게 모아두는 공간입니다. 금액은 참고용이며 확정 금액은 계약 변경 문서를 따릅니다.'));
+  wrap.append(el('div', { class: 'stats' }, stat('등록 건수', list.length + '건'), stat('예상 금액 합계', won(est)), stat('협의 금액 합계', won(agr)), stat('합의·정산완료', list.filter(([, x]) => x.status === '합의' || x.status === '오프라인 정산완료').length + '건')));
+  const f = { title: el('input', { placeholder: '예: 지하층 배수 보강' }), reason: el('select', null, ['발주처 지시', '현장여건 상이', '설계누락', '기타'].map(v => el('option', { value: v }, v))),
+    est: commaIn({ placeholder: '예상 금액 4,200,000' }), agreed: commaIn({ placeholder: '협의 금액 3,800,000' }),
+    status: el('select', null, ['예상', '협의중', '합의', '오프라인 정산완료'].map(v => el('option', { value: v }, v))), memo: el('input', { placeholder: '예: 발주처 현장 확인 후 협의 진행' }) };
+  let files = [];
+  const fl = el('div', { class: 'row', style: 'gap:8px;align-items:center;flex-wrap:wrap' });
+  const drawF = () => {
+    fl.replaceChildren();
+    if (!files.length) { fl.append(el('span', { class: 'sub' }, '도면·현장 사진 없음')); return; }
+    files.forEach((x, i) => fl.append(el('div', { class: 'row', style: 'gap:4px;align-items:center' }, thumbImg(x.url, x.name, 56), el('span', { class: 'sub' }, x.name),
+      el('button', { type: 'button', class: 'btn sm bad', onclick: () => { files = files.filter((y, j) => j !== i); drawF(); } }, '빼기'))));
+  };
+  drawF();
+  wrap.append(el('section', { class: 'card' }, el('h2', null, '추가공사 · 설계변경 근거 기록'),
+    el('div', { class: 'sub', style: 'margin:-4px 0 8px' }, '현장소장은 항목·사유·금액·상태만 남기면 됩니다. 서류가 필요할 때 꺼내 쓸 수 있게 근거 도면과 현장 사진을 함께 모아 둡니다.'),
+    el('div', { class: 'row' }, el('label', { class: 'f', style: 'flex:2 1 240px' }, '추가공사 항목명', f.title), el('label', { class: 'f' }, '사유', f.reason), el('label', { class: 'f' }, '예상 금액 (원)', f.est), el('label', { class: 'f' }, '협의 금액 (원)', f.agreed), el('label', { class: 'f' }, '진행 상태', f.status)),
+    el('div', { class: 'row' }, el('label', { class: 'f', style: 'flex:3 1 260px' }, '비고', f.memo)),
+    el('div', { class: 'row', style: 'align-items:end' }, el('label', { class: 'f', style: 'flex:3 1 240px' }, '근거 도면·현장 사진 (여러 장)', fl),
+      filePick('도면·사진 첨부', out => { files = files.concat(out); drawF(); }, { multiple: true }),
+      el('button', { type: 'button', class: 'btn pri', onclick: async () => {
+        const title = f.title.value.trim(); if (!title) { flash('추가공사 항목명을 적어 주세요.', 'warn'); f.title.focus(); return; }
+        try {
+          await db.collection('chg').doc(newId('cg')).set({ site: sid, title, reason: f.reason.value, estAmt: unc(f.est.value), agreedAmt: unc(f.agreed.value), status: f.status.value, memo: f.memo.value.trim(), files: files.map(x => ({ name: x.name, url: x.url })), by: who(), createdAt: iso() });
+          flash('추가공사 근거를 기록했습니다.');
+        } catch (e) { errMsg('저장하지', e); }
+      } }, '근거 기록 저장'))));
+  const card = el('section', { class: 'card flat' }, el('div', { class: 'hd' }, el('h2', { style: 'margin:0' }, '기록 ' + list.length + '건'), el('div', { class: 'sub' }, '첨부한 도면·사진은 눌러서 크게 볼 수 있습니다.')));
+  if (!list.length) card.append(el('div', { class: 'empty' }, '기록된 추가공사·설계변경 근거가 없습니다.'));
+  for (const [cid, x] of list) {
+    const sc = x.status === '합의' ? 'ok' : x.status === '오프라인 정산완료' ? 'or' : x.status === '협의중' ? 'warn' : '';
+    const sSel = el('select', { style: 'width:auto;min-height:38px;font-size:14px', 'aria-label': x.title + ' 진행 상태', onchange: async e => { try { await db.collection('chg').doc(cid).update({ status: e.target.value }); flash('진행 상태를 ' + e.target.value + '(으)로 바꿨습니다.', 'ok'); } catch (er) { errMsg('저장하지', er); } } },
+      ['예상', '협의중', '합의', '오프라인 정산완료'].map(v => el('option', { value: v, selected: v === x.status }, v)));
+    card.append(el('div', { style: 'padding:12px 16px;border-bottom:1px solid var(--line)' },
+      el('div', { class: 'row between' }, el('div', null, el('b', null, x.title), ' ', el('span', { class: 'chip ' + sc }, x.status), ' ', chips([['', x.reason]])), el('b', null, '협의 ' + won(x.agreedAmt || 0))),
+      el('div', { class: 'sub', style: 'margin-top:4px' }, ['예상 ' + won(x.estAmt || 0), x.memo, x.by, (x.createdAt || '').slice(0, 10) ? dshort((x.createdAt || '').slice(0, 10)) : ''].filter(Boolean).join(' · ')),
+      el('div', { class: 'row', style: 'gap:8px;margin-top:8px;align-items:center' },
+        x.files && x.files.length ? x.files.map(fl2 => el('div', { class: 'row', style: 'gap:4px;align-items:center' }, thumbImg(fl2.url, fl2.name, 56), el('span', { class: 'sub' }, fl2.name))) : el('span', { class: 'sub' }, '첨부 없음'),
+        sSel,
+        el('button', { type: 'button', class: 'btn sm bad', onclick: async () => { if (!window.confirm('이 기록을 지울까요?')) return; try { await db.collection('chg').doc(cid).delete(); flash('기록을 지웠습니다.'); } catch (e) { errMsg('지우지', e); } } }, '삭제'))));
+  }
+  wrap.append(card);
+  return wrap;
+}
+function lawPresets(sid) {
+  const t = today(), s = D.sites.get(sid) || {};
+  const nextDom = d => { const [y, m] = t.split('-').map(Number); const cand = y + '-' + pad(m) + '-' + pad(d); return cand >= t ? cand : nextMonth(t) + '-' + pad(d); };
+  const nm = nextMonth(t);
+  return [
+    { title: '건설공사대장(키스콘) 통보', due: s.start ? addD(s.start, 30) : addD(t, 30), memo: '착공·변경·준공 후 30일 이내 건설공사대장 통보' },
+    { title: '원천세 신고·납부', due: nextDom(10), memo: '매월 10일 · 일용근로소득 원천징수분' },
+    { title: '근로내용확인신고 (근로복지공단)', due: nextDom(15), memo: '매월 15일 · 전월분' },
+    { title: '일용근로소득 지급명세서', due: nm + '-' + pad(monthEnd(nm)), memo: '매월 말일 · 국세청 제출' },
+    { title: '안전관리비 준공 정산', due: s.end || addD(t, 30), memo: '준공 시 안전관리비 집행 정산서 제출' },
+    { title: '건설기계 임대료 지급기한', due: addD(t, 60), memo: '사용 종료일 다음날부터 60일 이내 (월 단위는 마감일+30일)' }
+  ];
+}
+function lawRow(id, l) {
+  const r = dayDiff(today(), l.due);
+  const cls = l.done ? 'ok' : r <= 0 ? 'bad' : r <= 7 ? 'warn' : '';
+  return el('div', { class: 'w' },
+    el('div', { class: 'who' },
+      el('div', { class: 'nm' }, l.title + ' ', el('span', { class: 'chip ' + cls }, l.done ? '완료' : rlabel(r))),
+      el('div', { class: 'jb' }, [siteName(l.site), dlabel(l.due), l.memo].filter(Boolean).join(' · '))),
+    el('div', { class: 'row', style: 'gap:6px' },
+      el('button', { type: 'button', class: 'btn sm' + (l.done ? '' : ' pri'), onclick: () => updDoc('law', id, { done: !l.done }, l.done ? '완료를 해제했습니다. 다시 알림에 뜹니다.' : '기한을 완료로 표시했습니다. 알림에서 빠집니다.') }, l.done ? '완료 해제' : '완료'),
+      el('button', { type: 'button', class: 'btn sm bad', onclick: async () => { if (!window.confirm('이 기한을 지울까요?')) return; try { await db.collection('law').doc(id).delete(); flash('기한을 지웠습니다.'); } catch (e) { errMsg('지우지', e); } } }, '삭제')));
+}
+function viewLaw(sites) {
+  if (S.lawSite && !sites.some(([id]) => id === S.lawSite)) S.lawSite = '';
+  const sid = S.lawSite, vis = new Set(sites.map(([id]) => id));
+  const target = sid || sites[0][0];
+  const all = [...D.law.entries()].filter(([, l]) => vis.has(l.site) && (!sid || l.site === sid));
+  const open = all.filter(([, l]) => !l.done).sort((a, b) => a[1].due < b[1].due ? -1 : 1);
+  const done = all.filter(([, l]) => l.done).sort((a, b) => a[1].due < b[1].due ? 1 : -1).slice(0, 12);
+  const wrap = col();
+  wrap.append(el('div', { class: 'row' }, el('label', { class: 'f', style: 'flex:0 1 320px' }, '현장', el('select', { id: 'lw-site', onchange: e => { S.lawSite = e.target.value; render(); } }, el('option', { value: '' }, '전체 현장'), sites.map(([id, x]) => el('option', { value: id, selected: id === sid }, x.name)))),
+    el('div', { class: 'sub', style: 'flex:1 1 240px' }, '7일 이내 임박·기한 초과는 "확인" 화면 점검 알림과 상단 탭 배지에 자동으로 뜹니다.')));
+  const addLaw = async (title, due, memo) => {
+    try { await db.collection('law').doc(newId('lw')).set({ site: target, title, due, memo: memo || '', done: false, by: who(), createdAt: iso() }); flash(siteName(target) + ' · ' + title + ' (' + dshort(due) + ') 기한을 추가했습니다.'); }
+    catch (e) { errMsg('저장하지', e); }
+  };
+  wrap.append(el('section', { class: 'card' }, el('h2', null, '자주 쓰는 법정기한 원클릭 추가'),
+    el('div', { class: 'sub', style: 'margin:-4px 0 8px' }, '누르면 ' + siteName(target) + '에 바로 등록됩니다. 날짜는 오늘 기준으로 계산하며 등록 후에 고칠 수 있습니다.'),
+    el('div', { class: 'row', style: 'gap:8px' }, lawPresets(target).map(p => el('button', { type: 'button', class: 'btn sm', onclick: () => addLaw(p.title, p.due, p.memo) }, p.title + ' · ' + dshort(p.due).slice(5))))));
+  const f = { site: el('select', null, sites.map(([id, x]) => el('option', { value: id, selected: id === target }, x.name))), title: el('input', { placeholder: '예: 관급 안전관리비 정산 제출' }), due: el('input', { type: 'date', value: addD(today(), 7) }), memo: el('input', { placeholder: '예: 발주처 제출 · 담당 김○○' }) };
+  wrap.append(el('section', { class: 'card' }, el('h2', null, '기한 직접 등록'),
+    el('div', { class: 'row', style: 'align-items:end' }, el('label', { class: 'f' }, '현장', f.site), el('label', { class: 'f', style: 'flex:2 1 240px' }, '기한명', f.title), el('label', { class: 'f' }, '마감일', f.due), el('label', { class: 'f', style: 'flex:2 1 220px' }, '메모', f.memo),
+      el('button', { type: 'button', class: 'btn dark', onclick: async () => {
+        const title = f.title.value.trim(); if (!title) { flash('기한명을 적어 주세요.', 'warn'); f.title.focus(); return; }
+        const due = f.due.value || addD(today(), 7);
+        const memo = f.memo.value.trim();
+        try { await db.collection('law').doc(newId('lw')).set({ site: f.site.value, title, due, memo, done: false, by: who(), createdAt: iso() }); f.title.value = ''; f.memo.value = ''; flash('법정기한을 등록했습니다. D-day는 오늘 기준으로 자동 계산됩니다.'); }
+        catch (e) { errMsg('저장하지', e); }
+      } }, '기한 등록'))));
+  const card = el('section', { class: 'card flat' }, el('div', { class: 'hd' }, el('h2', { style: 'margin:0' }, '등록된 법정기한'), el('div', { class: 'sub' }, '완료로 바꾸면 알림에서 빠집니다. 지난 기한은 "기한 초과"로 남겨 두어 보완 여부를 확인하세요.')));
+  if (!open.length) card.append(el('div', { class: 'empty' }, '남은 기한이 없습니다.'));
+  for (const [id, l] of open) card.append(lawRow(id, l));
+  if (done.length) card.append(el('details', { style: 'padding:6px 16px 12px' }, el('summary', null, '완료 ' + done.length + '건 보기'), el('div', { class: 'col' }, done.map(([id, l]) => lawRow(id, l)))));
+  wrap.append(card);
+  return wrap;
+}
+
 /* ---------- 신고 자료 ---------- */
 function viewReport() {
   if (!S.month) S.month = today().slice(0, 7);
@@ -1838,7 +2309,7 @@ $('mgrSel').addEventListener('change', e => { S.mgr = e.target.value; S.site = '
 
 function start(saved) {
   if (saved && typeof saved === 'object' && saved.v === 3) {
-    for (const k of ['role', 'mgr', 'tab', 'csite', 'site', 'date', 'month', 'sub', 'lsite', 'rsite', 'sheetSite', 'pick', 'pickW', 'pickE', 'q', 'wf', 'eq', 'wq', 'qq', 'editSite']) if (typeof saved[k] === 'string') S[k] = saved[k];
+    for (const k of ['role', 'mgr', 'tab', 'csite', 'site', 'date', 'month', 'sub', 'lsite', 'rsite', 'sheetSite', 'pick', 'pickW', 'pickE', 'q', 'wf', 'eq', 'wq', 'qq', 'editSite', 'gsub', 'safeSite', 'chgSite', 'lawSite']) if (typeof saved[k] === 'string') S[k] = saved[k];
     if (saved.draft && typeof saved.draft === 'object') { S.draft = saved.draft; S.dirty = !!saved.dirty; }
   }
   if (S.role !== '본사') S.role = '소장';
@@ -1848,7 +2319,7 @@ function start(saved) {
   connect();
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ v: 3, role: S.role, mgr: S.mgr, tab: S.tab, csite: S.csite, site: S.site, date: S.date, month: S.month, sub: S.sub, lsite: S.lsite, rsite: S.rsite, sheetSite: S.sheetSite, pick: S.pick, pickW: S.pickW, pickE: S.pickE, q: S.q, wf: S.wf, eq: S.eq, wq: S.wq, qq: S.qq, editSite: S.editSite, draft: S.dirty ? S.draft : null, dirty: S.dirty }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ v: 3, role: S.role, mgr: S.mgr, tab: S.tab, csite: S.csite, site: S.site, date: S.date, month: S.month, sub: S.sub, lsite: S.lsite, rsite: S.rsite, sheetSite: S.sheetSite, pick: S.pick, pickW: S.pickW, pickE: S.pickE, q: S.q, wf: S.wf, eq: S.eq, wq: S.wq, qq: S.qq, editSite: S.editSite, gsub: S.gsub, safeSite: S.safeSite, chgSite: S.chgSite, lawSite: S.lawSite, draft: S.dirty ? S.draft : null, dirty: S.dirty }));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 
 async function connect() {

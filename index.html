@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light only">
 <meta name="darkreader-lock">
 <title>공무온 (GONGMUON) · 건설 현장 출역·노무비 통합 플랫폼</title>
-<meta name="description" content="건설 현장 출역·작업일보·노무비·장비 집계를 하나로 연결하는 건설공무 플랫폼 공무온. 현장소장은 1분 출역 입력, 본사 경리는 확인·확정 한 번으로 노무비·출근 달력·신고 자료까지 자동으로 정리합니다.">
+<meta name="description" content="건설 현장 출역·작업일보·노무비·장비 집계를 하나로 연결하는 건설공무 플랫폼 공무온. 현장소장은 1분 출역 입력, 본사 경리는 확인·확정 한 번으로 노무비·출근 달력·신고 자료까지 자동으로 정리합니다. 관급·사급 현장을 위한 현장 경비 영수증, 안전관리비 증빙 4종 체크, 추가공사·설계변경 근거, 법정기한 D-day 알림까지 담았습니다.">
 <meta property="og:title" content="공무온 (GONGMUON) · 건설 현장 출역·노무비 통합 플랫폼">
 <meta property="og:description" content="현장 출역은 1분 만에, 본사 경리 정산은 한눈에. 현장소장 출역 입력부터 본사 확인·확정, 노무비 집계, 신고 자료 추출까지 공무온 하나로.">
 <meta property="og:type" content="website">
@@ -239,6 +239,8 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
     <nav class="menu" aria-label="주요 메뉴">
       <a href="#features">주요 기능</a>
       <a href="#flow">업무 흐름</a>
+      <a href="#gongmu">공무·정산</a>
+      <a href="guide.html">공무 기본사항</a>
       <a href="#pricing">요금제</a>
     </nav>
     <a class="btn btn-or btn-sm" href="app.html">시제품 체험하기</a>
@@ -403,6 +405,50 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
     </div>
   </section>
 
+  <!-- 관급·사급 확장 기능 -->
+  <section class="sec alt" id="gongmu">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">관급·사급 공통</span>
+        <h2>출역만으로는 부족한 현장, 공무·정산까지</h2>
+        <p>현장 경비 영수증부터 안전관리비 증빙·법정기한까지, 서류가 비어 정산에서 깎이는 일을 줄이는 기능을 담았습니다.</p>
+      </div>
+      <div class="features">
+        <article class="fcard">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-3-3 1.5-1.5L9 11l4.5-4.5L15 8z"/><path d="M4 5h16v14H4z"/></svg></div>
+          <h3>현장 경비 · 영수증 첨부</h3>
+          <p>작업일보에 식대·소모품·유류·기타 경비를 결제구분(현장카드 / 현금·개인선지급)과 함께 기록하고 영수증 사진을 붙입니다. 본사 경리 확인 화면에서 출역·장비와 함께 확정·반려합니다.</p>
+        </article>
+        <article class="fcard">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 8v5M12 16h.01"/></svg></div>
+          <h3>안전관리비 증빙 4종 체크</h3>
+          <p>현장별 계상액·누적 사용액·잔액·집행률을 보여 주고, 세금계산서·거래명세서·전후 사진·수령확인서 중 하나라도 비면 “서류 누락 (정산 삭감 위험)” 배지를 띄웁니다.</p>
+        </article>
+        <article class="fcard">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M8 8h8M8 12h5M8 16h3"/><path d="M3 20h18"/></svg></div>
+          <h3>추가공사·설계변경 근거</h3>
+          <p>현장소장이 항목명·사유·예상·합의 금액·진행 상태만 간단히 남기고, 근거 도면과 현장 사진을 여러 장 붙여 둡니다. 세부 내역서와 계약 변경은 기존 오프라인 방식 그대로입니다.</p>
+        </article>
+        <article class="fcard">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M12 13v4l2 1"/></svg></div>
+          <h3>법정기한 D-day 알림</h3>
+          <p>키스콘 통보 30일, 매월 10일 원천세, 15일 근로내용확인신고, 말일 지급명세서, 안전관리비 준공 정산 등을 원클릭으로 등록합니다. 7일 이내 임박·기한 초과는 확인 화면과 탭 배지에 자동으로 뜹니다.</p>
+        </article>
+        <article class="fcard">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+          <h3>관급 정산 대비 한 화면</h3>
+          <p>안전관리비·추가공사·법정기한을 “공무·정산” 탭 하나에 모았습니다. 모바일에서도 탭이 길어지지 않게 서브 버튼으로 전환합니다.</p>
+        </article>
+        <article class="fcard">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 7h8M8 11h6"/></svg></div>
+          <h3>공무 기본사항 자료</h3>
+          <p>착공~준공 6단계 흐름, 법정기한, 4대보험, 안전관리비 O·X, 설계변경 근거를 한 페이지로 정리했습니다. 신입 공무 담당 교육 자료로 그대로 쓸 수 있습니다.</p>
+          <p style="margin-top:12px"><a class="btn btn-line btn-sm" href="guide.html">공무 기본사항 보기 →</a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- 요금제 -->
   <section class="sec alt" id="pricing">
     <div class="wrap">
@@ -481,6 +527,8 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
       <nav class="flinks" aria-label="푸터 메뉴">
         <a href="#features">주요 기능</a>
         <a href="#flow">업무 흐름</a>
+        <a href="#gongmu">공무·정산</a>
+        <a href="guide.html">공무 기본사항</a>
         <a href="#pricing">요금제</a>
         <a href="app.html">시제품 체험하기</a>
       </nav>
