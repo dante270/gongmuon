@@ -705,7 +705,7 @@ function openContract(wid, month, sid) {
         el('h3', null, '일용근로자 근로계약서'), el('div', { class: 'dsub' }, month.replace('-', '년 ') + '월분 · ' + siteName(c.site) + ' · 서명 완료'),
         el('table', null, el('tbody', null,
           drow('사업주', COMPANY + ' · 대표이사 ○○○ · 사업장 부산광역시 ○○구 ○○로 00 (예시)'),
-          drow('근로자', c.name + ' (' + (c.job || '') + (cw.phone ? ' · 연락처 ' + cw.phone : '') + ')'),
+          drow('근로자', c.name + ' (' + (c.job || '') + ' · 소속 ' + orgLabel(cw) + (cw.phone ? ' · 연락처 ' + cw.phone : '') + ')'),
           drow('근무 장소', siteName(c.site)),
           drow('계약 기간', dshort(month + '-01') + ' ~ ' + dshort(month + '-' + last) + ' 중 출근한 날 1일 단위 (출근한 날에 한해 근로관계 성립·종료)'),
           drow('기본일당', won(c.wage) + ' (1일 8시간 기준)'),
