@@ -35,6 +35,15 @@
     }
     // 본사 상태에서 공무·정산
     roleBtn('본사').click(); await wait(400);
+    d.querySelector('nav.tabs button[data-tab="check"]').click(); await wait(450);
+    {
+      const smsA = [...d.querySelectorAll('#view a[href^="sms:"]')];
+      let copied = '';
+      try { Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async t => { copied = t; } }, configurable: true }); } catch (e) { report.notes.push('clipboard stub fail ' + e.message); }
+      const kb = [...d.querySelectorAll('#view button')].find(b => b.textContent === '카톡 문구 복사');
+      if (kb) { kb.click(); await wait(300); }
+      report.notes.push('HQ check: smsLinks=' + smsA.length + ' kakaoBtns=' + [...d.querySelectorAll('#view button')].filter(b => b.textContent === '카톡 문구 복사').length + ' href0=' + (smsA[0] ? smsA[0].getAttribute('href').slice(0, 42) : '') + ' copied=' + copied.slice(0, 50) + ' toast=' + (d.getElementById('conn').textContent || '').slice(0, 44) + ' autoNote=' + /자동 발송/.test(txt()));
+    }
     d.querySelector('nav.tabs button[data-tab="gongmu"]').click(); await wait(400);
     const subs = [...d.querySelectorAll('.subtabs button')].map(b => b.textContent.trim());
     report.notes.push('gongmu subs=' + JSON.stringify(subs) + ' bodyGuideLink=' + !!([...d.querySelectorAll('#view a')].find(a => /공무 기본사항/.test(a.textContent))));
@@ -67,12 +76,17 @@
     }
     // 알림함
     d.getElementById('bellBtn').click(); await wait(500);
-    report.notes.push('HQ inbox lawItems=' + [...d.querySelectorAll('#modal .w .nm')].filter(x => /D-|기한 초과|오늘 마감/.test(x.textContent)).length + ' confirmBtns=' + [...d.querySelectorAll('#modal button')].filter(b => b.textContent === '확인함').length + ' guideLinks=' + [...d.querySelectorAll('#modal a')].filter(a => /공무 기본사항 보기/.test(a.textContent)).length);
+    report.notes.push('HQ inbox lawItems=' + [...d.querySelectorAll('#modal .w .nm')].filter(x => /D-|기한 초과|오늘 마감/.test(x.textContent)).length + ' confirmBtns=' + [...d.querySelectorAll('#modal button')].filter(b => b.textContent === '확인함').length + ' guideLinks=' + [...d.querySelectorAll('#modal a')].filter(a => /공무 기본사항 보기/.test(a.textContent)).length + ' smsLinks=' + d.querySelectorAll('#modal a[href^="sms:"]').length + ' kakaoBtns=' + [...d.querySelectorAll('#modal button')].filter(b => b.textContent === '카톡 문구 복사').length);
     closeModalBtn(); await wait(300);
     // 소장 알림함
     roleBtn('소장').click(); await wait(400);
+    d.querySelector('nav.tabs button[data-tab="check"]').click(); await wait(450);
+    {
+      const smsA = [...d.querySelectorAll('#view a[href^="sms:"]')];
+      report.notes.push('mgr check: smsLinks=' + smsA.length + ' kakaoBtns=' + [...d.querySelectorAll('#view button')].filter(b => b.textContent === '카톡 문구 복사').length + ' href0=' + (smsA[0] ? smsA[0].getAttribute('href').slice(0, 24) : ''));
+    }
     d.getElementById('bellBtn').click(); await wait(500);
-    report.notes.push('mgr inbox lawItems=' + [...d.querySelectorAll('#modal .w .nm')].filter(x => /D-|기한 초과|오늘 마감/.test(x.textContent)).length + ' hasMonthly=' + /매월 고정/.test(d.getElementById('modal').textContent));
+    report.notes.push('mgr inbox lawItems=' + [...d.querySelectorAll('#modal .w .nm')].filter(x => /D-|기한 초과|오늘 마감/.test(x.textContent)).length + ' hasMonthly=' + /매월 고정/.test(d.getElementById('modal').textContent) + ' smsLinks=' + d.querySelectorAll('#modal a[href^="sms:"]').length + ' kakaoBtns=' + [...d.querySelectorAll('#modal button')].filter(b => b.textContent === '카톡 문구 복사').length);
     closeModalBtn(); await wait(300);
     // 본사 근로계약서 모달
     roleBtn('본사').click(); await wait(500);

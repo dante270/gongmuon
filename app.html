@@ -1200,6 +1200,32 @@ function smsBtn(phone, body, label) {
   return phone ? el('a', { class: 'btn sm', href: smsHref(phone, body), onclick: () => flash('휴대폰에서는 문자 앱이 내용이 채워진 채로 열립니다. 정식 서비스에서는 자동으로 보냅니다.') }, label || '문자 보내기') : el('span', { class: 'sub' }, '연락처 없음');
 }
 const mgrsOf = sid => ((D.sites.get(sid) || {}).managers || []).map(m => [m, D.managers.get(m)]).filter(([, m]) => m);
+/* ---------- 알림 전달(문자·카톡 문구) ---------- */
+const HQ_PHONE = '010-0000-0000'; // 시연용 본사 담당자 번호 (예시)
+function siteIdInText(t) {
+  for (const [id] of D.sites) if (t.includes(siteName(id))) return id;
+  for (const [, w] of D.workers) if (w.name && t.includes(w.name) && w.site) return w.site;
+  return '';
+}
+function shareTargets(sid) {
+  if (!isHQ()) return [{ name: '본사 담당자', phone: HQ_PHONE }];
+  const ms = sid ? mgrsOf(sid) : [];
+  const list = ms.length ? ms : [...D.managers.entries()].filter(([, m]) => m.active !== false);
+  return list.map(([, m]) => ({ name: (m.name || '') + ' 소장', phone: m.phone || '' }));
+}
+const shareBody = text => '[공무온] ' + text;
+async function copyKakaoText(text) {
+  const body = shareBody(text);
+  try { await navigator.clipboard.writeText(body); flash('카톡 문구를 복사했습니다. 카카오톡 대화방에 붙여넣어 보내세요.', 'ok'); }
+  catch (e) { flash('복사가 막혔습니다. 아래 문구를 길게 눌러 직접 복사해 주세요: ' + body, 'warn'); }
+}
+function shareActs(text, sid) {
+  const ts = shareTargets(sid), t0 = ts[0] || { name: '담당자', phone: '' };
+  const sms = t0.phone
+    ? el('a', { class: 'btn sm', href: smsHref(t0.phone, shareBody(text)), title: t0.name + '에게 문자 보내기', onclick: () => flash('휴대폰에서는 ' + t0.name + '에게 가는 문자 앱이 내용이 채워진 채로 열립니다. 정식 서비스에서는 카카오 알림톡·문자로 자동 발송됩니다.') }, '문자 보내기')
+    : el('span', { class: 'sub' }, '연락처 없음');
+  return [sms, el('button', { type: 'button', class: 'btn sm', title: '카카오톡에 붙여넣을 문구를 복사합니다', onclick: () => copyKakaoText(text) }, '카톡 문구 복사')];
+}
 const goBtn = (label, fn) => el('button', { type: 'button', class: 'btn pri sm', onclick: () => { closeModal(); fn(); } }, label);
 async function allowLate(sid, date) {
   if (!db || D.att.get(attId(sid, date))) return;
@@ -1242,7 +1268,7 @@ function lawAlerts(vis) {
     if (/원천세|근로내용확인|지급명세서/.test(l.title || '')) continue;
     const r = dayDiff(t, l.due);
     if (r > 30) continue;
-    out.push({ key: 'law:d:' + id, title: siteName(l.site) + ' · ' + l.title, due: l.due, memo: l.memo || '', src: '현장 기준' });
+    out.push({ key: 'law:d:' + id, title: siteName(l.site) + ' · ' + l.title, due: l.due, memo: l.memo || '', src: '현장 기준', sid: l.site });
   }
   return out.filter(x => !D.ack.has(x.key)).map(x => Object.assign({}, x, { r: dayDiff(t, x.due) })).sort((a, b) => a.r - b.r);
 }
@@ -1296,9 +1322,9 @@ function openInbox() {
   const xs = inbox();
   const list = xs.length ? el('div', { class: 'todo' }, xs.map(x => el('div', { class: 'w' },
     el('div', { class: 'who' }, el('div', { class: 'nm', style: 'color:var(--' + x.k + ')' }, x.text), el('div', { class: 'jb' }, chips([[x.k, x.when]]))),
-    x.acts.length ? el('div', { class: 'row', style: 'gap:6px' }, x.acts) : null))) : el('div', { class: 'empty' }, '새 알림이 없습니다.');
+    el('div', { class: 'row', style: 'gap:6px' }, x.acts, shareActs(x.text, siteIdInText(x.text)))))) : el('div', { class: 'empty' }, '새 알림이 없습니다.');
   openModal('알림함 · ' + (isHQ() ? '본사' : mgrName(S.mgr) + ' 소장'), el('div', { class: 'col', style: 'gap:12px' },
-    el('div', { class: 'sub' }, '정식 서비스에서 문자(알림톡)로 보내는 알림입니다. 시제품은 여기에 모아 보여 주고, "문자 보내기"는 휴대폰 문자 앱을 엽니다. 근로자·장비 점검 알림 전체는 "확인" 화면에 있습니다.'),
+    el('div', { class: 'sub' }, '정식 서비스에서 문자·카카오 알림톡으로 보내는 알림입니다. 시제품은 여기에 모아 보여 주고, 각 항목의 [문자 보내기]는 휴대폰 문자 앱을 열고 [카톡 문구 복사]는 카톡에 붙여넣을 문구를 복사합니다. 정식 서비스에서는 카카오 알림톡·문자 자동 발송으로 연동됩니다. 근로자·장비 점검 알림 전체는 "확인" 화면에 있습니다.'),
     list,
     el('details', null, el('summary', null, '알림 규칙 (받는 사람 · 보내는 때)'),
       table(['받는 사람', '알림', '보내는 때'], ALERT_RULES.map(r => el('tr', null, td(r[0]), td(r[1]), td(r[2])))))));
@@ -1319,11 +1345,14 @@ function viewCheck() {
     if (ls.length) wrap.append(el('section', { class: 'card' },
       el('div', { class: 'row between' }, el('h2', { style: 'margin:0' }, '법정기한 D-day 알림 ' + ls.length + '건'),
         el('a', { class: 'btn sm', href: 'guide.html#deadline', style: 'display:inline-flex;align-items:center;text-decoration:none' }, '공무 기본사항 보기 →')),
-      el('div', { class: 'sub', style: 'margin:-4px 0 4px' }, '매월 고정 기한과 현장 기준 기한을 D-day로만 가볍게 알립니다. 확인했다면 [확인함]을 누르세요.'),
-      el('div', { class: 'todo' }, ls.map(x => el('div', { class: 'w' },
-        el('div', { class: 'who' }, el('div', { class: 'nm', style: 'color:var(--' + (x.r <= 0 ? 'bad' : 'warn') + ')' }, x.title + ' · ' + dlabel(x.due) + ' (' + lawDDay(x.r) + ')'),
-          el('div', { class: 'jb' }, x.src + (x.memo ? ' · ' + x.memo : ''))),
-        el('div', { class: 'row', style: 'gap:6px' }, el('button', { type: 'button', class: 'btn pri sm', onclick: () => ackLaw(x.key) }, '확인함')))))));
+      el('div', { class: 'sub', style: 'margin:-4px 0 4px' }, '매월 고정 기한과 현장 기준 기한을 D-day로만 가볍게 알립니다. 확인했다면 [확인함], 담당자에게 전달하려면 [문자 보내기]·[카톡 문구 복사]를 누르세요. 정식 서비스에서는 카카오 알림톡·문자 자동 발송으로 연동됩니다.'),
+      el('div', { class: 'todo' }, ls.map(x => {
+        const lt = x.title + ' · ' + dlabel(x.due) + ' (' + lawDDay(x.r) + ')' + (x.memo ? ' · ' + x.memo : '');
+        return el('div', { class: 'w' },
+          el('div', { class: 'who' }, el('div', { class: 'nm', style: 'color:var(--' + (x.r <= 0 ? 'bad' : 'warn') + ')' }, x.title + ' · ' + dlabel(x.due) + ' (' + lawDDay(x.r) + ')'),
+            el('div', { class: 'jb' }, x.src + (x.memo ? ' · ' + x.memo : ''))),
+          el('div', { class: 'row', style: 'gap:6px' }, el('button', { type: 'button', class: 'btn pri sm', onclick: () => ackLaw(x.key) }, '확인함'), shareActs(lt, x.sid || '')));
+      }))));
   }
   const al = alerts(vis);
   if (al.length) {
@@ -1331,8 +1360,9 @@ function viewCheck() {
     wrap.append(el('section', { class: 'card' }, el('h2', { text: '점검 알림 ' + al.length + '건' }),
       el('div', { class: 'agrid' }, G.map(([g, label]) => { const xs = al.filter(x => (x[2] || 'site') === g);
         return el('div', null, el('h3', { style: 'margin:0 0 6px' }, label + ' ' + xs.length + '건'),
-          xs.length ? el('ul', null, xs.map(([k, m]) => el('li', { style: 'color:var(--' + k + ');font-weight:600' }, m))) : el('div', { class: 'sub' }, '없음')); })),
-      al.some(x => (x[1] || '').includes('국민연금·건강보험')) ? el('div', { class: 'note warn', style: 'margin-top:10px' }, '4대보험(국민연금·건강보험) 가입 대상 알림은 출역 기록을 기준으로 자동 판별한 참고용 안내입니다. 건설 일용직은 해당 월 8일 이상 출근하거나 월 노무비 220만 원 이상이면 가입 대상이 될 수 있습니다. 실제 가입·신고는 노무사·세무사 확인이 필요합니다.') : null));
+          xs.length ? el('ul', null, xs.map(([k, m]) => el('li', null, el('div', { style: 'color:var(--' + k + ');font-weight:600' }, m), el('div', { class: 'row', style: 'gap:6px;margin:4px 0 6px' }, shareActs(m, siteIdInText(m)))))) : el('div', { class: 'sub' }, '없음')); })),
+      al.some(x => (x[1] || '').includes('국민연금·건강보험')) ? el('div', { class: 'note warn', style: 'margin-top:10px' }, '4대보험(국민연금·건강보험) 가입 대상 알림은 출역 기록을 기준으로 자동 판별한 참고용 안내입니다. 건설 일용직은 해당 월 8일 이상 출근하거나 월 노무비 220만 원 이상이면 가입 대상이 될 수 있습니다. 실제 가입·신고는 노무사·세무사 확인이 필요합니다.') : null,
+      el('div', { class: 'sub', style: 'margin-top:10px' }, '각 항목의 [문자 보내기]는 담당자에게 가는 휴대폰 문자 앱을 열고, [카톡 문구 복사]는 카톡에 붙여넣을 문구를 복사합니다. 정식 서비스에서는 카카오 알림톡·문자 자동 발송으로 연동됩니다.')));
   }
   if (!pend.length) wrap.append(el('div', { class: 'card empty' }, '확인할 출력·작업일보가 없습니다.'));
   for (const [id, a] of pend) wrap.append(dayCard(id, a, false));
@@ -1343,6 +1373,12 @@ function dayCard(id, a, confirmed) {
   const s = sum(a);
   const names = Object.values(a.entries || {}).map(e => e.name + (e.g !== 1 ? '(' + fg(e.g) + ')' : '')).join(', ');
   const fl = dayFlags(a);
+  const rejExp = (a.expenses || []).filter(x => x.status === 'rej');
+  const shareNeeded = a.status === 'returned' || fl.length > 0 || rejExp.length > 0;
+  const shareText = siteName(a.site) + ' · ' + dlabel(a.date) + ' · ' + STATUS[a.status]
+    + (a.returnMemo ? ' · 수정 요청: ' + a.returnMemo : '')
+    + (fl.length ? ' · ' + fl.map(x => x[1]).join(' / ') : '')
+    + (rejExp.length ? ' · 경비 반려: ' + rejExp.map(x => x.cat + ' ' + won(x.amount) + (x.hqMemo ? ' (' + x.hqMemo + ')' : '')).join(', ') : '');
   const card = el('section', { class: 'card' },
     el('div', { class: 'row between' },
       el('div', null, el('b', { style: 'font-size:16.5px' }, siteName(a.site) + ' · ' + dlabel(a.date)), ' ', el('span', { class: 'pill ' + a.status }, STATUS[a.status]), a.by ? el('span', { class: 'sub' }, ' · 입력 ' + a.by) : null),
@@ -1372,6 +1408,7 @@ function dayCard(id, a, confirmed) {
             isHQ() ? el('button', { type: 'button', class: 'btn sm bad', onclick: () => setExp(id, a, x.id, 'rej', rsn.value.trim()) }, '반려') : null));
       })) : null,
     a.returnMemo ? el('div', { style: 'margin-top:4px;font-size:14px;color:var(--bad);font-weight:700' }, '수정 요청: ' + a.returnMemo) : null,
+    shareNeeded ? el('div', { class: 'row', style: 'gap:6px;margin-top:8px' }, shareActs(shareText, a.site)) : null,
     el('ul', { class: 'hist' }, (a.history || []).slice(-4).map(h => el('li', null, h.at + ' ' + h.who + ' ' + h.act))));
   if (isHQ()) {
     const act = el('div', { class: 'row', style: 'margin-top:10px' });
