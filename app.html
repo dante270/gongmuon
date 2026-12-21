@@ -314,6 +314,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-
 .ceo-ops{border-top:1px solid var(--line)}
 .ceo-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 0 -4px}
 .ceo-sec h2{margin:0;font-size:var(--fs-lg)}
+.pg2{display:flex;flex-direction:column;gap:9px;background:#F6F7F9;border-radius:14px;padding:12px 14px}
+.pg-row{display:grid;grid-template-columns:62px minmax(0,1fr) 58px;align-items:center;gap:10px}
+.pg-l{font-size:var(--fs-xs);font-weight:700;color:var(--sub);white-space:nowrap}
+.pg-t{position:relative;height:12px;border-radius:99px;background:#E1E5EC;overflow:hidden}
+.pg-t em{position:absolute;inset:0;display:flex;align-items:center;padding-left:8px;font-size:10px;font-style:normal;font-weight:700;color:var(--sub);background:repeating-linear-gradient(135deg,#E1E5EC 0 6px,#ECEFF3 6px 12px)}
+.pg-f{display:block;height:100%;border-radius:99px}.pg-f.tm{background:#64748B}.pg-f.ok{background:linear-gradient(90deg,#2E5BFF,#5B7CFF)}.pg-f.warn{background:#F59E0B}.pg-f.bad{background:#EF4444}
+.pg-v{text-align:right;font-size:var(--fs-md);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.pg-v.na{font-size:var(--fs-sm);color:var(--warn)}
+.pg-foot{display:flex;justify-content:space-between;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:var(--fs-xs);color:var(--sub)}.pg-foot .chip{margin:0;font-size:var(--fs-xs)}
+.ceo-who{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;margin:6px 0 2px;font-size:var(--fs-sm)}.ceo-who .av{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--ort);display:inline-grid;place-items:center;font-size:12px;font-weight:800}.ceo-who .ph{color:var(--sub);font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
+.gp{white-space:nowrap;font-variant-numeric:tabular-nums}.gp b.na{color:var(--warn);font-weight:700}.ksub.red{color:var(--bad);font-weight:700}
+.ceo-card{scroll-margin-top:var(--stick,120px)}.ceo-list th,.ceo-list td{padding:10px 10px}.ceo-list th:first-child,.ceo-list td:first-child{padding-left:20px}.ceo-list tr.click:hover td{background:#F5F8FF}
 /* 월별 투입비 */
 .mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .mnav{display:inline-flex;align-items:center;gap:4px;background:#F2F4F7;border-radius:999px;padding:4px}
@@ -615,6 +626,12 @@ window.__SEEDOBJ = { conreq, managers, sites, workers, equip, att, contracts, re
       const sd = window.__SEEDOBJ.att[k], td = store.att[k];
       if (sd && sd.expenses && td && td.expenses === undefined) { td.expenses = copy(sd.expenses); touched = true; }
     }
+    if (touched) { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  }
+  // 예전 저장분에 공정률(prog)이 하나도 없으면 시연 공정률만 채워 준다.
+  if (!first && window.__SEEDOBJ && window.__SEEDOBJ.att && store.att && !Object.values(store.att).some(a => a && a.prog != null)) {
+    let touched = false;
+    for (const k in window.__SEEDOBJ.att) { const sd = window.__SEEDOBJ.att[k]; if (sd && sd.prog != null && store.att[k]) { store.att[k].prog = sd.prog; touched = true; } }
     if (touched) { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   }
   // 옛 안전관리비 증빙 키를 새 2유형 체계(개인보호구 5종 / 그 외 4종)로 옮긴다.
@@ -1784,21 +1801,47 @@ function viewCeo() {
     kpi(mlabel(m) + ' 노무비', man(cur.lab), '경리 확정 ' + (cur.lab ? Math.round(cur.conf / cur.lab * 100) : 0) + '% · 공수 ' + fg(cur.g)),
     kpi('오늘 출역', todayN + '명', '진행 현장 ' + act.length + '곳 중 ' + todayIn + '곳 입력'),
     kpi('대표 챙길 일', allIss.length + '건', bad ? '위험 ' + bad + '건 포함' : '위험 없음', !!bad)));
-  wrap.append(el('div', { class: 'ceo-sec' }, el('h2', null, '현장별 현황'), el('span', { class: 'ksub' }, '진행 ' + act.length + '곳 · 준비·휴면 포함 ' + live.length + '곳')));
-  wrap.append(cards.length ? el('div', { class: 'ceo-grid' }, cards.map(c => el('section', { class: 'ceo-card ' + c.sig[0] },
+  const who = sid => { const ms = mgrsOf(sid); return ms.length ? ms.map(([, mm]) => mm.name + ' 소장').join(', ') : '소장 미지정'; };
+  const whoPh = sid => mgrsOf(sid).map(([, mm]) => mm.phone).filter(Boolean).join(', ');
+  const pgBlock = (s, elp, pr) => {
+    const gap = pr ? Math.round(elp - pr.p) : null;
+    const st = !pr ? ['warn', '공정률 입력 필요'] : gap >= 15 ? ['bad', gap + '%p 지연'] : gap >= 8 ? ['warn', gap + '%p 늦음'] : gap <= -5 ? ['ok', (-gap) + '%p 앞섬'] : ['ok', '계획대로 진행'];
+    return el('div', { class: 'pg2' },
+      el('div', { class: 'pg-row' }, el('span', { class: 'pg-l' }, '기간 경과'), el('div', { class: 'pg-t' }, el('i', { class: 'pg-f tm', style: 'width:' + elp.toFixed(1) + '%' })), el('b', { class: 'pg-v' }, Math.round(elp) + '%')),
+      el('div', { class: 'pg-row' }, el('span', { class: 'pg-l' }, '공정률'), el('div', { class: 'pg-t' }, pr ? el('i', { class: 'pg-f ' + st[0], style: 'width:' + Math.min(100, pr.p) + '%' }) : el('em', null, '소장 입력 전')), el('b', { class: 'pg-v' + (pr ? '' : ' na') }, pr ? pr.p + '%' : '미입력')),
+      el('div', { class: 'pg-foot' }, el('span', null, (s.start ? dshort(s.start) : '') + ' ~ ' + (s.end ? dshort(s.end) : '') + (pr ? ' · 공정률 ' + dshort(pr.date) + ' 입력' : '')), el('span', { class: 'chip ' + st[0] }, st[1])));
+  };
+  // 현장 목록 (준공 포함 전체)
+  const stCls = { '진행': 'confirmed', '준비': 'entered', '휴면': 'returned', '준공': 'none' };
+  const doneN = sites.filter(([, s]) => s.status === '준공').length;
+  wrap.append(el('section', { class: 'card flat ceo-list' },
+    el('div', { class: 'hd ceo-sec', style: 'margin:0' }, el('h2', null, '현장 목록'), el('span', { class: 'ksub' }, '전체 ' + sites.length + '곳 · 진행 ' + act.length + '곳' + (doneN ? ' · 준공 ' + doneN + '곳' : '') + ' · 행을 누르면 현장 카드로 이동')),
+    sites.length ? table(['현장', '담당 소장', '공사 기간', '계약금액', '경과 / 공정률', '이번 달 투입', '신호'], sites.map(([sid, s]) => {
+      const c = cards.find(x => x.sid === sid), elp = elapsedPct(s, t), pr = latestProg(sid), a = D.att.get(attId(sid, t)), r = s.end ? dayDiff(t, s.end) : null;
+      return el('tr', { class: c ? 'click' : null, onclick: c ? () => { const x = document.getElementById('cc-' + sid); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); } : null },
+        td(el('div', null, el('b', null, s.name), ' ', el('span', { class: 'pill ' + (stCls[s.status] || 'none') }, s.status || '—'), s.owner ? el('div', { class: 'ksub' }, '건축주 ' + s.owner) : null)),
+        td(el('div', null, el('b', null, who(sid)), whoPh(sid) ? el('div', { class: 'ksub' }, whoPh(sid)) : null)),
+        td(el('div', null, (s.start ? dshort(s.start) : '') + '~' + (s.end ? dshort(s.end) : ''), el('div', { class: 'ksub' + (r != null && r < 0 && s.status !== '준공' ? ' red' : '') }, s.status === '준공' ? '준공 완료' : r == null ? '' : r >= 0 ? '준공 D-' + r : '준공일 ' + (-r) + '일 지남'))),
+        td(s.amount ? man(s.amount) : '—', 'n'),
+        td(elp == null || s.status === '준공' ? '—' : el('span', { class: 'gp' }, Math.round(elp) + '% / ', el('b', { class: pr ? '' : 'na' }, pr ? pr.p + '%' : '미입력'))),
+        td(man(costOf(x => x.site === sid && (x.date || '').startsWith(m)).tot), 'n'),
+        td(c ? el('span', { class: 'sig ' + c.sig[0] }, el('i'), c.sig[1]) : el('span', { class: 'ksub' }, '—')));
+    }), null) : el('div', { class: 'empty' }, '등록된 현장이 없습니다.')));
+  wrap.append(el('div', { class: 'ceo-sec' }, el('h2', null, '현장별 현황'), el('span', { class: 'ksub' }, '준공 전 현장 ' + live.length + '곳')));
+  wrap.append(cards.length ? el('div', { class: 'ceo-grid' }, cards.map(c => el('section', { class: 'ceo-card ' + c.sig[0], id: 'cc-' + c.sid },
     el('div', { class: 'row between', style: 'align-items:flex-start;gap:8px' },
-      el('div', null, el('b', { class: 'ceo-nm' }, c.s.name), el('div', { class: 'ksub' }, (mgrsOf(c.sid).map(([, mm]) => mm.name + ' 소장').join(', ') || '소장 미지정') + ' · ' + c.s.status + (c.s.owner ? ' · 건축주 ' + c.s.owner : ''))),
+      el('div', null, el('b', { class: 'ceo-nm' }, c.s.name),
+        el('div', { class: 'ceo-who' }, el('span', { class: 'av' }, ((mgrsOf(c.sid)[0] || [, { name: '?' }])[1].name || '?').slice(0, 1)), el('b', null, who(c.sid)), whoPh(c.sid) ? el('span', { class: 'ph' }, whoPh(c.sid)) : null),
+        el('div', { class: 'ksub' }, c.s.status + (c.s.owner ? ' · 건축주 ' + c.s.owner : ''))),
       el('span', { class: 'sig ' + c.sig[0] }, el('i'), c.sig[1])),
     el('div', { class: 'ceo-mini' },
       el('div', null, el('span', null, '오늘 출역'), el('b', null, c.s.status !== '진행' ? '—' : !c.a ? '미입력' : c.a.off ? '휴무' : sum(c.a).n + '명')),
       el('div', null, el('span', null, '이번 달 투입'), el('b', null, man(c.mc.tot))),
-      el('div', null, el('span', null, '준공 예정'), el('b', null, c.s.end ? 'D-' + Math.max(0, dayDiff(t, c.s.end)) : '—'))),
-    c.el != null ? el('div', { class: 'ceo-prog' },
-      el('div', { class: 'ksub' }, (c.s.start ? dshort(c.s.start) : '') + ' ~ ' + (c.s.end ? dshort(c.s.end) : '') + ' · 기간 ' + Math.round(c.el) + '% 경과 · 공정 ' + (c.pr ? c.pr.p + '% (' + dshort(c.pr.date) + ' 입력)' : '미입력')),
-      el('div', { class: 'bar2' }, el('i', { class: 'p', style: 'width:' + (c.pr ? Math.min(100, c.pr.p) : 0) + '%' }), el('b', { class: 'tm', style: 'left:' + c.el.toFixed(1) + '%', title: '오늘 (기간 경과)' }))) : null,
+      el('div', null, el('span', null, '준공 예정'), el('b', null, c.s.end ? (dayDiff(t, c.s.end) >= 0 ? 'D-' + dayDiff(t, c.s.end) : (-dayDiff(t, c.s.end)) + '일 지남') : '—'))),
+    c.el != null ? pgBlock(c.s, c.el, c.pr) : null,
     c.s.amount ? el('div', { class: 'ksub' }, '계약금액 ' + man(c.s.amount) + ' · 누계 투입 ' + man(c.all.tot) + ' (' + (Math.round(c.all.tot / c.s.amount * 1000) / 10) + '%)') : null,
     c.iss.length ? el('ul', { class: 'ceo-iss' }, c.iss.slice(0, 4).map(x => el('li', { class: x[0] }, x[1])), c.iss.length > 4 ? el('li', null, '외 ' + (c.iss.length - 4) + '건') : null) : el('div', { class: 'ksub' }, '준공·대외 관련 특이사항 없음'),
-    el('div', { class: 'ceo-ops' }, '실무 처리 중 ' + c.ops + '건 (공무·소장 담당)')))) : el('div', { class: 'empty' }, '등록된 현장이 없습니다.'));
+    el('div', { class: 'ceo-ops' }, '실무 처리 중 ' + c.ops + '건 (공무·소장 담당)')))) : el('div', { class: 'empty' }, '준공 전 현장이 없습니다.'));
   // 대표가 챙길 일 + 월별 투입비 (검색)
   if (!S.ceoM) S.ceoM = m;
   const sm = S.ceoM, spm = prevMonth(sm), snm = nextMonth(sm);
