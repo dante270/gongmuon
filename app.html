@@ -18,12 +18,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR'
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
-header{background:#fff;color:var(--ink);position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line)}
+header{background:#fff;color:var(--ink);position:sticky;top:var(--dbh,44px);z-index:30;border-bottom:1px solid var(--line)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .agrid ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .todo{display:flex;flex-direction:column;gap:8px}.todo .w{align-items:center}
 /* 시연 모드 띠 (실제 서비스에는 없음) */
-.demobar{background:var(--dark);color:#D5DDE7;font-size:var(--fs-sm)}
+.demobar{background:var(--dark);color:#D5DDE7;font-size:var(--fs-sm);position:sticky;top:0;z-index:31}
 .demo-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .demo-tag{font-weight:800;color:#FDBA74;letter-spacing:.02em}
 .seg{display:flex;background:#2B3747;border-radius:9px;padding:3px;gap:2px}
@@ -200,6 +200,9 @@ table{font-size:14px}
 .mbox.wsign{max-width:430px}.wsign-body{gap:12px}.wsign-hd{background:var(--dark);color:#fff;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-sm)}.wsign-hd b{font-size:var(--fs-lg)}.wsign-from{font-size:var(--fs-xs);color:#FDBA8C;font-weight:700}
 .wsign-step{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.wsign-step h3{margin:0;font-size:var(--fs-md)}.wsign-t{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}.wsign-t th{text-align:left;white-space:nowrap;vertical-align:top;padding:6px 8px 6px 0;color:var(--sub);font-weight:600}.wsign-t{table-layout:fixed;min-width:0}.wsign-t th{width:84px}.wsign-t td{padding:6px 0;line-height:1.55;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.wsign-t tr+tr{border-top:1px solid var(--line)}.wsign .wsign-go{flex:1;min-height:52px;font-size:var(--fs-lg)}.wsign-done{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto}
 .ksub{font-size:var(--fs-xs);color:var(--sub);margin-top:2px;font-weight:500}
+.arows{display:flex;flex-direction:column;gap:10px;margin-top:12px}.arow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start}.alab{font-size:var(--fs-sm);font-weight:800;color:var(--sub);padding-top:7px;display:flex;gap:6px;align-items:center}.alab b{background:var(--bg);color:var(--ink);border-radius:99px;padding:0 8px;font-size:var(--fs-xs)}
+.achips{display:flex;flex-wrap:wrap;gap:6px}.achip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px 4px 9px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:var(--fs-sm);font-weight:600;color:var(--ink);cursor:pointer;text-align:left}.achip:hover{border-color:var(--or)}.achip .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:0 0 auto}.achip.bad{border-color:#FECDCA;background:#FFFBFA}.achip.bad .dot{background:var(--bad)}.achip.ok .dot{background:var(--ok)}.achip em{font-style:normal;color:var(--sub);font-weight:800}
+@media(max-width:760px){.arow{grid-template-columns:1fr;gap:4px}.alab{padding-top:0}}
 .ceo-head{background:var(--dark);color:#fff;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
 .ceo-line{font-size:var(--fs-xl);font-weight:700;line-height:1.45;word-break:keep-all}.ceo-line b{color:#FDBA8C}.ceo-line b.hot{color:#FF8A80}.ceo-sub{font-size:var(--fs-sm);color:#C9D1DB}
 .ceo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
@@ -211,6 +214,11 @@ table{font-size:14px}
 .bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--or);border-radius:99px}
 .ceo-iss{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-sm)}.ceo-iss li{padding-left:16px;position:relative;line-height:1.5}.ceo-iss li::before{content:'';position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--sub)}
 .ceo-iss li.bad::before{background:var(--bad)}.ceo-iss li.warn::before{background:var(--warn)}.ceo-iss li.bad{font-weight:700}.ceo-iss.big{font-size:var(--fs-md)}
+.ceo-prog{display:flex;flex-direction:column;gap:6px}.bar2{position:relative;height:10px;border-radius:99px;background:var(--bg)}.bar2 .p{display:block;height:100%;background:var(--or);border-radius:99px}.bar2 .tm{position:absolute;top:-4px;width:2px;height:18px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.ceo-ops{font-size:var(--fs-xs);color:var(--sub);border-top:1px dashed var(--line);padding-top:8px}
+.mb3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.mbox3{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}.mbox3.cur{border:2px solid var(--or);background:#FFFCF8}.mbox3.next{background:var(--bg);border-style:dashed}
+.mb-h{display:flex;flex-direction:column}.mb-h span{font-size:var(--fs-xs);color:var(--sub);font-weight:700}.mb-h b{font-size:var(--fs-sm)}.mb-tag{font-size:var(--fs-xs);font-weight:800;color:var(--ort)}.mb-v{font-size:var(--fs-lg);font-weight:800}.mb-rows{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-xs)}.mb-rows div{display:flex;justify-content:space-between;gap:6px}.mb-rows span{color:var(--sub)}.mb-diff{font-size:var(--fs-xs);font-weight:800}.mb-diff.up{color:var(--bad)}.mb-diff.down{color:var(--ok)}
+@media(max-width:760px){.mb3{grid-template-columns:1fr}}
 .ceo-months{display:flex;flex-direction:column;gap:10px}.mrow{display:grid;grid-template-columns:96px 1fr 84px;gap:10px;align-items:center;font-size:var(--fs-sm)}.mrow .bar{margin:0;height:12px}.mrow b{text-align:right}
 @media(max-width:760px){.ceo-line{font-size:var(--fs-lg)}.ceo-grid{grid-template-columns:1fr}.mrow{grid-template-columns:78px 1fr 74px}}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
@@ -223,6 +231,7 @@ table{font-size:14px}
 nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){
   .hlink,.bell .bl,.mgr span{display:none}
+  .demo-in{flex-wrap:nowrap;gap:6px;padding:5px 10px}.seg button{padding:0 9px}.seg .hm{display:none}.mgr{min-width:0;flex:1 1 auto}.mgr select{max-width:100%;min-height:32px;padding:2px 6px}.demo-reset{padding:0 8px;flex:0 0 auto}.demo-reset .lg{display:none}
   .bell{padding:0 10px}
   .top{padding:8px 14px}
   .demo-in{padding:6px 12px;gap:6px 8px}
@@ -251,12 +260,12 @@ nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2
   <div class="demo-in">
     <span class="demo-tag">시연 모드</span>
     <div class="seg" role="group" aria-label="역할 보기">
-      <button type="button" data-role="소장" aria-pressed="true">현장소장</button>
+      <button type="button" data-role="대표" aria-pressed="true">대표</button>
       <button type="button" data-role="본사" aria-pressed="false">본사</button>
-      <button type="button" data-role="대표" aria-pressed="false">대표</button>
+      <button type="button" data-role="소장" aria-pressed="false"><span class="hm">현장</span>소장</button>
     </div>
     <label class="mgr" id="mgrWrap"><span>보는 소장</span> <select id="mgrSel" aria-label="현장소장 선택"></select></label>
-    <button type="button" class="demo-reset" id="resetDemo" title="시연 데이터를 처음 상태로 되돌립니다">데이터 초기화</button>
+    <button type="button" class="demo-reset" id="resetDemo" title="시연 데이터를 처음 상태로 되돌립니다"><span class="lg">데이터 </span>초기화</button>
   </div>
 </div>
 <header>
@@ -491,6 +500,7 @@ const law = {
   lw3: { site: 's2', title: '건설공사대장(키스콘) 공사완료 통보', due: ad0(-2), memo: '준공 후 30일 이내 · 발주처 통보 여부 확인 필요', done: false, by: '본사', createdAt: T0 },
   lw4: { site: 's1', title: '안전관리비 집행 정산 (3분기)', due: ad0(-20), memo: '발주처 제출 완료', done: true, by: '본사', createdAt: T0 }
 };
+for (const [sid, pv] of [['s1', 35], ['s2', 24]]) { const k = Object.keys(att).filter(x => x.startsWith(sid + '_') && !att[x].off).sort().pop(); if (k) att[k].prog = pv; }
 const conreq = { 'w8_2026-12_s1': { worker: 'w8', month: '2026-12', site: 's1', name: workers.w8.name, phone: workers.w8.phone || '010-0000-0001', hours: '08:00~17:00 (휴게 12:00~13:00 1시간)', payday: '매월 10일 (전월분)', sentAt: '2026-12-15T07:50:00.000Z', sentBy: MG.s1[1] + ' 소장', opened: '' } };
 window.__SEEDOBJ = { conreq, managers, sites, workers, equip, att, contracts, rentals, fees: {}, wconf: {}, budgets, safety, chg, law, ack: {}, config: { main: { ot: 0.5, night: 1, fee: 0.1, updatedAt: '2026-12-18T00:00:00.000Z' } } };
 })();
@@ -577,7 +587,7 @@ window.__SEEDOBJ = { conreq, managers, sites, workers, equip, att, contracts, re
 })();
 </script><script>
 {
-const S = { role: '소장', mgr: '', tab: 'check', msub: 'workers', csite: '', site: '', date: '', month: '', sub: 'pay', lsite: '', sheetSite: '', rsite: '', draft: null, dirty: false, memo: {}, pick: '', pickW: '', pickE: '', q: '', wf: '', eq: '', wq: '', qq: '', showW: false, showE: false, editSite: '', gsub: 'safe', safeSite: '', chgSite: '', safeOpen: false }; 
+const S = { role: '대표', mgr: '', tab: 'ceo', msub: 'workers', csite: '', site: '', date: '', month: '', sub: 'pay', lsite: '', sheetSite: '', rsite: '', draft: null, dirty: false, memo: {}, pick: '', pickW: '', pickE: '', q: '', wf: '', eq: '', wq: '', qq: '', showW: false, showE: false, editSite: '', gsub: 'safe', safeSite: '', chgSite: '', safeOpen: false }; 
 const COLS = ['sites', 'managers', 'workers', 'att', 'equip', 'contracts', 'rentals', 'fees', 'wconf', 'budgets', 'safety', 'chg', 'law', 'ack', 'conreq'];
 const D = { ready: {} }; for (const c of COLS) D[c] = new Map();
 const CFG = { ot: 0.5, night: 1, fee: 0.1 };
@@ -1072,8 +1082,8 @@ function openLease(qid, sid, start, end) {
 /* ---------- 출역·작업일보 ---------- */
 function loadDraft() {
   const doc = D.att.get(attId(S.site, S.date));
-  S.draft = doc ? { entries: clone(doc.entries || {}), equip: clone(doc.equip || {}), expenses: clone(doc.expenses || []), weather: doc.weather || '맑음', work: doc.work || '', note: doc.note || '', setBase: {} }
-                : { entries: {}, equip: {}, expenses: [], weather: '맑음', work: '', note: '', setBase: {} };
+  S.draft = doc ? { entries: clone(doc.entries || {}), equip: clone(doc.equip || {}), expenses: clone(doc.expenses || []), weather: doc.weather || '맑음', work: doc.work || '', note: doc.note || '', prog: doc.prog != null ? String(doc.prog) : '', setBase: {} }
+                : { entries: {}, equip: {}, expenses: [], weather: '맑음', work: '', note: '', prog: '', setBase: {} };
   S.dirty = false;
 }
 function viewInput() {
@@ -1165,7 +1175,9 @@ function viewInput() {
   const work = el('textarea', { id: 'in-work', placeholder: '예) 2층 슬래브 거푸집 설치, 철근 배근 60%', oninput: e => { S.draft.work = e.target.value; S.dirty = true; } }); work.value = S.draft.work;
   const note = el('textarea', { id: 'in-note', placeholder: '예) 연결부 터파기 중 우수관 노출', oninput: e => { S.draft.note = e.target.value; S.dirty = true; } }); note.value = S.draft.note;
   wrap.append(el('section', { class: 'card' }, el('h2', { text: '작업일보' }),
-    el('div', { class: 'row' }, el('label', { class: 'f', style: 'flex:0 1 160px' }, '날씨', weather)),
+    el('div', { class: 'row', style: 'align-items:flex-end' }, el('label', { class: 'f', style: 'flex:0 1 160px' }, '날씨', weather),
+      el('label', { class: 'f', style: 'flex:0 1 200px' }, '실적 공정률 (%, 전체 공사 누적)', (() => { const i = el('input', { id: 'in-prog', type: 'number', min: '0', max: '100', step: '1', inputmode: 'numeric', placeholder: '예) 42', oninput: e => { S.draft.prog = e.target.value; S.dirty = true; } }); i.value = S.draft.prog || ''; return i; })()),
+      el('div', { class: 'sub', style: 'flex:1 1 220px;margin:0' }, '주 1회 이상 입력하세요. 대표 화면의 준공 지연 판단에 쓰입니다.')),
     el('label', { class: 'f', style: 'margin-top:10px' }, '오늘 작업', work),
     el('label', { class: 'f', style: 'margin-top:10px' }, '특이사항', note)));
   wrap.append(el('div', { class: 'sticky' }, el('button', { type: 'button', class: 'btn pri', id: 'in-save', style: 'flex:1;min-height:52px;font-size:17px', onclick: () => saveDay(false) }),
@@ -1278,7 +1290,7 @@ function refreshInput() {
   const btn = $('in-save');
   btn.disabled = locked || s.n + lines.length + exps.length === 0;
   btn.textContent = locked ? '입력 불가' : (doc ? '다시 저장' : '저장') + ' (' + s.n + '명 · ' + fg(s.g) + '공수 · 장비 ' + lines.length + '대' + (exps.length ? ' · 경비 ' + exps.length + '건' : '') + ')';
-  for (const id of ['in-work', 'in-note', 'in-weather', 'in-prev', 'in-off', 'in-addw', 'in-adde']) if ($(id)) $(id).disabled = locked;
+  for (const id of ['in-prog', 'in-work', 'in-note', 'in-weather', 'in-prev', 'in-off', 'in-addw', 'in-adde']) if ($(id)) $(id).disabled = locked;
   const eb = $('in-exp');
   if (eb) {
     eb.replaceChildren();
@@ -1364,7 +1376,7 @@ async function saveDay(off) {
   const hist = (doc && doc.history || []).slice(-19);
   hist.push({ at: nowStamp(), who: who(), act: off ? '휴무 저장' : doc ? '수정 저장' : '입력' });
   const entries = off ? {} : S.draft.entries, equip = off ? {} : (S.draft.equip || {}), expenses = off ? [] : (S.draft.expenses || []);
-  const body = { site: S.site, date: S.date, entries, equip, expenses, off: !!off, weather: S.draft.weather, work: off ? '작업 없음 (휴무)' : S.draft.work.trim(), note: S.draft.note.trim(),
+  const body = { site: S.site, date: S.date, entries, equip, expenses, off: !!off, weather: S.draft.weather, work: off ? '작업 없음 (휴무)' : S.draft.work.trim(), note: S.draft.note.trim(), prog: S.draft.prog !== '' && S.draft.prog != null && !isNaN(+S.draft.prog) ? Math.max(0, Math.min(100, Math.round(+S.draft.prog))) : (doc && doc.prog != null ? doc.prog : null),
     status: doc && doc.status === 'confirmed' ? 'confirmed' : 'entered', returnMemo: '', history: hist,
     by: isHQ() ? (doc && doc.by) || '본사' : mgrName(S.mgr) + ' 소장', byId: isHQ() ? (doc && doc.byId) || '' : S.mgr, updatedAt: iso() };
   try {
@@ -1591,6 +1603,7 @@ function hqDash(sites, vis) {
 /* ---------- 대표 요약 (회사 전체 · 보기 전용) ---------- */
 const man = n => { n = Math.round(n || 0); return n >= 1e8 ? (Math.round(n / 1e6) / 100) + '억 원' : n >= 1e4 ? Math.round(n / 1e4).toLocaleString('ko-KR') + '만 원' : num(n) + '원'; };
 const prevMonth = m => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 2, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const mfull = m => m.slice(0, 4) + '년 ' + Number(m.slice(5)) + '월';
 function costOf(pred) {
   let lab = 0, eq = 0, ex = 0, conf = 0, g = 0;
   for (const a of D.att.values()) {
@@ -1600,17 +1613,58 @@ function costOf(pred) {
   }
   return { lab, eq, ex, conf, g, tot: lab + eq + ex };
 }
-function siteIssues(sid, s, m) {
-  const t = today(), y = addD(t, -1), out = [];
-  if (s.status === '진행' && !D.att.get(attId(sid, y)) && !isRest(y)) out.push([canWriteDate(y) ? 'warn' : 'bad', '어제 출역·작업일보 ' + (canWriteDate(y) ? '아직 없음' : '없이 마감')]);
-  const docs = [...D.att.values()].filter(a => a.site === sid);
-  const ret = docs.filter(a => a.status === 'returned').length; if (ret) out.push(['warn', '본사 수정 요청 ' + ret + '건 처리 중']);
-  const pend = docs.filter(a => a.status === 'entered').length; if (pend >= 3) out.push(['warn', '경리 확인 대기 ' + pend + '건']);
-  let nocon = 0; for (const [wid, w] of D.workers) if (w.active !== false && needCon(w) && workedSites(wid, m).has(sid) && !hasCon(wid, m, sid) && !pendCon(wid, m, sid)) nocon++;
-  if (nocon) out.push(['bad', '근로계약서 미서명 ' + nocon + '명']);
-  const cr = [...D.conreq.values()].filter(r => r.site === sid).length; if (cr) out.push(['warn', '근로자 휴대폰 서명 대기 ' + cr + '건']);
-  for (const x of lawAlerts(new Set([sid]))) if (x.sid === sid && x.r <= 7) out.push([x.r <= 0 ? 'bad' : 'warn', x.title.replace(siteName(sid) + ' · ', '') + ' (' + lawDDay(x.r) + ')']);
+// 예상 투입비: 최근 4주 작업일 하루 평균 × 해당 기간 작업일
+function dailyAvg(sid) {
+  const t = today(), from = addD(t, -28), to = addD(t, -1);
+  const c = costOf(a => a.date >= from && a.date <= to && (!sid || a.site === sid));
+  const wd = workDays(from, to); return wd ? c.tot / wd : 0;
+}
+function latestProg(sid) { let best = null; for (const a of D.att.values()) if (a.site === sid && a.prog != null && a.prog !== '' && (!best || a.date > best.date)) best = a; return best ? { p: +best.prog, date: best.date } : null; }
+function elapsedPct(s, t) { if (!s.start || !s.end) return null; const all = dayDiff(s.start, s.end), done = dayDiff(s.start, t); return all > 0 ? Math.max(0, Math.min(100, done / all * 100)) : null; }
+// 대표가 직접 나설 일 (건축주·발주처·대외): 준공 지연, 준공일, 추가공사 협의, 대외 통보 기한, 공사 중지, 원가 초과
+function ceoIssues(sid, s) {
+  const t = today(), out = [];
+  if (s.status === '준공') return out;
+  const el0 = elapsedPct(s, t), pr = latestProg(sid);
+  if (s.status === '준비' && s.start && s.start < t) out.push(['warn', '착공 예정일(' + dshort(s.start) + ')이 지났는데 착공 전']);
+  if (s.status === '휴면') out.push(['warn', '공사 중지(휴면) · 재개 일정 건축주 협의']);
+  if (s.status === '진행' && el0 != null) {
+    if (pr) { const gap = el0 - pr.p; if (gap >= 15) out.push(['bad', '준공 지연 위험 · 기간 ' + Math.round(el0) + '% 경과, 공정 ' + pr.p + '%']); else if (gap >= 8) out.push(['warn', '공정 지연 주의 · 기간 ' + Math.round(el0) + '% 경과, 공정 ' + pr.p + '%']); }
+    else if (el0 > 5) out.push(['warn', '공정률 미입력 · 지연 여부 판단 불가']);
+  }
+  if (s.end && s.status !== '준비') { const r = dayDiff(t, s.end);
+    if (r < 0) out.push(['bad', '준공 예정일 ' + (-r) + '일 지남 (' + dshort(s.end) + ') · 준공 처리 전']);
+    else if (r <= 30) out.push(['bad', '준공 D-' + r + ' (' + dshort(s.end) + ')' + (pr ? ' · 공정 ' + pr.p + '%' : '')]);
+    else if (r <= 60) out.push(['warn', '준공 D-' + r + ' (' + dshort(s.end) + ')' + (pr ? ' · 공정 ' + pr.p + '%' : '')]); }
+  for (const c of D.chg.values()) if (c.site === sid && c.status !== '합의') out.push(['warn', '추가공사·설계변경 협의 중 · ' + c.title + (c.estAmt ? ' (' + man(c.estAmt) + ')' : '')]);
+  for (const x of lawAlerts(new Set([sid]))) if (x.sid === sid && x.r <= 14) out.push([x.r <= 0 ? 'bad' : 'warn', '대외 기한 · ' + x.title.replace(siteName(sid) + ' · ', '') + ' (' + lawDDay(x.r) + ')']);
+  if (s.amount && pr) { const cp = costOf(a => a.site === sid).tot / s.amount * 100; if (cp > pr.p + 10) out.push(['warn', '원가 초과 위험 · 투입비 ' + Math.round(cp) + '% > 공정 ' + pr.p + '%']); }
   return out.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
+}
+// 실무(공무·소장) 처리 건수: 대표 화면엔 숫자로만
+function opsCount(sid, s, m) {
+  const t = today(), y = addD(t, -1); let n = 0;
+  if (s.status === '진행' && !D.att.get(attId(sid, y)) && !isRest(y)) n++;
+  for (const a of D.att.values()) if (a.site === sid && (a.status === 'returned' || a.status === 'entered')) n++;
+  for (const [wid, w] of D.workers) if (w.active !== false && needCon(w) && workedSites(wid, m).has(sid) && !hasCon(wid, m, sid)) n++;
+  return n;
+}
+function monthBox(mm, kind, base) {
+  const t = today(), cm = t.slice(0, 7);
+  const act = costOf(a => (a.date || '').startsWith(mm));
+  const last = monthEnd(mm), mEnd = mm + '-' + last;
+  let est = null, label = '실적', main = act.tot, note = '';
+  if (mm > cm) { const v = dailyAvg() * workDays(mm + '-01', mEnd); est = v; main = v; label = '예상'; note = '최근 4주 하루 평균 × 작업일 ' + workDays(mm + '-01', mEnd) + '일'; }
+  else if (mm === cm) { const rem = workDays(t, mEnd); est = act.tot + dailyAvg() * rem; label = '실적 (1~' + (+t.slice(8)) + '일)'; note = '월말 예상 ' + man(est) + ' (남은 작업일 ' + rem + '일)'; }
+  const diff = base != null && base > 0 && mm <= cm ? Math.round(((mm === cm ? est : act.tot) - base) / base * 100) : null;
+  return el('div', { class: 'mbox3 ' + kind },
+    el('div', { class: 'mb-h' }, el('span', null, kind === 'cur' ? '검색월' : kind === 'prev' ? '전월' : '익월'), el('b', null, mfull(mm))),
+    el('div', { class: 'mb-tag' }, label),
+    el('div', { class: 'mb-v' }, main ? man(main) : (mm > cm ? '예상 불가' : '0원')),
+    mm > cm ? el('div', { class: 'ksub' }, note) : el('div', { class: 'mb-rows' },
+      el('div', null, el('span', null, '노무비'), el('b', null, man(act.lab))), el('div', null, el('span', null, '장비비'), el('b', null, man(act.eq))), el('div', null, el('span', null, '현장 경비'), el('b', null, man(act.ex)))),
+    mm === cm ? el('div', { class: 'ksub' }, note) : null,
+    diff != null ? el('div', { class: 'mb-diff ' + (diff > 0 ? 'up' : 'down') }, '전월 대비 ' + (diff >= 0 ? '+' : '') + diff + '%' + (mm === cm ? ' (월말 예상 기준)' : '')) : null);
 }
 function viewCeo() {
   const wrap = col(), t = today(), m = t.slice(0, 7), pm = prevMonth(m), day = +t.slice(8);
@@ -1619,47 +1673,58 @@ function viewCeo() {
   let todayN = 0, todayIn = 0; const act = live.filter(([, s]) => s.status === '진행');
   for (const [sid] of act) { const a = D.att.get(attId(sid, t)); if (a) { todayIn++; if (!a.off) todayN += sum(a).n; } }
   const cards = live.map(([sid, s]) => {
-    const iss = siteIssues(sid, s, m), sig = iss.some(x => x[0] === 'bad') ? ['bad', '위험'] : iss.length ? ['warn', '주의'] : ['ok', '정상'];
+    const iss = ceoIssues(sid, s), sig = iss.some(x => x[0] === 'bad') ? ['bad', '위험'] : iss.length ? ['warn', '주의'] : ['ok', '정상'];
     const mc = costOf(a => a.site === sid && (a.date || '').startsWith(m)), all = costOf(a => a.site === sid);
-    const a = D.att.get(attId(sid, t)), pct = s.amount ? all.tot / s.amount * 100 : 0;
-    return { sid, s, iss, sig, mc, all, a, pct };
+    return { sid, s, iss, sig, mc, all, a: D.att.get(attId(sid, t)), pr: latestProg(sid), el: elapsedPct(s, t), ops: opsCount(sid, s, m) };
   });
-  const allIss = cards.flatMap(c => c.iss.map(x => [x[0], c.s.name + ' · ' + x[1]]));
-  for (const x of lawAlerts(new Set())) if (x.r <= 7) allIss.push([x.r <= 0 ? 'bad' : 'warn', '회사 · ' + x.title + ' (' + lawDDay(x.r) + ')']);
-  allIss.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
-  const bad = allIss.filter(x => x[0] === 'bad').length;
+  const allIss = cards.flatMap(c => c.iss.map(x => [x[0], c.s.name + ' · ' + x[1]])).sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
+  const bad = allIss.filter(x => x[0] === 'bad').length, ops = cards.reduce((n, c) => n + c.ops, 0);
   const diff = prev.tot ? Math.round((cur.tot - prev.tot) / prev.tot * 100) : null;
 
-  wrap.append(el('div', null, el('h1', null, '대표 요약'), el('div', { class: 'sub' }, dlabel(t) + ' 기준 · 회사 전체 현장을 한 화면에 요약했습니다. 보기 전용이며, 확인·확정은 본사(경리·공무) 화면에서 합니다.')));
+  wrap.append(el('div', null, el('h1', null, '대표 요약'), el('div', { class: 'sub' }, dlabel(t) + ' 기준 · 회사 전체 현장 요약 (보기 전용). 건축주·발주처 등 대표가 직접 나설 일만 모았습니다.')));
   wrap.append(el('section', { class: 'ceo-head' },
-    el('div', { class: 'ceo-line' }, '진행 현장 ', el('b', null, act.length + '곳'), ' · 이번 달 투입비 ', el('b', null, man(cur.tot)), ' · 챙길 일 ', el('b', { class: bad ? 'hot' : '' }, allIss.length + '건')),
-    el('div', { class: 'ceo-sub' }, bad ? '바로 챙길 일 ' + bad + '건이 있습니다. 아래 빨간 표시부터 보세요.' : allIss.length ? '급한 일은 없고, 살펴볼 일이 있습니다.' : '모든 현장이 정상입니다.')));
+    el('div', { class: 'ceo-line' }, '진행 현장 ', el('b', null, act.length + '곳'), ' · 이번 달 투입비 ', el('b', null, man(cur.tot)), ' · 대표 챙길 일 ', el('b', { class: bad ? 'hot' : '' }, allIss.length + '건')),
+    el('div', { class: 'ceo-sub' }, (bad ? '준공·대외 관련 위험 ' + bad + '건이 있습니다. 빨간 표시부터 보세요.' : allIss.length ? '급한 일은 없고, 살펴볼 일이 있습니다.' : '준공·대외 관련해 챙길 일이 없습니다.') + ' · 실무(공무·소장) 처리 중 ' + ops + '건은 담당자가 진행합니다.')));
   wrap.append(el('div', { class: 'stats kpis' },
     kpi(mlabel(m) + ' 투입비 (1~' + day + '일)', man(cur.tot), diff == null ? '노무비 ' + man(cur.lab) + ' · 장비 ' + man(cur.eq) + ' · 경비 ' + man(cur.ex) : '지난달 같은 기간보다 ' + (diff >= 0 ? diff + '% 많음' : -diff + '% 적음')),
     kpi(mlabel(m) + ' 노무비', man(cur.lab), '경리 확정 ' + (cur.lab ? Math.round(cur.conf / cur.lab * 100) : 0) + '% · 공수 ' + fg(cur.g)),
     kpi('오늘 출역', todayN + '명', '진행 현장 ' + act.length + '곳 중 ' + todayIn + '곳 입력'),
-    kpi('챙길 일', allIss.length + '건', bad ? '위험 ' + bad + '건 포함' : '위험 없음', !!bad)));
+    kpi('대표 챙길 일', allIss.length + '건', bad ? '위험 ' + bad + '건 포함' : '위험 없음', !!bad)));
   wrap.append(el('h2', { style: 'margin:4px 0 0' }, '현장별 현황'));
   wrap.append(cards.length ? el('div', { class: 'ceo-grid' }, cards.map(c => el('section', { class: 'ceo-card ' + c.sig[0] },
     el('div', { class: 'row between', style: 'align-items:flex-start;gap:8px' },
-      el('div', null, el('b', { class: 'ceo-nm' }, c.s.name), el('div', { class: 'ksub' }, (mgrsOf(c.sid).map(([, mm]) => mm.name + ' 소장').join(', ') || '소장 미지정') + ' · ' + c.s.status + (c.s.end ? ' · 준공 예정 ' + dshort(c.s.end) : ''))),
+      el('div', null, el('b', { class: 'ceo-nm' }, c.s.name), el('div', { class: 'ksub' }, (mgrsOf(c.sid).map(([, mm]) => mm.name + ' 소장').join(', ') || '소장 미지정') + ' · ' + c.s.status + (c.s.owner ? ' · 건축주 ' + c.s.owner : ''))),
       el('span', { class: 'sig ' + c.sig[0] }, el('i'), c.sig[1])),
     el('div', { class: 'ceo-mini' },
       el('div', null, el('span', null, '오늘 출역'), el('b', null, c.s.status !== '진행' ? '—' : !c.a ? '미입력' : c.a.off ? '휴무' : sum(c.a).n + '명')),
       el('div', null, el('span', null, '이번 달 투입'), el('b', null, man(c.mc.tot))),
-      el('div', null, el('span', null, '누계 투입'), el('b', null, man(c.all.tot)))),
-    c.s.amount ? el('div', { class: 'ceo-bar', title: '누계 투입비 / 계약금액' }, el('div', { class: 'ksub' }, '계약금액 ' + man(c.s.amount) + ' 대비 투입 ' + (Math.round(c.pct * 10) / 10) + '%'), el('div', { class: 'bar' }, el('i', { style: 'width:' + Math.min(100, c.pct).toFixed(1) + '%' }))) : null,
-    c.iss.length ? el('ul', { class: 'ceo-iss' }, c.iss.slice(0, 3).map(x => el('li', { class: x[0] }, x[1])), c.iss.length > 3 ? el('li', null, '외 ' + (c.iss.length - 3) + '건') : null) : el('div', { class: 'ksub' }, '특이사항 없음')))) : el('div', { class: 'empty' }, '등록된 현장이 없습니다.'));
-  const months = []; for (let k = 5, mm = m; k >= 0; k--) { months.unshift(mm); mm = prevMonth(mm); }
-  const ms = months.map(mm => [mm, costOf(a => (a.date || '').startsWith(mm)).tot]).filter(([, v], i, arr) => v > 0 || arr.slice(0, i).some(([, w]) => w > 0));
-  const mx = Math.max(1, ...ms.map(x => x[1]));
+      el('div', null, el('span', null, '준공 예정'), el('b', null, c.s.end ? 'D-' + Math.max(0, dayDiff(t, c.s.end)) : '—'))),
+    c.el != null ? el('div', { class: 'ceo-prog' },
+      el('div', { class: 'ksub' }, (c.s.start ? dshort(c.s.start) : '') + ' ~ ' + (c.s.end ? dshort(c.s.end) : '') + ' · 기간 ' + Math.round(c.el) + '% 경과 · 공정 ' + (c.pr ? c.pr.p + '% (' + dshort(c.pr.date) + ' 입력)' : '미입력')),
+      el('div', { class: 'bar2' }, el('i', { class: 'p', style: 'width:' + (c.pr ? Math.min(100, c.pr.p) : 0) + '%' }), el('b', { class: 'tm', style: 'left:' + c.el.toFixed(1) + '%', title: '오늘 (기간 경과)' }))) : null,
+    c.s.amount ? el('div', { class: 'ksub' }, '계약금액 ' + man(c.s.amount) + ' · 누계 투입 ' + man(c.all.tot) + ' (' + (Math.round(c.all.tot / c.s.amount * 1000) / 10) + '%)') : null,
+    c.iss.length ? el('ul', { class: 'ceo-iss' }, c.iss.slice(0, 4).map(x => el('li', { class: x[0] }, x[1])), c.iss.length > 4 ? el('li', null, '외 ' + (c.iss.length - 4) + '건') : null) : el('div', { class: 'ksub' }, '준공·대외 관련 특이사항 없음'),
+    el('div', { class: 'ceo-ops' }, '실무 처리 중 ' + c.ops + '건 (공무·소장 담당)')))) : el('div', { class: 'empty' }, '등록된 현장이 없습니다.'));
+  // 대표가 챙길 일 + 월별 투입비 (검색)
+  if (!S.ceoM) S.ceoM = m;
+  const sm = S.ceoM, spm = prevMonth(sm), snm = nextMonth(sm);
+  const mIn = el('input', { type: 'month', value: sm, max: nextMonth(m), 'aria-label': '검색월', onchange: e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { S.ceoM = e.target.value; render(); } } });
+  const pCur = costOf(a => (a.date || '').startsWith(spm)).tot;
+  const bySite = sites.map(([sid, s]) => [s, costOf(a => a.site === sid && (a.date || '').startsWith(sm))]).filter(([, c]) => c.tot > 0);
   wrap.append(el('div', { class: 'dash' },
     el('section', { class: 'card' }, el('h2', null, '대표가 챙길 일'),
-      allIss.length ? el('ul', { class: 'ceo-iss big' }, allIss.slice(0, 8).map(x => el('li', { class: x[0] }, x[1]))) : el('div', { class: 'empty' }, '챙길 일이 없습니다.'),
-      el('div', { class: 'ksub', style: 'margin-top:8px' }, '매일 아침 09:00 대표 휴대폰으로 이 요약이 한 통 갑니다 (정식 연동).')),
-    el('section', { class: 'card' }, el('h2', null, '월별 투입비'),
-      ms.length ? el('div', { class: 'ceo-months' }, ms.map(([mm, v]) => el('div', { class: 'mrow' }, el('span', null, mlabel(mm) + (mm === m ? ' (진행 중)' : '')), el('div', { class: 'bar' }, el('i', { style: 'width:' + (v / mx * 100).toFixed(1) + '%' })), el('b', null, man(v))))) : el('div', { class: 'empty' }, '기록이 없습니다.'),
-      el('div', { class: 'ksub', style: 'margin-top:8px' }, '투입비 = 노무비 + 장비비(일대) + 현장 경비 (반려 제외, 부가세 별도)'))));
+      el('div', { class: 'ksub', style: 'margin:-4px 0 8px' }, '준공 지연·준공일, 추가공사 건축주 협의, 발주처·관청 통보, 공사 중지, 원가 초과만 표시합니다.'),
+      allIss.length ? el('ul', { class: 'ceo-iss big' }, allIss.slice(0, 10).map(x => el('li', { class: x[0] }, x[1]))) : el('div', { class: 'empty' }, '대표가 챙길 일이 없습니다.'),
+      el('div', { class: 'ksub', style: 'margin-top:10px' }, '근로계약서·출역 기록·경리 확인 같은 실무 ' + ops + '건은 공무·현장소장이 처리합니다. 매일 09:00 대표 휴대폰으로 이 요약이 한 통 갑니다 (정식 연동).')),
+    el('section', { class: 'card' },
+      el('div', { class: 'row between', style: 'align-items:center;gap:8px' }, el('h2', { style: 'margin:0' }, '월별 투입비'),
+        el('div', { class: 'row', style: 'gap:6px;align-items:center;flex-wrap:nowrap' },
+          el('button', { type: 'button', class: 'btn sm', 'aria-label': '이전 달', onclick: () => { S.ceoM = spm; render(); } }, '◀'), mIn,
+          el('button', { type: 'button', class: 'btn sm', 'aria-label': '다음 달', onclick: () => { if (snm <= nextMonth(m)) { S.ceoM = snm; render(); } } }, '▶'))),
+      el('div', { class: 'mb3' }, monthBox(spm, 'prev', costOf(a => (a.date || '').startsWith(prevMonth(spm))).tot), monthBox(sm, 'cur', pCur), monthBox(snm, 'next', null)),
+      sm <= m && bySite.length ? el('div', { style: 'margin-top:12px' }, el('div', { class: 'ksub', style: 'font-weight:700;margin-bottom:4px' }, mfull(sm) + ' 현장별'),
+        table(['현장', '노무비', '장비비', '경비', '합계'], bySite.map(([s, c]) => el('tr', null, td(s.name), td(man(c.lab), 'n'), td(man(c.eq), 'n'), td(man(c.ex), 'n'), td(el('b', null, man(c.tot)), 'n'))), null, [1, 2, 3, 4])) : null,
+      el('div', { class: 'ksub', style: 'margin-top:8px' }, '투입비 = 노무비 + 장비비(일대) + 현장 경비 (반려 제외, 부가세 별도). 예상 = 최근 4주 작업일 하루 평균 × 작업일 (일요일·공휴일 제외).'))));
   return wrap;
 }
 function viewCheck() {
@@ -1687,17 +1752,8 @@ function viewCheck() {
           el('div', { class: 'row', style: 'gap:6px' }, el('button', { type: 'button', class: 'btn pri sm', onclick: () => ackLaw(x.key) }, '확인함')))))));
   }
   const al = alerts(vis);
-  if (al.length) {
-    const G = [['due', '증빙·정산'], ['site', '현장'], ['worker', '근로자'], ['equip', '장비']];
-    wrap.append(el('section', { class: 'card' }, el('h2', { text: '점검 알림 ' + al.length + '건' }),
-      el('div', { class: 'agrid' }, G.map(([g, label]) => { const xs = al.filter(x => (x[2] || 'site') === g);
-        return el('div', null, el('h3', { style: 'margin:0 0 6px' }, label + ' ' + xs.length + '건'),
-          xs.length ? el('ul', null, xs.map(([k, m]) => { const i = m.indexOf(' · ');
-            return el('li', { class: 'al ' + k }, el('i', { class: 'dot', title: k === 'bad' ? '위험' : k === 'ok' ? '참고' : '주의' }),
-              el('div', null, i > 0 ? [el('b', null, m.slice(0, i)), el('span', null, ' · ' + m.slice(i + 3))] : el('b', null, m))); })) : el('div', { class: 'sub' }, '없음')); })),
-      al.some(x => (x[1] || '').includes('국민연금·건강보험')) ? el('div', { class: 'note warn', style: 'margin-top:10px' }, '4대보험(국민연금·건강보험) 가입 대상 알림은 출역 기록을 기준으로 자동 판별한 참고용 안내입니다. 건설 일용직은 해당 월 8일 이상 출근하거나 월 노무비 220만 원 이상이면 가입 대상이 될 수 있습니다. 실제 가입·신고는 노무사·세무사 확인이 필요합니다.') : null,
-      el('div', { class: 'sub', style: 'margin-top:10px' }, '점검 알림은 매일 아침 09:00 담당자 자동 발송(정식 연동)으로 알림함 요약에 함께 전달됩니다.')));
-  }
+  if (al.length) wrap.append(alertCard(al));
+  wrap.append(el('div', { 'data-pendlist': '1', style: 'scroll-margin-top:var(--stick,120px)' }));
   if (!pend.length) wrap.append(el('div', { class: 'card empty' }, '확인할 출역·작업일보가 없습니다.'));
   for (const [id, a] of pend) wrap.append(dayCard(id, a, false));
   if (done.length) { wrap.append(el('h2', { text: '최근 확정', style: 'margin:8px 0 0' })); for (const [id, a] of done) wrap.append(dayCard(id, a, true)); }
@@ -1712,7 +1768,7 @@ function dayCard(id, a, confirmed) {
       el('div', null, el('b', { style: 'font-size:17px' }, siteName(a.site) + ' · ' + dlabel(a.date)), ' ', el('span', { class: 'pill ' + a.status }, STATUS[a.status]), a.by ? el('span', { class: 'sub' }, ' · 입력 ' + a.by) : null),
       el('b', null, s.n + '명 · ' + fg(s.g) + '공수 · 노무비 ' + won(s.amt) + (s.eq ? ' · 장비 ' + won(s.eq) : ''))),
     el('div', { class: 'sub', style: 'margin-top:6px' }, a.off ? '휴무' : names || '출역 없음'),
-    a.work ? el('div', { style: 'margin-top:6px;font-size:15px' }, '작업: ' + a.work + (a.weather ? ' (' + a.weather + ')' : '')) : null,
+    a.work ? el('div', { style: 'margin-top:6px;font-size:15px' }, '작업: ' + a.work + (a.weather ? ' (' + a.weather + ')' : '') + (a.prog != null ? ' · 공정률 ' + a.prog + '%' : '')) : null,
     a.note ? el('div', { style: 'margin-top:2px;font-size:15px' }, '특이사항: ' + a.note) : null,
     fl.length ? el('div', { style: 'margin-top:8px;display:flex;flex-direction:column;gap:3px' }, fl.map(([k, t]) => el('div', { style: 'font-size:13px;font-weight:700;color:var(--' + (k === 'or' ? 'ort' : k) + ')' }, '· ' + t))) : null,
     Object.keys(a.equip || {}).length ? el('div', { style: 'margin-top:8px;display:flex;flex-wrap:wrap;gap:6px' }, Object.entries(a.equip).map(([lid, x]) => {
@@ -1764,23 +1820,28 @@ async function setStatus(id, a, status, act, memo) {
   catch (e) { errMsg('처리하지', e); }
 }
 function alerts(vis) {
+  // 각 알림: [등급, 전체 문장, 분류, { type: 짧은 제목, who: 대상, go: 이동 }]
   const out = [], t = today(), m = t.slice(0, 7);
+  const P = (k, msg, grp, type, who, go) => out.push([k, msg, grp, { type, who, go }]);
+  const toW = wid => () => { S.pickW = wid; setTab('workers'); };
+  const toE = qid => () => { S.pickE = qid; setTab('equip'); };
+  const toSafe = sid => () => { S.gsub = 'safe'; S.safeSite = sid; setTab('gongmu'); };
   const docs = [...D.att.values()].filter(a => vis.has(a.site));
   const byDate = new Map();
   for (const a of D.att.values()) for (const wid in (a.entries || {})) { const k = wid + '|' + a.date; const v = byDate.get(k) || []; v.push(a.site); byDate.set(k, v); }
-  for (const [k, v] of byDate) if (v.length > 1 && v.some(s => vis.has(s))) { const [wid, date] = k.split('|'); out.push(['bad', ((D.workers.get(wid) || {}).name || '근로자') + ' · ' + dlabel(date) + ' 두 현장에 중복 출역 (' + v.map(siteName).join(', ') + ')', 'worker']); }
+  for (const [k, v] of byDate) if (v.length > 1 && v.some(s => vis.has(s))) { const [wid, date] = k.split('|'); const nm = (D.workers.get(wid) || {}).name || '근로자'; P('bad', nm + ' · ' + dlabel(date) + ' 두 현장에 중복 출역 (' + v.map(siteName).join(', ') + ')', 'worker', '중복 출역', nm, () => goDay(v.find(s => vis.has(s)), date)); }
   for (const [sid, s] of D.sites) {
     if (s.status !== '진행' || !vis.has(sid)) continue;
     const dates = docs.filter(a => a.site === sid).map(a => a.date).sort(); if (!dates.length) continue;
-    const miss = []; for (let d = dates[0]; d < t; d = addD(d, 1)) if (!isRest(d) && !D.att.has(attId(sid, d))) miss.push(dlabel(d));
-    if (miss.length) out.push(['warn', s.name + ' · 출역 미입력 ' + miss.length + '일 (' + miss.slice(-3).join(', ') + ') · 쉬는 날이었다면 "오늘 휴무"로 저장하세요']);
+    const miss = []; for (let d = dates[0]; d < t; d = addD(d, 1)) if (!isRest(d) && !D.att.has(attId(sid, d))) miss.push(d);
+    if (miss.length) P('warn', s.name + ' · 출역 미입력 ' + miss.length + '일 (' + miss.slice(-3).map(dlabel).join(', ') + ') · 쉬는 날이었다면 "오늘 휴무"로 저장하세요', 'site', '출역 미입력 ' + miss.length + '일', s.name, () => goDay(sid, miss[miss.length - 1]));
   }
   const noCon = new Map();
   for (const a of docs) { const mm = a.date.slice(0, 7); for (const wid in (a.entries || {})) { const e = a.entries[wid]; if (e.payType !== '업체' && e.g > 0 && !hasCon(wid, mm, a.site)) { const k = mm + '|' + a.site; const set = noCon.get(k) || new Set(); set.add(e.name); noCon.set(k, set); } } }
-  for (const [k, set] of noCon) { const [mm, sid] = k.split('|'); out.push(['bad', siteName(sid) + ' · ' + mlabel(mm) + ' 근로계약서 미서명 출역자 ' + set.size + '명: ' + [...set].slice(0, 8).join(', ') + (set.size > 8 ? ' 외' : ''), 'worker']); }
+  for (const [k, set] of noCon) { const [mm, sid] = k.split('|'); P('bad', siteName(sid) + ' · ' + mlabel(mm) + ' 근로계약서 미서명 출역자 ' + set.size + '명: ' + [...set].slice(0, 8).join(', ') + (set.size > 8 ? ' 외' : ''), 'worker', '계약서 미서명 ' + set.size + '명', siteName(sid), () => setTab('workers')); }
   const wk = new Map();
   for (const a of docs) for (const wid in (a.entries || {})) { const g = a.entries[wid].g; const d = pd(a.date); d.setDate(d.getDate() - (d.getDay() + 6) % 7); const k = wid + '|' + ymd(d); wk.set(k, (wk.get(k) || 0) + g); }
-  for (const [k, g] of wk) if (g * 8 > 52) { const [wid, mon] = k.split('|'); out.push(['warn', ((D.workers.get(wid) || {}).name || '근로자') + ' · ' + dlabel(mon) + ' 시작 주 ' + fg(g) + '공수 (8시간 환산 약 ' + Math.round(g * 8) + '시간) · 주 52시간 초과 가능, 실제 근로시간 확인', 'worker']); }
+  for (const [k, g] of wk) if (g * 8 > 52) { const [wid, mon] = k.split('|'); const nm = (D.workers.get(wid) || {}).name || '근로자'; P('warn', nm + ' · ' + dlabel(mon) + ' 시작 주 ' + fg(g) + '공수 (8시간 환산 약 ' + Math.round(g * 8) + '시간) · 주 52시간 초과 가능, 실제 근로시간 확인', 'worker', '주 52시간 확인', nm, toW(wid)); }
   const usedW = new Set(); for (const a of docs) if (a.date.startsWith(m)) for (const wid in (a.entries || {})) usedW.add(wid);
   const insMap = new Map();
   for (const a of docs) {
@@ -1792,47 +1853,70 @@ function alerts(vis) {
     }
   }
   // 4대보험 가입 대상 자동 판별 알림은 본사(경리) 화면에만 표시한다.
-  if (isHQ()) for (const [, r] of insMap) {
-    if (r.days.size >= 8 || r.gross >= 2200000) {
-      out.push(['warn', r.name + ' · ' + mlabel(m) + ' 출근 ' + r.days.size + '일 / 보수 ' + won(r.gross) + ' · 국민연금·건강보험 가입 대상 확인 필요 (월 8일 또는 220만 원 이상 · 노무사 확인)', 'worker']);
-    }
+  if (isHQ()) for (const [wid, r] of insMap) {
+    if (r.days.size >= 8 || r.gross >= 2200000) P('warn', r.name + ' · ' + mlabel(m) + ' 출근 ' + r.days.size + '일 / 보수 ' + won(r.gross) + ' · 국민연금·건강보험 가입 대상 확인 필요 (월 8일 또는 220만 원 이상 · 노무사 확인)', 'worker', '4대보험 대상 확인', r.name, toW(wid));
   }
   for (const [id, w] of D.workers) {
     if (w.active === false) continue;
     const v = visaState(w, t);
     const all = isHQ() && !S.csite;
-    if ((all || usedW.has(id)) && v === '체류기간 만료') out.push(['bad', w.name + ' · 체류기간 만료 (' + dshort(w.visaUntil) + ') · 출역 금지', 'worker']);
-    else if ((all || usedW.has(id)) && v === '체류기간 임박') out.push(['warn', w.name + ' · 체류기간 임박 (' + dshort(w.visaUntil) + ')', 'worker']);
-    if (usedW.has(id) && !docsOk(w)) out.push(['warn', w.name + ' · 서류 미비 (' + DOCS.filter(([k]) => !hasDoc(w, k)).map(([, l]) => l).join(', ') + ')', 'worker']);
-    if (isHQ() && (all || usedW.has(id)) && holderBad(w)) out.push(['bad', w.name + ' · 예금주(' + w.holder + ')가 본인과 다릅니다 · 본인 명의 계좌로 지급 원칙', 'worker']);
-    if (isHQ() && (all || usedW.has(id)) && w.fromSite) out.push(['warn', w.name + ' · 현장 신규 등록 (' + (w.fromBy || '현장') + ') · 명부·현장 관리 > 근로자에서 정보 확인 필요', 'worker']);
+    if ((all || usedW.has(id)) && v === '체류기간 만료') P('bad', w.name + ' · 체류기간 만료 (' + dshort(w.visaUntil) + ') · 출역 금지', 'worker', '체류기간 만료', w.name, toW(id));
+    else if ((all || usedW.has(id)) && v === '체류기간 임박') P('warn', w.name + ' · 체류기간 임박 (' + dshort(w.visaUntil) + ')', 'worker', '체류기간 임박', w.name, toW(id));
+    if (usedW.has(id) && !docsOk(w)) P('warn', w.name + ' · 서류 미비 (' + DOCS.filter(([k]) => !hasDoc(w, k)).map(([, l]) => l).join(', ') + ')', 'worker', '서류 미비', w.name, toW(id));
+    if (isHQ() && (all || usedW.has(id)) && holderBad(w)) P('bad', w.name + ' · 예금주(' + w.holder + ')가 본인과 다릅니다 · 본인 명의 계좌로 지급 원칙', 'worker', '예금주 불일치', w.name, toW(id));
+    if (isHQ() && (all || usedW.has(id)) && w.fromSite) P('warn', w.name + ' · 현장 신규 등록 (' + (w.fromBy || '현장') + ') · 명부·현장 관리 > 근로자에서 정보 확인 필요', 'worker', '현장 신규 등록', w.name, toW(id));
   }
   const usedE = new Set(); for (const a of docs) if (a.date.startsWith(m)) for (const k in (a.equip || {})) if (a.equip[k].eq) usedE.add(a.equip[k].eq);
   for (const r of D.rentals.values()) if (vis.has(r.site) && !r.end) usedE.add(r.eq);
   for (const [qid, q] of D.equip) {
     if (q.active === false || !((isHQ() && !S.csite) || usedE.has(qid))) continue;
-    for (const [k, txt] of eqExp(q, t)) if (!txt.includes('미입력')) out.push([k, eqTitle(q) + ' ' + (q.regNo || '') + ' (' + (q.vendor || '') + ') · ' + txt, 'equip']);
-    if (isHQ() && q.fromSite) out.push(['warn', eqTitle(q) + ' ' + (q.regNo || '') + ' · 현장 신규 등록 장비 · 업체·서류·유효기간 확인 필요', 'equip']);
+    const nm = eqTitle(q) + (q.regNo ? ' ' + q.regNo : '');
+    for (const [k, txt] of eqExp(q, t)) if (!txt.includes('미입력')) P(k, nm + ' (' + (q.vendor || '') + ') · ' + txt, 'equip', txt.replace(/\s*\(.*\)$/, ''), nm, toE(qid));
+    if (isHQ() && q.fromSite) P('warn', nm + ' · 현장 신규 등록 장비 · 업체·서류·유효기간 확인 필요', 'equip', '현장 신규 등록', nm, toE(qid));
   }
   // 법정기한은 이 목록이 아니라 별도 D-day 알림 카드(lawAlerts)로만 가볍게 보여 준다.
   // 안전관리비 계상액·증빙 서류 누락
   for (const [sid, s] of D.sites) {
     if (s.status !== '진행' || !vis.has(sid)) continue;
     const b = D.budgets.get(sid);
-    if (!b || !(b.safety > 0)) out.push(['warn', s.name + ' · 안전관리비 계상액 미입력 · 공무·정산에서 계상액을 정하지 않았습니다', 'due']);
+    if (!b || !(b.safety > 0)) P('warn', s.name + ' · 안전관리비 계상액 미입력 · 공무·정산에서 계상액을 정하지 않았습니다', 'due', '안전관리비 계상액 미입력', s.name, toSafe(sid));
   }
   for (const x of D.safety.values()) {
     if (!vis.has(x.site)) continue;
     const miss = safeMiss(x);
-    if (miss.length) out.push(['bad', siteName(x.site) + ' · 안전관리비 ' + x.name + ' · 서류 누락 ' + miss.length + '종 (' + miss.map(m => m[1]).join(', ') + ') · 정산 삭감 위험', 'due']);
+    if (miss.length) P('bad', siteName(x.site) + ' · 안전관리비 ' + x.name + ' · 서류 누락 ' + miss.length + '종 (' + miss.map(mm => mm[1]).join(', ') + ') · 정산 삭감 위험', 'due', '안전관리비 서류 누락', siteName(x.site) + ' · ' + x.name, toSafe(x.site));
   }
   // 현장 경비 확인 대기 (본사 경리)
   if (isHQ()) {
     const px = [];
     for (const a of D.att.values()) if (vis.has(a.site)) for (const x of (a.expenses || [])) if (x.status === 'pending') px.push(x);
-    if (px.length) out.push(['warn', '현장 경비 확인 대기 ' + px.length + '건 · ' + won(px.reduce((tt, x) => tt + (x.amount || 0), 0)) + ' · 영수증 확인 후 확정/반려', 'due']);
+    if (px.length) P('warn', '현장 경비 확인 대기 ' + px.length + '건 · ' + won(px.reduce((tt, x) => tt + (x.amount || 0), 0)) + ' · 영수증 확인 후 확정/반려', 'due', '경비 확인 대기 ' + px.length + '건', '현장 경비', () => { const e = document.querySelector('[data-pendlist]'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   }
   return out;
+}
+/* 점검 알림 카드: 분류별 한 줄, 짧은 제목 칩을 가로로 나열 · 같은 종류는 묶음 · 누르면 해당 화면으로 */
+function alertCard(al) {
+  const G = [['due', '증빙·정산'], ['site', '현장'], ['worker', '근로자'], ['equip', '장비']];
+  const unit = { worker: '명', equip: '대', site: '곳', due: '건' };
+  const rows = G.map(([g, label]) => {
+    const xs = al.filter(x => (x[2] || 'site') === g); if (!xs.length) return null;
+    const byType = new Map(); for (const x of xs) { const ty = (x[3] && x[3].type) || x[1]; const v = byType.get(ty) || []; v.push(x); byType.set(ty, v); }
+    const chipsEl = [...byType.entries()].sort((a, b) => (a[1].some(x => x[0] === 'bad') ? 0 : 1) - (b[1].some(x => x[0] === 'bad') ? 0 : 1)).map(([ty, list]) => {
+      const k = list.some(x => x[0] === 'bad') ? 'bad' : list.some(x => x[0] === 'warn') ? 'warn' : 'ok';
+      if (list.length === 1) { const x = list[0], meta = x[3] || {};
+        return el('button', { type: 'button', class: 'achip ' + k, title: x[1], onclick: () => meta.go ? meta.go() : null }, el('i', { class: 'dot' }), el('span', null, (meta.who ? meta.who + ' · ' : '') + ty), el('em', null, '›')); }
+      return el('button', { type: 'button', class: 'achip ' + k, title: list.map(x => x[1]).join('\n'), onclick: () => openAlertGroup(label + ' · ' + ty, list) }, el('i', { class: 'dot' }), el('span', null, ty + ' ' + list.length + (unit[g] || '건')), el('em', null, '›'));
+    });
+    return el('div', { class: 'arow' }, el('div', { class: 'alab' }, label, el('b', null, xs.length)), el('div', { class: 'achips' }, chipsEl));
+  });
+  return el('section', { class: 'card' }, el('div', { class: 'row between' }, el('h2', { style: 'margin:0' }, '점검 알림 ' + al.length + '건'), el('span', { class: 'ksub' }, '누르면 해당 화면으로 이동합니다')),
+    el('div', { class: 'arows' }, rows),
+    al.some(x => (x[1] || '').includes('국민연금·건강보험')) ? el('div', { class: 'ksub', style: 'margin-top:8px' }, '4대보험 대상 알림은 출역 기록으로 자동 판별한 참고용입니다 (월 8일 이상 또는 220만 원 이상). 실제 가입·신고는 노무사·세무사 확인이 필요합니다.') : null);
+}
+function openAlertGroup(title, list) {
+  openModal(title + ' (' + list.length + ')', el('div', { class: 'todo' }, list.map(x => { const meta = x[3] || {};
+    return el('div', { class: 'tdo ' + (x[0] === 'bad' ? 'bad' : 'warn') }, el('div', { class: 'tdt' }, meta.who || ''), el('div', { class: 'sub', style: 'margin:0' }, x[1]),
+      meta.go ? el('div', null, el('button', { type: 'button', class: 'btn sm', onclick: () => { closeModal(); setTimeout(meta.go, 30); } }, '이동')) : null); })));
 }
 
 /* ---------- 노무비·장비 집계 ---------- */
@@ -2735,13 +2819,14 @@ function compactHelp() {
 new MutationObserver(() => requestAnimationFrame(compactHelp)).observe(document.querySelector('main'), { childList: true, subtree: true });
 $('mgrSel').addEventListener('change', e => { S.mgr = e.target.value; S.site = ''; S.draft = null; e.target.blur(); render(); });
 
+(() => { const d0 = document.querySelector('.demobar'), h0 = document.querySelector('header'); const setH = () => { document.documentElement.style.setProperty('--dbh', d0.offsetHeight + 'px'); document.documentElement.style.setProperty('--stick', (d0.offsetHeight + h0.offsetHeight + 8) + 'px'); }; setH(); if (window.ResizeObserver) { const ro = new ResizeObserver(setH); ro.observe(d0); ro.observe(h0); } })();
 function start(saved) {
   if (saved && typeof saved === 'object' && saved.v === 3) {
     for (const k of ['role', 'mgr', 'tab', 'msub', 'csite', 'site', 'date', 'month', 'sub', 'lsite', 'rsite', 'sheetSite', 'pick', 'pickW', 'pickE', 'q', 'wf', 'eq', 'wq', 'qq', 'editSite', 'gsub', 'safeSite', 'chgSite']) if (typeof saved[k] === 'string') S[k] = saved[k];
     if (['workers', 'equip', 'sites'].includes(S.tab)) { S.msub = S.tab; S.tab = 'masters'; }
     if (saved.draft && typeof saved.draft === 'object') { S.draft = saved.draft; S.dirty = !!saved.dirty; }
   }
-  if (S.role !== '본사' && S.role !== '대표') S.role = '소장';
+  if (S.role !== '본사' && S.role !== '소장') S.role = '대표';
   render();
   connect();
 }
