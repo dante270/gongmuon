@@ -3,16 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
 <title>공무온 · 건설 현장 출역·노무비 시제품</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://gongmu-on.co.kr/app.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="description" content="건설 현장 출역·작업일보 관리 시제품입니다. 현장소장이 본사 근로자 명부와 장비 명부에서 검색해 그날 출역 인원과 장비를 추가하고, 본사가 확인해 확정하면 노무비·인력사무소 수수료·장비 대금과 월 출역표, 신고 자료가 집계됩니다. 현장 경비 영수증, 관급 대비 안전관리비 증빙 체크(개인보호구 5종·그 외 4종), 추가공사·설계변경 근거, 법정기한 D-day 알림을 함께 담았습니다. 근로계약서·작업확인서 휴대폰 서명, 건설기계 임대차 표준계약서 자동 작성, 장비 검사·보험 만료 알림도 포함합니다. 시연용 데이터로 동작하며 입력한 내용은 이 브라우저(localStorage)에만 저장됩니다.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta property="og:title" content="공무온 시제품 · 건설 현장 출역·노무비">
+<meta property="og:description" content="현장소장 출역 입력부터 본사 확인·확정, 노무비·장비 집계, 신고 자료까지. 가입 없이 시연 데이터로 바로 체험하는 공무온 시제품.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gongmu-on.co.kr/app.html">
+<meta property="og:site_name" content="공무온 (GONGMUON)">
+<meta property="og:image" content="https://gongmu-on.co.kr/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="공무온 — 현장 출역은 1분 만에, 본사 경리 정산은 한눈에">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="공무온 시제품 · 건설 현장 출역·노무비">
+<meta name="twitter:description" content="현장소장 출역 입력부터 본사 확인·확정, 노무비·장비 집계, 신고 자료까지. 가입 없이 시연 데이터로 바로 체험하는 공무온 시제품.">
+<meta name="twitter:image" content="https://gongmu-on.co.kr/og-image.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light;--fs-xs:12px;--fs-sm:13px;--fs-md:15px;--fs-lg:17px;--fs-xl:22px;--bg:light-dark(#F7F8FA,#12171D);--card:light-dark(#FFFFFF,#1B222B);--ink:light-dark(#111827,#E9EDF2);--sub:light-dark(#4B5563,#AAB4C0);--line:light-dark(#E5E7EB,#2C3540);--line2:light-dark(#D0D5DD,#3A4552);--or:#F26A21;--or2:#E85D12;--ort:light-dark(#9A3412,#FDBA74);--tint:light-dark(#FFF1E8,#3A2617);--tint2:light-dark(#FFE3D1,#4A2F1C);--warm:light-dark(#FFF6EF,#1D1712);--thead:light-dark(#F9FAFB,#1F2731);--ok:light-dark(#067647,#6CE9A6);--okbg:light-dark(#ECFDF3,#123222);--warn:light-dark(#B54708,#FEC84B);--warnbg:light-dark(#FFFAEB,#3A2C10);--bad:light-dark(#B42318,#FDA29B);--badbg:light-dark(#FEF3F2,#3B1714);--dark:#1F2A37;--hover:light-dark(#98A2B3,#4B5A6B);--shadow:0 8px 24px rgba(17,24,39,.05)}
-:root[data-theme]{color-scheme:light}
+:root{color-scheme:light only;--fs-xs:12px;--fs-sm:13px;--fs-md:15px;--fs-lg:17px;--fs-xl:22px;--bg:light-dark(#F7F8FA,#12171D);--card:light-dark(#FFFFFF,#1B222B);--ink:light-dark(#111827,#E9EDF2);--sub:light-dark(#4B5563,#AAB4C0);--line:light-dark(#E5E7EB,#2C3540);--line2:light-dark(#D0D5DD,#3A4552);--or:#F26A21;--or2:#E85D12;--ort:light-dark(#9A3412,#FDBA74);--tint:light-dark(#FFF1E8,#3A2617);--tint2:light-dark(#FFE3D1,#4A2F1C);--warm:light-dark(#FFF6EF,#1D1712);--thead:light-dark(#F9FAFB,#1F2731);--ok:light-dark(#067647,#6CE9A6);--okbg:light-dark(#ECFDF3,#123222);--warn:light-dark(#B54708,#FEC84B);--warnbg:light-dark(#FFFAEB,#3A2C10);--bad:light-dark(#B42318,#FDA29B);--badbg:light-dark(#FEF3F2,#3B1714);--dark:#1F2A37;--hover:light-dark(#98A2B3,#4B5A6B);--shadow:0 8px 24px rgba(17,24,39,.05)}
+:root[data-theme]{color-scheme:light only}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;letter-spacing:-0.01em;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -379,6 +394,30 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-
   .stat b{font-size:20px}
   header{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
   nav.tabs button[aria-selected=true]{color:var(--or);border-top-color:var(--or)}
+}
+/* 모바일 가독성: 대표 요약 현장 목록 카드형 · 가로 스크롤 힌트 */
+.scroll-wrap{position:relative}
+.scroll-hint{display:none;padding:7px 16px 10px;font-size:11.5px;font-weight:700;color:var(--sub);text-align:right;letter-spacing:0}
+.scroll-wrap.scrollable>.scroll-hint{display:block}
+.ceo-mlist{display:none;flex-direction:column;margin:0;padding:0;list-style:none}
+.ceo-mitem{padding:14px 16px;border-top:1px solid var(--line)}
+.ceo-mitem:first-child{border-top:0}
+.ceo-mitem.click{cursor:pointer}
+.ceo-mitem.click:active{background:var(--tint)}
+.ceo-mtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ceo-mtop b{font-size:var(--fs-md);line-height:1.4}
+.ceo-mdl{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;margin:10px 0 0}
+.ceo-mdl>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ceo-mdl dt{font-size:11px;font-weight:700;color:var(--sub)}
+.ceo-mdl dd{margin:0;font-size:var(--fs-sm);font-weight:700;color:var(--ink);line-height:1.45;word-break:keep-all}
+.ceo-mdl dd.n{font-variant-numeric:tabular-nums}
+.ceo-mdl .ksub{margin-top:0}
+@media(max-width:760px){
+  .ceo-list>.scroll-wrap{display:none}
+  .ceo-list>.ceo-mlist{display:flex}
+  .ceo-head{background:radial-gradient(120% 150% at 100% 0%,rgba(46,91,255,.52) 0%,rgba(46,91,255,0) 66%),radial-gradient(90% 130% at 0% 100%,rgba(46,91,255,.20) 0%,rgba(46,91,255,0) 60%),#101B33}
+  .ceo-head .ceo-line b{color:#B8C8FF}
+  .ceo-head .ceo-sub{color:#C6D0E2}
 }
 </style>
 </head>
@@ -810,10 +849,12 @@ const chips = list => list.map(([k, t]) => el('span', { class: 'chip ' + (k || '
 const ox = v => el('td', { class: 'ox ' + (v ? 'o' : 'x') }, v ? 'O' : 'X');
 function table(head, rows, foot, numCols) {
   const nc = new Set(numCols || []);
-  return el('div', { class: 'scroll' }, el('table', null,
-    el('thead', null, el('tr', null, head.map((h, i) => el('th', { scope: 'col', class: nc.has(i) ? 'n' : null }, h)))),
-    el('tbody', null, rows),
-    foot ? el('tfoot', null, foot) : null));
+  return el('div', { class: 'scroll-wrap' },
+    el('div', { class: 'scroll' }, el('table', null,
+      el('thead', null, el('tr', null, head.map((h, i) => el('th', { scope: 'col', class: nc.has(i) ? 'n' : null }, h)))),
+      el('tbody', null, rows),
+      foot ? el('tfoot', null, foot) : null)),
+    el('span', { class: 'scroll-hint', 'aria-hidden': 'true' }, '↔ 좌우로 밀어서 더 보기'));
 }
 const td = (v, cls) => el('td', { class: cls || null }, v);
 const stat = (label, value) => el('div', { class: 'stat' }, el('span', null, label), el('b', null, value));
@@ -952,6 +993,13 @@ function render() {
   const f = { ceo: viewCeo, input: viewInput, check: viewCheck, labor: viewLabor, gongmu: viewGongmu, masters: viewMasters, report: viewReport }[S.tab] || viewInput;
   try { v.append(f()); } catch (e) { console.error(e); v.append(el('div', { class: 'note bad' }, '화면을 그리지 못했습니다: ' + (e && e.message))); }
   badge();
+  markScrolls();
+}
+function markScrolls() {
+  for (const w of document.querySelectorAll('.scroll-wrap')) {
+    const s = w.querySelector('.scroll');
+    w.classList.toggle('scrollable', !!s && s.scrollWidth > s.clientWidth + 4);
+  }
 }
 function refresh() {
   badge();
@@ -1927,18 +1975,33 @@ function viewCeo() {
   const stCls = { '진행': 'confirmed', '준비': 'entered', '휴면': 'returned', '준공': 'none' };
   const doneN = sites.filter(([, s]) => s.status === '준공').length;
   wrap.append(el('section', { class: 'card flat ceo-list' },
-    el('div', { class: 'hd ceo-sec', style: 'margin:0' }, el('h2', null, '현장 목록'), el('span', { class: 'ksub' }, '전체 ' + sites.length + '곳 · 진행 ' + act.length + '곳' + (doneN ? ' · 준공 ' + doneN + '곳' : '') + ' · 행을 누르면 현장 카드로 이동')),
-    sites.length ? table(['현장', '담당 소장', '공사 기간', '계약금액', '공정률 계획 / 실적', '이번 달 투입', '신호'], sites.map(([sid, s]) => {
-      const c = cards.find(x => x.sid === sid), elp = elapsedPct(s, t), pr = latestProg(sid), a = D.att.get(attId(sid, t)), r = s.end ? dayDiff(t, s.end) : null;
-      return el('tr', { class: c ? 'click' : null, onclick: c ? () => { const x = document.getElementById('cc-' + sid); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); } : null },
-        td(el('div', null, el('b', null, s.name), ' ', el('span', { class: 'pill ' + (stCls[s.status] || 'none') }, s.status || '—'), s.owner ? el('div', { class: 'ksub' }, '건축주 ' + s.owner) : null)),
-        td(el('div', null, el('b', null, who(sid)), whoPh(sid) ? el('div', { class: 'ksub' }, whoPh(sid)) : null)),
-        td(el('div', null, (s.start ? dshort(s.start) : '') + '~' + (s.end ? dshort(s.end) : ''), el('div', { class: 'ksub' + (r != null && r < 0 && s.status !== '준공' ? ' red' : '') }, s.status === '준공' ? '준공 완료' : r == null ? '' : r >= 0 ? '준공 D-' + r : '준공일 ' + (-r) + '일 지남'))),
-        td(s.amount ? man(s.amount) : '—', 'n'),
-        td(elp == null || s.status === '준공' ? '—' : el('span', { class: 'gp' }, Math.round(planPct(s, t)) + '% / ', el('b', { class: pr ? '' : 'na' }, pr ? pr.p + '%' : '미입력'))),
-        td(man(costOf(x => x.site === sid && (x.date || '').startsWith(m)).tot), 'n'),
-        td(c ? el('span', { class: 'sig ' + c.sig[0] }, el('i'), c.sig[1]) : el('span', { class: 'ksub' }, '—')));
-    }), null) : el('div', { class: 'empty' }, '등록된 현장이 없습니다.')));
+    el('div', { class: 'hd ceo-sec', style: 'margin:0' }, el('h2', null, '현장 목록'), el('span', { class: 'ksub' }, '전체 ' + sites.length + '곳 · 진행 ' + act.length + '곳' + (doneN ? ' · 준공 ' + doneN + '곳' : '') + ' · 항목을 누르면 현장 카드로 이동')),
+    sites.length ? (() => {
+      const rows = sites.map(([sid, s]) => {
+        const c = cards.find(x => x.sid === sid), elp = elapsedPct(s, t), pr = latestProg(sid), r = s.end ? dayDiff(t, s.end) : null;
+        return { sid, s, c, elp, pr, r, cost: costOf(x => x.site === sid && (x.date || '').startsWith(m)).tot };
+      });
+      const goCard = sid => () => { const x = document.getElementById('cc-' + sid); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      const rtxt = d => d.s.status === '준공' ? '준공 완료' : d.r == null ? '' : d.r >= 0 ? '준공 D-' + d.r : '준공일 ' + (-d.r) + '일 지남';
+      return [table(['현장', '담당 소장', '공사 기간', '계약금액', '공정률 계획 / 실적', '이번 달 투입', '신호'], rows.map(d => el('tr', { class: d.c ? 'click' : null, onclick: d.c ? goCard(d.sid) : null },
+        td(el('div', null, el('b', null, d.s.name), ' ', el('span', { class: 'pill ' + (stCls[d.s.status] || 'none') }, d.s.status || '—'), d.s.owner ? el('div', { class: 'ksub' }, '건축주 ' + d.s.owner) : null)),
+        td(el('div', null, el('b', null, who(d.sid)), whoPh(d.sid) ? el('div', { class: 'ksub' }, whoPh(d.sid)) : null)),
+        td(el('div', null, (d.s.start ? dshort(d.s.start) : '') + '~' + (d.s.end ? dshort(d.s.end) : ''), el('div', { class: 'ksub' + (d.r != null && d.r < 0 && d.s.status !== '준공' ? ' red' : '') }, rtxt(d)))),
+        td(d.s.amount ? man(d.s.amount) : '—', 'n'),
+        td(d.elp == null || d.s.status === '준공' ? '—' : el('span', { class: 'gp' }, Math.round(planPct(d.s, t)) + '% / ', el('b', { class: d.pr ? '' : 'na' }, d.pr ? d.pr.p + '%' : '미입력'))),
+        td(man(d.cost), 'n'),
+        td(d.c ? el('span', { class: 'sig ' + d.c.sig[0] }, el('i'), d.c.sig[1]) : el('span', { class: 'ksub' }, '—')))), null),
+      el('ul', { class: 'ceo-mlist', 'aria-label': '현장 목록 (카드형)' }, rows.map(d => el('li', { class: 'ceo-mitem' + (d.c ? ' click' : ''), onclick: d.c ? goCard(d.sid) : null },
+        el('div', { class: 'ceo-mtop' },
+          el('div', null, el('b', null, d.s.name), ' ', el('span', { class: 'pill ' + (stCls[d.s.status] || 'none') }, d.s.status || '—'), d.s.owner ? el('div', { class: 'ksub' }, '건축주 ' + d.s.owner) : null),
+          d.c ? el('span', { class: 'sig ' + d.c.sig[0] }, el('i'), d.c.sig[1]) : null),
+        el('dl', { class: 'ceo-mdl' },
+          el('div', null, el('dt', null, '담당 소장'), el('dd', null, who(d.sid), whoPh(d.sid) ? el('div', { class: 'ksub' }, whoPh(d.sid)) : null)),
+          el('div', null, el('dt', null, '이번 달 투입'), el('dd', { class: 'n' }, man(d.cost))),
+          el('div', null, el('dt', null, '공사 기간'), el('dd', null, (d.s.start ? dshort(d.s.start) : '') + '~' + (d.s.end ? dshort(d.s.end) : ''), el('div', { class: 'ksub' + (d.r != null && d.r < 0 && d.s.status !== '준공' ? ' red' : '') }, rtxt(d)))),
+          el('div', null, el('dt', null, '계약금액'), el('dd', { class: 'n' }, d.s.amount ? man(d.s.amount) : '—')),
+          el('div', { style: 'grid-column:1/-1' }, el('dt', null, '공정률 (계획 / 실적)'), el('dd', null, d.elp == null || d.s.status === '준공' ? '—' : el('span', { class: 'gp' }, '계획 ' + Math.round(planPct(d.s, t)) + '% / ', el('b', { class: d.pr ? '' : 'na' }, d.pr ? '실적 ' + d.pr.p + '%' : '실적 미입력'))))))))];
+    })() : el('div', { class: 'empty' }, '등록된 현장이 없습니다.')));
   wrap.append(el('div', { class: 'ceo-sec' }, el('h2', null, '현장별 현황'), el('span', { class: 'ksub' }, '준공 전 현장 ' + live.length + '곳')));
   wrap.append(cards.length ? el('div', { class: 'ceo-grid' }, cards.map(c => siteCard(c))) : el('div', { class: 'empty' }, '준공 전 현장이 없습니다.'));
   // 대표가 챙길 일 + 월별 투입비 (검색)
@@ -3077,6 +3140,8 @@ function compactHelp() {
   }
 }
 new MutationObserver(() => requestAnimationFrame(compactHelp)).observe(document.querySelector('main'), { childList: true, subtree: true });
+window.addEventListener('resize', markScrolls);
+window.addEventListener('load', markScrolls);
 $('mgrSel').addEventListener('change', e => { S.mgr = e.target.value; S.site = ''; S.draft = null; e.target.blur(); render(); });
 
 (() => { const d0 = document.querySelector('.demobar'), h0 = document.querySelector('header'); const setH = () => { document.documentElement.style.setProperty('--dbh', d0.offsetHeight + 'px'); document.documentElement.style.setProperty('--stick', (d0.offsetHeight + h0.offsetHeight + 8) + 'px'); }; setH(); if (window.ResizeObserver) { const ro = new ResizeObserver(setH); ro.observe(d0); ro.observe(h0); } })();
