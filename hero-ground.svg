@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40" viewBox="0 0 240 40">
+<defs><pattern id="e" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#2E5BFF" stroke-opacity=".22" stroke-width="1"/></pattern></defs>
+<path d="M0 20.5H240" stroke="#2E5BFF" stroke-opacity=".26" stroke-width="1"/>
+<rect x="0" y="21" width="240" height="9" fill="url(#e)"/>
+<path d="M120 4V16" stroke="#2E5BFF" stroke-opacity=".18" stroke-dasharray="4 2 1 2"/>
+</svg>
