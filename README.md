@@ -2,12 +2,12 @@
 
 현장소장이 그날 출역 인원과 장비를 입력하면 본사가 확인해 확정하고, 노무비·인력사무소 수수료·장비 대금, 월 출역표, 신고 자료까지 이어지는 『공무온』의 시연용 웹앱입니다.
 
-라이브: https://dante270.github.io/gongmuon/
-- 서비스 소개 메인페이지: https://dante270.github.io/gongmuon/ (`index.html`)
-- 시제품 체험(앱): https://dante270.github.io/gongmuon/app.html (`app.html`)
-- 건설공무 기본사항(교육용 가이드·키워드 검색): https://dante270.github.io/gongmuon/guide.html (`guide.html`)
-- 이용약관: https://dante270.github.io/gongmuon/terms.html (`terms.html`)
-- 개인정보처리방침: https://dante270.github.io/gongmuon/privacy.html (`privacy.html`)
+라이브: https://gongmu-on.co.kr/
+- 서비스 소개 메인페이지: https://gongmu-on.co.kr/ (`index.html`)
+- 시제품 체험(앱): https://gongmu-on.co.kr/app.html (`app.html`)
+- 건설공무 기본사항(교육용 가이드·키워드 검색): https://gongmu-on.co.kr/guide.html (`guide.html`)
+- 이용약관: https://gongmu-on.co.kr/terms.html (`terms.html`)
+- 개인정보처리방침: https://gongmu-on.co.kr/privacy.html (`privacy.html`)
 
 원본은 Claude 아티팩트 저장소를 쓰는 시제품 HTML이고, 이 저장소는 일반 브라우저에서 그대로 돌아가도록 저장소 계층만 바꾼 배포본입니다.
 
