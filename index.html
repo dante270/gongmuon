@@ -71,6 +71,8 @@ header.nav{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rg
 /* 히어로 배경: 도면 모눈 + 오른쪽 아래 골조·타워크레인 + 바닥 지반선 (크기 고정 · 넓은 화면에서도 확대 안 됨) */
 .hero{background:url(hero-ground.svg) left bottom 18px/240px 40px repeat-x,url(hero-arch-bg.svg) right bottom 18px/720px 520px no-repeat,radial-gradient(ellipse 62% 72% at 27% 46%,#FFFFFF 0%,rgba(255,255,255,.92) 42%,rgba(255,255,255,0) 78%),linear-gradient(rgba(46,91,255,.05) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(46,91,255,.05) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#F5F7FF 0%,#FFFFFF 78%)}
 @media(max-width:860px){.hero{background:url(hero-ground.svg) left bottom 10px/240px 40px repeat-x,radial-gradient(ellipse 90% 55% at 40% 28%,#FFFFFF 0%,rgba(255,255,255,.9) 45%,rgba(255,255,255,0) 85%),linear-gradient(rgba(46,91,255,.05) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(46,91,255,.05) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#F5F7FF 0%,#FFFFFF 78%)}}
+/* 첫 화면 높이 맞추기: PC에서 상단 메뉴(69px)를 뺀 화면 높이를 채우고 내용은 세로 가운데 */
+@media(min-width:861px){.hero{min-height:calc(100vh - 69px);min-height:calc(100svh - 69px);display:flex;align-items:center}.hero>.hero-grid{width:100%}}
 .hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:52px;align-items:center}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;background:linear-gradient(180deg,#EEF2FF 0%,#EEF2FF 100%);color:#1B3FD1;font-weight:800;font-size:13.5px;border:1px solid #C3D0FF}
 .eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:linear-gradient(180deg,#2E5BFF 0%,#2E5BFF 100%)}
