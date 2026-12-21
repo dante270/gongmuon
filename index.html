@@ -68,6 +68,9 @@ header.nav{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rg
 
 /* 히어로 */
 .hero{background:linear-gradient(180deg,#F5F7FF 0%,#FFFFFF 58%,#FFFFFF 100%);padding:72px 0 64px}
+/* 히어로 배경: 건축 입면도 선화 (hero-arch-bg.svg) */
+.hero{background:url(hero-arch-bg.svg) center bottom/cover no-repeat,linear-gradient(180deg,#F5F7FF 0%,#FFFFFF 72%,#FFFFFF 100%)}
+@media(max-width:860px){.hero{background-size:auto 560px,auto;background-position:58% -150px,0 0}}
 .hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:52px;align-items:center}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;background:linear-gradient(180deg,#EEF2FF 0%,#EEF2FF 100%);color:#1B3FD1;font-weight:800;font-size:13.5px;border:1px solid #C3D0FF}
 .eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:linear-gradient(180deg,#2E5BFF 0%,#2E5BFF 100%)}

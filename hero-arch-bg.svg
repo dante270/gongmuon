@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 800">
+<defs>
+ <pattern id="g1" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#2E5BFF" stroke-opacity=".06" stroke-width="1"/></pattern>
+ <pattern id="g2" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#2E5BFF" stroke-opacity=".10" stroke-width="1"/></pattern>
+ <linearGradient id="fv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff"/></linearGradient>
+ <radialGradient id="txt" cx=".25" cy=".44" r=".36"><stop offset="0" stop-color="#000" stop-opacity=".78"/><stop offset=".7" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <mask id="mg"><rect width="1440" height="800" fill="url(#fv)"/><rect width="1440" height="800" fill="url(#txt)"/></mask>
+ <mask id="md"><rect width="1440" height="800" fill="#fff"/><rect width="1440" height="800" fill="url(#txt)"/></mask>
+ <pattern id="earth" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="#2E5BFF" stroke-opacity=".35" stroke-width="1"/></pattern>
+</defs>
+<g mask="url(#mg)"><rect width="1440" height="800" fill="url(#g1)"/><rect width="1440" height="800" fill="url(#g2)"/></g>
+<g mask="url(#md)">
+<g fill="none" stroke="#2E5BFF" stroke-linecap="square" stroke-width="1.3" opacity=".32">
+<path d='M0 740H1440' stroke-width='1.6'/>
+<rect x='0' y='741' width='1440' height='12' fill='url(#earth)' stroke='none'/>
+<path d='M100 740V612' stroke-width='2'/>
+<path d='M185 740V612' stroke-width='2'/>
+<path d='M270 740V612' stroke-width='2'/>
+<path d='M355 740V612' stroke-width='2'/>
+<path d='M440 740V612' stroke-width='2'/>
+<path d='M525 740V612' stroke-width='2'/>
+<path d='M610 740V612' stroke-width='2'/>
+<path d='M90 676H620' stroke-width='2.4'/>
+<path d='M90 612H620' stroke-width='3'/>
+<rect x='114' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='199' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='284' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='369' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='454' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='539' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='114' y='628' width='57' height='28' stroke-opacity='.45'/>
+<rect x='199' y='628' width='57' height='28' stroke-opacity='.45'/>
+<rect x='284' y='628' width='57' height='28' stroke-opacity='.45'/>
+<rect x='369' y='628' width='57' height='28' stroke-opacity='.45'/>
+<rect x='454' y='628' width='57' height='28' stroke-opacity='.45'/>
+<rect x='539' y='628' width='57' height='28' stroke-opacity='.45'/>
+<path d='M680 740V420' stroke-width='2'/>
+<path d='M765 740V420' stroke-width='2'/>
+<path d='M850 740V420' stroke-width='2'/>
+<path d='M935 740V420' stroke-width='2'/>
+<path d='M1020 740V420' stroke-width='2'/>
+<path d='M670 676H1030' stroke-width='2.4'/>
+<path d='M670 612H1030' stroke-width='2.4'/>
+<path d='M670 548H1030' stroke-width='2.4'/>
+<path d='M670 484H1030' stroke-width='2.4'/>
+<path d='M676 420V404' stroke-opacity='.7'/>
+<path d='M680 420V404' stroke-opacity='.7'/>
+<path d='M684 420V404' stroke-opacity='.7'/>
+<path d='M761 420V404' stroke-opacity='.7'/>
+<path d='M765 420V404' stroke-opacity='.7'/>
+<path d='M769 420V404' stroke-opacity='.7'/>
+<path d='M846 420V404' stroke-opacity='.7'/>
+<path d='M850 420V404' stroke-opacity='.7'/>
+<path d='M854 420V404' stroke-opacity='.7'/>
+<path d='M931 420V404' stroke-opacity='.7'/>
+<path d='M935 420V404' stroke-opacity='.7'/>
+<path d='M939 420V404' stroke-opacity='.7'/>
+<path d='M1016 420V404' stroke-opacity='.7'/>
+<path d='M1020 420V404' stroke-opacity='.7'/>
+<path d='M1024 420V404' stroke-opacity='.7'/>
+<rect x='694' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='779' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='864' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='949' y='692' width='57' height='28' stroke-opacity='.45'/>
+<rect x='694' y='628' width='57' height='28' stroke-opacity='.45'/>
+<rect x='779' y='628' width='57' height='28' stroke-opacity='.45'/>
+<rect x='864' y='628' width='57' height='28' stroke-opacity='.45'/>
+<rect x='949' y='628' width='57' height='28' stroke-opacity='.45'/>
+<path d='M765 612L850 548M850 612L765 548' stroke-opacity='.5'/>
+<path d='M935 548L1020 484M1020 548L935 484' stroke-opacity='.5'/>
+<path d='M1070 740V228' stroke-width='2'/>
+<path d='M1150 740V228' stroke-width='2'/>
+<path d='M1230 740V228' stroke-width='2'/>
+<path d='M1310 740V228' stroke-width='2'/>
+<path d='M1390 740V228' stroke-width='2'/>
+<path d='M1060 676H1400' stroke-width='2.4'/>
+<path d='M1060 612H1400' stroke-width='2.4'/>
+<path d='M1060 548H1400' stroke-width='2.4'/>
+<path d='M1060 484H1400' stroke-width='2.4'/>
+<path d='M1060 420H1400' stroke-width='2.4'/>
+<path d='M1060 356H1400' stroke-width='2.4'/>
+<path d='M1060 292H1400' stroke-width='2.4'/>
+<path d='M1066 228V212' stroke-opacity='.7'/>
+<path d='M1070 228V212' stroke-opacity='.7'/>
+<path d='M1074 228V212' stroke-opacity='.7'/>
+<path d='M1146 228V212' stroke-opacity='.7'/>
+<path d='M1150 228V212' stroke-opacity='.7'/>
+<path d='M1154 228V212' stroke-opacity='.7'/>
+<path d='M1226 228V212' stroke-opacity='.7'/>
+<path d='M1230 228V212' stroke-opacity='.7'/>
+<path d='M1234 228V212' stroke-opacity='.7'/>
+<path d='M1306 228V212' stroke-opacity='.7'/>
+<path d='M1310 228V212' stroke-opacity='.7'/>
+<path d='M1314 228V212' stroke-opacity='.7'/>
+<path d='M1386 228V212' stroke-opacity='.7'/>
+<path d='M1390 228V212' stroke-opacity='.7'/>
+<path d='M1394 228V212' stroke-opacity='.7'/>
+<rect x='1084' y='692' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1164' y='692' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1244' y='692' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1324' y='692' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1084' y='628' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1164' y='628' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1244' y='628' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1324' y='628' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1084' y='564' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1164' y='564' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1244' y='564' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1324' y='564' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1084' y='500' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1164' y='500' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1244' y='500' width='52' height='28' stroke-opacity='.45'/>
+<rect x='1324' y='500' width='52' height='28' stroke-opacity='.45'/>
+<path d='M1150 420L1230 356M1230 420L1150 356' stroke-opacity='.5'/>
+<path d='M1310 356L1390 292M1390 356L1310 292' stroke-opacity='.5'/>
+<path d='M1408 740V218M1424 740V218' stroke-opacity='.7'/>
+<path d='M1408 740H1424M1408 740L1424 708' stroke-opacity='.5'/>
+<path d='M1408 708H1424M1408 708L1424 676' stroke-opacity='.5'/>
+<path d='M1408 676H1424M1408 676L1424 644' stroke-opacity='.5'/>
+<path d='M1408 644H1424M1408 644L1424 612' stroke-opacity='.5'/>
+<path d='M1408 612H1424M1408 612L1424 580' stroke-opacity='.5'/>
+<path d='M1408 580H1424M1408 580L1424 548' stroke-opacity='.5'/>
+<path d='M1408 548H1424M1408 548L1424 516' stroke-opacity='.5'/>
+<path d='M1408 516H1424M1408 516L1424 484' stroke-opacity='.5'/>
+<path d='M1408 484H1424M1408 484L1424 452' stroke-opacity='.5'/>
+<path d='M1408 452H1424M1408 452L1424 420' stroke-opacity='.5'/>
+<path d='M1408 420H1424M1408 420L1424 388' stroke-opacity='.5'/>
+<path d='M1408 388H1424M1408 388L1424 356' stroke-opacity='.5'/>
+<path d='M1408 356H1424M1408 356L1424 324' stroke-opacity='.5'/>
+<path d='M1408 324H1424M1408 324L1424 292' stroke-opacity='.5'/>
+<path d='M1408 292H1424M1408 292L1424 260' stroke-opacity='.5'/>
+<path d='M1408 260H1424M1408 260L1424 228' stroke-opacity='.5'/>
+<path d='M1236 740V150M1254 740V150' stroke-width='1.7'/>
+<path d='M1236 740L1254 722' stroke-opacity='.6'/>
+<path d='M1236 722L1254 704' stroke-opacity='.6'/>
+<path d='M1236 704L1254 686' stroke-opacity='.6'/>
+<path d='M1236 686L1254 668' stroke-opacity='.6'/>
+<path d='M1236 668L1254 650' stroke-opacity='.6'/>
+<path d='M1236 650L1254 632' stroke-opacity='.6'/>
+<path d='M1236 632L1254 614' stroke-opacity='.6'/>
+<path d='M1236 614L1254 596' stroke-opacity='.6'/>
+<path d='M1236 596L1254 578' stroke-opacity='.6'/>
+<path d='M1236 578L1254 560' stroke-opacity='.6'/>
+<path d='M1236 560L1254 542' stroke-opacity='.6'/>
+<path d='M1236 542L1254 524' stroke-opacity='.6'/>
+<path d='M1236 524L1254 506' stroke-opacity='.6'/>
+<path d='M1236 506L1254 488' stroke-opacity='.6'/>
+<path d='M1236 488L1254 470' stroke-opacity='.6'/>
+<path d='M1236 470L1254 452' stroke-opacity='.6'/>
+<path d='M1236 452L1254 434' stroke-opacity='.6'/>
+<path d='M1236 434L1254 416' stroke-opacity='.6'/>
+<path d='M1236 416L1254 398' stroke-opacity='.6'/>
+<path d='M1236 398L1254 380' stroke-opacity='.6'/>
+<path d='M1236 380L1254 362' stroke-opacity='.6'/>
+<path d='M1236 362L1254 344' stroke-opacity='.6'/>
+<path d='M1236 344L1254 326' stroke-opacity='.6'/>
+<path d='M1236 326L1254 308' stroke-opacity='.6'/>
+<path d='M1236 308L1254 290' stroke-opacity='.6'/>
+<path d='M1236 290L1254 272' stroke-opacity='.6'/>
+<path d='M1236 272L1254 254' stroke-opacity='.6'/>
+<path d='M1236 254L1254 236' stroke-opacity='.6'/>
+<path d='M1236 236L1254 218' stroke-opacity='.6'/>
+<path d='M1236 218L1254 200' stroke-opacity='.6'/>
+<path d='M1236 200L1254 182' stroke-opacity='.6'/>
+<path d='M1236 182L1254 164' stroke-opacity='.6'/>
+<path d='M560 150H1430M560 164H1430M560 150V164' stroke-width='1.7'/>
+<path d='M560 164L569 150L578 164' stroke-opacity='.55'/>
+<path d='M578 164L587 150L596 164' stroke-opacity='.55'/>
+<path d='M596 164L605 150L614 164' stroke-opacity='.55'/>
+<path d='M614 164L623 150L632 164' stroke-opacity='.55'/>
+<path d='M632 164L641 150L650 164' stroke-opacity='.55'/>
+<path d='M650 164L659 150L668 164' stroke-opacity='.55'/>
+<path d='M668 164L677 150L686 164' stroke-opacity='.55'/>
+<path d='M686 164L695 150L704 164' stroke-opacity='.55'/>
+<path d='M704 164L713 150L722 164' stroke-opacity='.55'/>
+<path d='M722 164L731 150L740 164' stroke-opacity='.55'/>
+<path d='M740 164L749 150L758 164' stroke-opacity='.55'/>
+<path d='M758 164L767 150L776 164' stroke-opacity='.55'/>
+<path d='M776 164L785 150L794 164' stroke-opacity='.55'/>
+<path d='M794 164L803 150L812 164' stroke-opacity='.55'/>
+<path d='M812 164L821 150L830 164' stroke-opacity='.55'/>
+<path d='M830 164L839 150L848 164' stroke-opacity='.55'/>
+<path d='M848 164L857 150L866 164' stroke-opacity='.55'/>
+<path d='M866 164L875 150L884 164' stroke-opacity='.55'/>
+<path d='M884 164L893 150L902 164' stroke-opacity='.55'/>
+<path d='M902 164L911 150L920 164' stroke-opacity='.55'/>
+<path d='M920 164L929 150L938 164' stroke-opacity='.55'/>
+<path d='M938 164L947 150L956 164' stroke-opacity='.55'/>
+<path d='M956 164L965 150L974 164' stroke-opacity='.55'/>
+<path d='M974 164L983 150L992 164' stroke-opacity='.55'/>
+<path d='M992 164L1001 150L1010 164' stroke-opacity='.55'/>
+<path d='M1010 164L1019 150L1028 164' stroke-opacity='.55'/>
+<path d='M1028 164L1037 150L1046 164' stroke-opacity='.55'/>
+<path d='M1046 164L1055 150L1064 164' stroke-opacity='.55'/>
+<path d='M1064 164L1073 150L1082 164' stroke-opacity='.55'/>
+<path d='M1082 164L1091 150L1100 164' stroke-opacity='.55'/>
+<path d='M1100 164L1109 150L1118 164' stroke-opacity='.55'/>
+<path d='M1118 164L1127 150L1136 164' stroke-opacity='.55'/>
+<path d='M1136 164L1145 150L1154 164' stroke-opacity='.55'/>
+<path d='M1154 164L1163 150L1172 164' stroke-opacity='.55'/>
+<path d='M1172 164L1181 150L1190 164' stroke-opacity='.55'/>
+<path d='M1190 164L1199 150L1208 164' stroke-opacity='.55'/>
+<path d='M1208 164L1217 150L1226 164' stroke-opacity='.55'/>
+<path d='M1226 164L1235 150L1244 164' stroke-opacity='.55'/>
+<path d='M1244 164L1253 150L1262 164' stroke-opacity='.55'/>
+<path d='M1262 164L1271 150L1280 164' stroke-opacity='.55'/>
+<path d='M1280 164L1289 150L1298 164' stroke-opacity='.55'/>
+<path d='M1298 164L1307 150L1316 164' stroke-opacity='.55'/>
+<path d='M1316 164L1325 150L1334 164' stroke-opacity='.55'/>
+<path d='M1334 164L1343 150L1352 164' stroke-opacity='.55'/>
+<path d='M1352 164L1361 150L1370 164' stroke-opacity='.55'/>
+<path d='M1370 164L1379 150L1388 164' stroke-opacity='.55'/>
+<path d='M1388 164L1397 150L1406 164' stroke-opacity='.55'/>
+<path d='M1406 164L1415 150L1424 164' stroke-opacity='.55'/>
+<path d='M1424 164L1433 150L1442 164' stroke-opacity='.55'/>
+<path d='M1232 150L1245 90L1258 150' stroke-width='1.5'/>
+<path d='M1245 90L572 150M1245 90L1422 150' stroke-opacity='.65'/>
+<rect x='1384' y='164' width='40' height='28' fill='#2E5BFF' fill-opacity='.12'/>
+<rect x='1229' y='164' width='32' height='24'/>
+<rect x='625' y='164' width='30' height='8'/><path d='M635 172V318M645 172V318' stroke-opacity='.8'/>
+<path d='M640 318v9a6 6 0 1 1-6 6'/><path d='M640 332L584 342M640 332L696 342' stroke-opacity='.6'/><rect x='584' y='342' width='112' height='10' stroke-width='1.6'/>
+</g>
+<g fill="none" stroke="#2E5BFF" opacity=".3">
+<path d='M100 754V772' stroke-dasharray='8 3 2 3'/>
+<circle cx='100' cy='783' r='10' stroke-width='1.2'/>
+<path d='M610 754V772' stroke-dasharray='8 3 2 3'/>
+<circle cx='610' cy='783' r='10' stroke-width='1.2'/>
+<path d='M680 754V772' stroke-dasharray='8 3 2 3'/>
+<circle cx='680' cy='783' r='10' stroke-width='1.2'/>
+<path d='M1020 754V772' stroke-dasharray='8 3 2 3'/>
+<circle cx='1020' cy='783' r='10' stroke-width='1.2'/>
+<path d='M1070 754V772' stroke-dasharray='8 3 2 3'/>
+<circle cx='1070' cy='783' r='10' stroke-width='1.2'/>
+<path d='M1390 754V772' stroke-dasharray='8 3 2 3'/>
+<circle cx='1390' cy='783' r='10' stroke-width='1.2'/>
+<path d='M64 740V228'/>
+<path d='M59 745L69 735' stroke-width='1.2'/>
+<path d='M59 681L69 671' stroke-width='1.2'/>
+<path d='M59 617L69 607' stroke-width='1.2'/>
+<path d='M59 553L69 543' stroke-width='1.2'/>
+<path d='M59 489L69 479' stroke-width='1.2'/>
+<path d='M59 425L69 415' stroke-width='1.2'/>
+<path d='M59 361L69 351' stroke-width='1.2'/>
+<path d='M59 297L69 287' stroke-width='1.2'/>
+<path d='M59 233L69 223' stroke-width='1.2'/>
+</g>
+<g fill="#2E5BFF" opacity=".45" font-family="ui-monospace,Consolas,monospace" font-size="10" letter-spacing=".4">
+<text x='100' y='787' text-anchor='middle'>1</text>
+<text x='610' y='787' text-anchor='middle'>2</text>
+<text x='680' y='787' text-anchor='middle'>3</text>
+<text x='1020' y='787' text-anchor='middle'>4</text>
+<text x='1070' y='787' text-anchor='middle'>5</text>
+<text x='1390' y='787' text-anchor='middle'>6</text>
+<text x='73' y='735'>GL</text>
+<text x='73' y='671'>FL+3,600</text>
+<text x='73' y='607'>FL+7,200</text>
+<text x='73' y='543'>FL+10,800</text>
+<text x='73' y='479'>FL+14,400</text>
+<text x='73' y='415'>FL+18,000</text>
+<text x='73' y='351'>FL+21,600</text>
+<text x='73' y='287'>FL+25,200</text>
+<text x='73' y='223'>FL+28,800</text>
+<text x='1150' y='770'>ELEVATION  S=1:200</text>
+</g>
+</g>
+</svg>
