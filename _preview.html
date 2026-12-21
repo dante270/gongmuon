@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light only">
+<title>모바일 미리보기 (임시 검증용)</title>
+<style>
+body{margin:0;background:#1b1f27;color:#fff;font-family:sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:14px;padding:10px;align-items:flex-start}
+figure{margin:0}
+figcaption{font-size:12px;padding:4px 2px;color:#c9d3e0}
+iframe{width:390px;border:0;background:#fff;display:block}
+</style>
+</head>
+<body>
+<div class="row">
+<figure><figcaption>index 모바일 상단 (390)</figcaption><iframe src="index.html" height="844"></iframe></figure>
+<figure><figcaption>index #pricing</figcaption><iframe src="index.html#pricing" height="844"></iframe></figure>
+<figure><figcaption>index #faq</figcaption><iframe src="index.html#faq" height="844"></iframe></figure>
+<figure><figcaption>index 모바일 메뉴 열림</figcaption><iframe id="m1" src="index.html" height="844"></iframe></figure>
+</div>
+<div class="row">
+<figure><figcaption>index #contact</figcaption><iframe src="index.html#contact" height="844"></iframe></figure>
+<figure><figcaption>app 대표 요약 · 현장 목록 카드</figcaption><iframe id="a1" src="app.html" height="844"></iframe></figure>
+<figure><figcaption>app 하단(푸터)</figcaption><iframe id="a2" src="app.html" height="844"></iframe></figure>
+<figure><figcaption>app 현장소장 · 내 현장 현황</figcaption><iframe id="a3" src="app.html" height="844"></iframe></figure>
+</div>
+<script>
+function poll(ifr, fn, n) {
+  n = n == null ? 60 : n;
+  try { if (fn(ifr) !== false) return; } catch (e) {}
+  if (n > 0) setTimeout(function () { poll(ifr, fn, n - 1); }, 200);
+}
+document.getElementById('m1').addEventListener('load', function () {
+  setTimeout(function () { try { document.getElementById('m1').contentDocument.getElementById('navToggle').click(); } catch (e) {} }, 700);
+});
+document.getElementById('a1').addEventListener('load', function () {
+  poll(document.getElementById('a1'), function (f) {
+    var d = f.contentDocument, li = d && d.querySelector('.ceo-list');
+    if (!li || !d.querySelector('.ceo-mitem')) return false;
+    li.scrollIntoView({ block: 'start' });
+    return true;
+  });
+});
+document.getElementById('a2').addEventListener('load', function () {
+  poll(document.getElementById('a2'), function (f) {
+    var d = f.contentDocument;
+    if (!d || !d.querySelector('.ceo-mitem')) return false;
+    f.scrollTo(0, 99999);
+    return true;
+  });
+});
+document.getElementById('a3').addEventListener('load', function () {
+  poll(document.getElementById('a3'), function (f) {
+    var d = f.contentDocument;
+    if (!d || !d.querySelector('.seg')) return false;
+    var b = d.querySelector('.seg button[data-role="소장"]');
+    if (!b) return false;
+    if (b.getAttribute('aria-pressed') !== 'true') b.click();
+    setTimeout(function () { try { f.scrollTo(0, 420); } catch (e) {} }, 400);
+    return true;
+  });
+});
+</script>
+</body>
+</html>
