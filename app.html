@@ -325,6 +325,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-
 .ceo-who{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;margin:6px 0 2px;font-size:var(--fs-sm)}.ceo-who .av{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--ort);display:inline-grid;place-items:center;font-size:12px;font-weight:800}.ceo-who .ph{color:var(--sub);font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
 .gp{white-space:nowrap;font-variant-numeric:tabular-nums}.gp b.na{color:var(--warn);font-weight:700}.ksub.red{color:var(--bad);font-weight:700}
 .ceo-card{scroll-margin-top:var(--stick,120px)}.ceo-list th,.ceo-list td{padding:10px 10px}.ceo-list th:first-child,.ceo-list td:first-child{padding-left:20px}.ceo-list tr.click:hover td{background:#F5F8FF}
+.wp-g{display:flex;flex-direction:column;gap:8px}
+.wp-r{display:grid;grid-template-columns:150px minmax(0,1fr) 104px;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:#F6F7F9}
+.wp-n{display:flex;flex-direction:column;line-height:1.3}.wp-n b{font-size:var(--fs-md)}.wp-n span{font-size:var(--fs-xs);color:var(--sub)}
+.wp-bar{height:10px;border-radius:99px;background:#E1E5EC;overflow:hidden}.wp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2E5BFF,#5B7CFF);transition:width .15s}
+.wp-i{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--sub)}.wp-i input{text-align:right;font-weight:800;min-height:40px;padding:6px 10px}
+.wp-sum{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--fs-sm);color:var(--sub)}.wp-tot{font-size:var(--fs-xl);color:var(--ink);font-variant-numeric:tabular-nums}.wp-sum .chip{margin:0}
+.wbs-ed{display:flex;flex-direction:column;gap:6px}.wbs-r{display:grid;grid-template-columns:minmax(0,240px) 110px auto;justify-content:start;gap:8px;align-items:center}.wbs-r .btn{width:auto}.wbs-r input{min-height:40px}
+.wb-ok{color:var(--ok)}.wb-bad{color:var(--bad)}
+@media(max-width:600px){.wp-r{grid-template-columns:1fr 96px;gap:6px 10px}.wp-bar{grid-column:1/-1;grid-row:2}.wbs-r{grid-template-columns:minmax(0,1fr) 96px auto}}
 /* 월별 투입비 */
 .mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .mnav{display:inline-flex;align-items:center;gap:4px;background:#F2F4F7;border-radius:999px;padding:4px}
@@ -603,7 +612,7 @@ const law = {
   lw3: { site: 's2', title: '건설공사대장(키스콘) 공사완료 통보', due: ad0(-2), memo: '준공 후 30일 이내 · 발주처 통보 여부 확인 필요', done: false, by: '본사', createdAt: T0 },
   lw4: { site: 's1', title: '안전관리비 집행 정산 (3분기)', due: ad0(-20), memo: '발주처 제출 완료', done: true, by: '본사', createdAt: T0 }
 };
-for (const [sid, pv] of [['s1', 35], ['s2', 24]]) { const k = Object.keys(att).filter(x => x.startsWith(sid + '_') && !att[x].off).sort().pop(); if (k) att[k].prog = pv; }
+for (const [sid, pv, wp] of [['s1', 35, { '가설·토공': 100, '기초': 100, '골조': 57, '마감': 0, '설비·전기': 0, '외부·부대': 0 }], ['s2', 24.2, { '가설·토공': 100, '기초': 90, '골조': 29, '마감': 0, '설비·전기': 0, '외부·부대': 0 }]]) { const k = Object.keys(att).filter(x => x.startsWith(sid + '_') && !att[x].off).sort().pop(); if (k) { att[k].prog = pv; att[k].wp = wp; } }
 const conreq = { 'w8_2026-12_s1': { worker: 'w8', month: '2026-12', site: 's1', name: workers.w8.name, phone: workers.w8.phone || '010-0000-0001', hours: '08:00~17:00 (휴게 12:00~13:00 1시간)', payday: '매월 10일 (전월분)', sentAt: '2026-12-15T07:50:00.000Z', sentBy: MG.s1[1] + ' 소장', opened: '' } };
 window.__SEEDOBJ = { conreq, managers, sites, workers, equip, att, contracts, rentals, fees: {}, wconf: {}, budgets, safety, chg, law, ack: {}, config: { main: { ot: 0.5, night: 1, fee: 0.1, updatedAt: '2026-12-18T00:00:00.000Z' } } };
 })();
@@ -629,9 +638,9 @@ window.__SEEDOBJ = { conreq, managers, sites, workers, equip, att, contracts, re
     if (touched) { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   }
   // 예전 저장분에 공정률(prog)이 하나도 없으면 시연 공정률만 채워 준다.
-  if (!first && window.__SEEDOBJ && window.__SEEDOBJ.att && store.att && !Object.values(store.att).some(a => a && a.prog != null)) {
+  if (!first && window.__SEEDOBJ && window.__SEEDOBJ.att && store.att && !Object.values(store.att).some(a => a && a.wp)) {
     let touched = false;
-    for (const k in window.__SEEDOBJ.att) { const sd = window.__SEEDOBJ.att[k]; if (sd && sd.prog != null && store.att[k]) { store.att[k].prog = sd.prog; touched = true; } }
+    for (const k in window.__SEEDOBJ.att) { const sd = window.__SEEDOBJ.att[k]; if (sd && sd.wp && store.att[k]) { store.att[k].prog = sd.prog; store.att[k].wp = copy(sd.wp); touched = true; } }
     if (touched) { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   }
   // 옛 안전관리비 증빙 키를 새 2유형 체계(개인보호구 5종 / 그 외 4종)로 옮긴다.
@@ -1191,8 +1200,8 @@ function openLease(qid, sid, start, end) {
 /* ---------- 출역·작업일보 ---------- */
 function loadDraft() {
   const doc = D.att.get(attId(S.site, S.date));
-  S.draft = doc ? { entries: clone(doc.entries || {}), equip: clone(doc.equip || {}), expenses: clone(doc.expenses || []), weather: doc.weather || '맑음', work: doc.work || '', note: doc.note || '', prog: doc.prog != null ? String(doc.prog) : '', setBase: {} }
-                : { entries: {}, equip: {}, expenses: [], weather: '맑음', work: '', note: '', prog: '', setBase: {} };
+  S.draft = doc ? { entries: clone(doc.entries || {}), equip: clone(doc.equip || {}), expenses: clone(doc.expenses || []), weather: doc.weather || '맑음', work: doc.work || '', note: doc.note || '', prog: doc.prog != null ? String(doc.prog) : '', wp: clone(doc.wp || {}), setBase: {} }
+                : { entries: {}, equip: {}, expenses: [], weather: '맑음', work: '', note: '', prog: '', wp: {}, setBase: {} };
   S.dirty = false;
 }
 function viewInput() {
@@ -1284,11 +1293,29 @@ function viewInput() {
   const work = el('textarea', { id: 'in-work', placeholder: '예) 2층 슬래브 거푸집 설치, 철근 배근 60%', oninput: e => { S.draft.work = e.target.value; S.dirty = true; } }); work.value = S.draft.work;
   const note = el('textarea', { id: 'in-note', placeholder: '예) 연결부 터파기 중 우수관 노출', oninput: e => { S.draft.note = e.target.value; S.dirty = true; } }); note.value = S.draft.note;
   wrap.append(el('section', { class: 'card' }, el('h2', { text: '작업일보' }),
-    el('div', { class: 'row', style: 'align-items:flex-end' }, el('label', { class: 'f', style: 'flex:0 1 160px' }, '날씨', weather),
-      el('label', { class: 'f', style: 'flex:0 1 200px' }, '실적 공정률 (%, 전체 공사 누적)', (() => { const i = el('input', { id: 'in-prog', type: 'number', min: '0', max: '100', step: '1', inputmode: 'numeric', placeholder: '예) 42', oninput: e => { S.draft.prog = e.target.value; S.dirty = true; } }); i.value = S.draft.prog || ''; return i; })()),
-      el('div', { class: 'sub', style: 'flex:1 1 220px;margin:0' }, '주 1회 이상 입력하세요. 대표 화면의 준공 지연 판단에 쓰입니다.')),
+    el('div', { class: 'row' }, el('label', { class: 'f', style: 'flex:0 1 160px' }, '날씨', weather)),
     el('label', { class: 'f', style: 'margin-top:10px' }, '오늘 작업', work),
     el('label', { class: 'f', style: 'margin-top:10px' }, '특이사항', note)));
+  // 공정률 체크 (주 1회): 공종별 진척 % → 비중을 곱해 전체 실적 공정률 자동 계산
+  {
+    const st0 = D.sites.get(S.site) || {}, wl = wbsOf(st0), pw = lastWp(S.site, S.date), plan0 = planPct(st0, S.date);
+    S.draft.wp = S.draft.wp || {};
+    const wpVal = n => S.draft.wp[n] != null && S.draft.wp[n] !== '' ? String(S.draft.wp[n]) : pw && pw.wp[n] != null ? String(pw.wp[n]) : '';
+    const progOut = el('b', { class: 'wp-tot' }), gapOut = el('span', { class: 'chip' });
+    const wpUpd = () => { const m = {}; for (const x of wl) m[x.n] = +wpVal(x.n) || 0; const p = calcProg(st0, m); progOut.textContent = p + '%'; if (plan0 != null) { const g = Math.round(plan0 - p); gapOut.textContent = g >= 10 ? g + '%p 지연' : g >= 5 ? g + '%p 늦음' : g <= -5 ? (-g) + '%p 앞섬' : '계획대로'; gapOut.className = 'chip ' + (g >= 10 ? 'bad' : g >= 5 ? 'warn' : 'ok'); } };
+    const rows = wl.map(x => {
+      const bar = el('i', { style: 'width:' + Math.min(100, +wpVal(x.n) || 0) + '%' });
+      const i = el('input', { class: 'wp-in', type: 'number', min: '0', max: '100', step: '5', inputmode: 'numeric', placeholder: '0', 'aria-label': x.n + ' 진척 (%)', oninput: e => { S.draft.wp[x.n] = e.target.value; S.dirty = true; refreshInput(); bar.style.width = Math.min(100, Math.max(0, +e.target.value || 0)) + '%'; wpUpd(); } });
+      i.value = wpVal(x.n);
+      return el('div', { class: 'wp-r' }, el('div', { class: 'wp-n' }, el('b', null, x.n), el('span', null, '비중 ' + x.w + '%')), el('div', { class: 'wp-bar' }, bar), el('label', { class: 'wp-i' }, i, el('span', null, '%')));
+    });
+    wpUpd();
+    wrap.append(el('section', { class: 'card' },
+      el('div', { class: 'row between', style: 'gap:8px' }, el('h2', { style: 'margin:0' }, '공정률 체크 (주 1회)'),
+        el('div', { class: 'wp-sum' }, el('span', null, '실적 '), progOut, plan0 != null ? el('span', null, ' / 계획 ' + Math.round(plan0) + '%') : null, plan0 != null ? gapOut : null)),
+      el('div', { class: 'sub', style: 'margin:4px 0 12px' }, '공종별로 끝난 정도(%)만 적으면 본사가 정한 비중을 곱해 전체 공정률이 자동 계산됩니다.' + (pw ? ' 지난 체크(' + dshort(pw.date) + ') 값이 미리 채워져 있습니다.' : ' 계획은 착공~준공 표준 S커브 기준입니다.')),
+      el('div', { class: 'wp-g' }, rows)));
+  }
   wrap.append(el('div', { class: 'sticky' }, el('button', { type: 'button', class: 'btn pri', id: 'in-save', style: 'flex:1;min-height:52px;font-size:17px', onclick: () => saveDay(false) }),
     el('button', { type: 'button', class: 'btn', id: 'in-off', style: 'flex:none;min-height:52px', onclick: () => saveDay(true) }, '오늘 휴무')));
   setTimeout(refreshInput, 0);
@@ -1397,9 +1424,11 @@ function refreshInput() {
   else if (doc && doc.status === 'returned') banner.append(el('div', { class: 'note warn' }, '본사 수정 요청: ' + (doc.returnMemo || '내용 확인') + ' · 고친 뒤 다시 저장하세요.'));
   else if (S.dirty && doc) banner.append(el('div', { class: 'note warn' }, '저장하지 않은 변경이 있습니다.'));
   const btn = $('in-save');
-  btn.disabled = locked || s.n + lines.length + exps.length === 0;
-  btn.textContent = locked ? '입력 불가' : (doc ? '다시 저장' : '저장') + ' (' + s.n + '명 · ' + fg(s.g) + '공수 · 장비 ' + lines.length + '대' + (exps.length ? ' · 경비 ' + exps.length + '건' : '') + ')';
-  for (const id of ['in-prog', 'in-work', 'in-note', 'in-weather', 'in-prev', 'in-off', 'in-addw', 'in-adde']) if ($(id)) $(id).disabled = locked;
+  const wpT = Object.values((S.draft && S.draft.wp) || {}).some(v => v !== '' && v != null), only = s.n + lines.length + exps.length === 0;
+  btn.disabled = locked || (only && !wpT);
+  btn.textContent = locked ? '입력 불가' : only && wpT ? (doc ? '공정률 다시 저장' : '공정률만 저장') : (doc ? '다시 저장' : '저장') + ' (' + s.n + '명 · ' + fg(s.g) + '공수 · 장비 ' + lines.length + '대' + (exps.length ? ' · 경비 ' + exps.length + '건' : '') + ')';
+  document.querySelectorAll('.wp-in').forEach(i => { i.disabled = locked; });
+  for (const id of ['in-work', 'in-note', 'in-weather', 'in-prev', 'in-off', 'in-addw', 'in-adde']) if ($(id)) $(id).disabled = locked;
   const eb = $('in-exp');
   if (eb) {
     eb.replaceChildren();
@@ -1485,7 +1514,7 @@ async function saveDay(off) {
   const hist = (doc && doc.history || []).slice(-19);
   hist.push({ at: nowStamp(), who: who(), act: off ? '휴무 저장' : doc ? '수정 저장' : '입력' });
   const entries = off ? {} : S.draft.entries, equip = off ? {} : (S.draft.equip || {}), expenses = off ? [] : (S.draft.expenses || []);
-  const body = { site: S.site, date: S.date, entries, equip, expenses, off: !!off, weather: S.draft.weather, work: off ? '작업 없음 (휴무)' : S.draft.work.trim(), note: S.draft.note.trim(), prog: S.draft.prog !== '' && S.draft.prog != null && !isNaN(+S.draft.prog) ? Math.max(0, Math.min(100, Math.round(+S.draft.prog))) : (doc && doc.prog != null ? doc.prog : null),
+  const body = { site: S.site, date: S.date, entries, equip, expenses, off: !!off, weather: S.draft.weather, work: off ? '작업 없음 (휴무)' : S.draft.work.trim(), note: S.draft.note.trim(), ...wpSave(doc),
     status: doc && doc.status === 'confirmed' ? 'confirmed' : 'entered', returnMemo: '', history: hist,
     by: isHQ() ? (doc && doc.by) || '본사' : mgrName(S.mgr) + ' 소장', byId: isHQ() ? (doc && doc.byId) || '' : S.mgr, updatedAt: iso() };
   try {
@@ -1709,6 +1738,20 @@ function hqDash(sites, vis) {
           el('div', null, chips([[x.k, x.when]])), el('div', { class: 'tdt' }, x.text), x.acts && x.acts.length ? el('div', { class: 'row', style: 'gap:6px' }, x.acts) : null)))
           : el('div', { class: 'empty' }, '오늘 처리할 일이 없습니다.'))));
 }
+/* ---------- 공정률: 공종·비중(본사) × 공종별 진척(소장) = 실적, 표준 S커브 = 계획 ---------- */
+const WBS_TPL = [['가설·토공', 5], ['기초', 10], ['골조', 35], ['마감', 30], ['설비·전기', 15], ['외부·부대', 5]];
+function wbsOf(s) { return s && Array.isArray(s.wbs) && s.wbs.length ? s.wbs : WBS_TPL.map(([n, w]) => ({ n, w })); }
+function calcProg(s, wp) { const w = wbsOf(s), tw = w.reduce((a, x) => a + (+x.w || 0), 0) || 100; return Math.round(w.reduce((a, x) => a + (+x.w || 0) * Math.min(100, Math.max(0, +((wp || {})[x.n]) || 0)), 0) / tw * 10) / 10; }
+// 표준 S커브: 초반·막판은 느리고 중반에 빠르게 (기간 경과율 x → 계획 공정률)
+function planPct(s, d) { if (!s || !s.start || !s.end) return null; const all = dayDiff(s.start, s.end); if (all <= 0) return null; const x = Math.max(0, Math.min(1, dayDiff(s.start, d) / all)); return x * x * (3 - 2 * x) * 100; }
+function lastWp(sid, before) { let best = null; for (const a of D.att.values()) if (a.site === sid && a.wp && a.date < before && (!best || a.date > best.date)) best = a; return best ? { wp: best.wp, date: best.date } : null; }
+function wpSave(doc) {
+  const st = D.sites.get(S.site) || {}, wl = wbsOf(st), d = (S.draft && S.draft.wp) || {};
+  if (!wl.some(x => d[x.n] != null && d[x.n] !== '')) return { wp: doc && doc.wp ? doc.wp : null, prog: doc && doc.prog != null ? doc.prog : null };
+  const pw = lastWp(S.site, S.date), m = {};
+  for (const x of wl) { const v = d[x.n] != null && d[x.n] !== '' ? d[x.n] : pw && pw.wp[x.n] != null ? pw.wp[x.n] : 0; m[x.n] = Math.max(0, Math.min(100, Math.round(+v || 0))); }
+  return { wp: m, prog: calcProg(st, m) };
+}
 /* ---------- 대표 요약 (회사 전체 · 보기 전용) ---------- */
 const man = n => { n = Math.round(n || 0); return n >= 1e8 ? (Math.round(n / 1e6) / 100) + '억\u00a0원' : n >= 1e4 ? Math.round(n / 1e4).toLocaleString('ko-KR') + '만\u00a0원' : num(n) + '원'; };
 const prevMonth = m => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 2, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
@@ -1728,7 +1771,7 @@ function dailyAvg(sid) {
   const c = costOf(a => a.date >= from && a.date <= to && (!sid || a.site === sid));
   const wd = workDays(from, to); return wd ? c.tot / wd : 0;
 }
-function latestProg(sid) { let best = null; for (const a of D.att.values()) if (a.site === sid && a.prog != null && a.prog !== '' && (!best || a.date > best.date)) best = a; return best ? { p: +best.prog, date: best.date } : null; }
+function latestProg(sid) { let best = null; for (const a of D.att.values()) if (a.site === sid && a.prog != null && a.prog !== '' && (!best || a.date > best.date)) best = a; return best ? { p: +best.prog, date: best.date, wp: best.wp || null } : null; }
 function elapsedPct(s, t) { if (!s.start || !s.end) return null; const all = dayDiff(s.start, s.end), done = dayDiff(s.start, t); return all > 0 ? Math.max(0, Math.min(100, done / all * 100)) : null; }
 // 대표가 직접 나설 일 (건축주·발주처·대외): 준공 지연, 준공일, 추가공사 협의, 대외 통보 기한, 공사 중지, 원가 초과
 function ceoIssues(sid, s) {
@@ -1738,7 +1781,7 @@ function ceoIssues(sid, s) {
   if (s.status === '준비' && s.start && s.start < t) out.push(['warn', '착공 예정일(' + dshort(s.start) + ')이 지났는데 착공 전']);
   if (s.status === '휴면') out.push(['warn', '공사 중지(휴면) · 재개 일정 건축주 협의']);
   if (s.status === '진행' && el0 != null) {
-    if (pr) { const gap = el0 - pr.p; if (gap >= 15) out.push(['bad', '준공 지연 위험 · 기간 ' + Math.round(el0) + '% 경과, 공정 ' + pr.p + '%']); else if (gap >= 8) out.push(['warn', '공정 지연 주의 · 기간 ' + Math.round(el0) + '% 경과, 공정 ' + pr.p + '%']); }
+    if (pr) { const pl = planPct(s, t), gap = pl - pr.p; if (gap >= 10) out.push(['bad', '준공 지연 위험 · 계획 ' + Math.round(pl) + '% 대비 실적 ' + pr.p + '% (' + Math.round(gap) + '%p 늦음)']); else if (gap >= 5) out.push(['warn', '공정 지연 주의 · 계획 ' + Math.round(pl) + '% 대비 실적 ' + pr.p + '%']); }
     else if (el0 > 5) out.push(['warn', '공정률 미입력 · 지연 여부 판단 불가']);
   }
   if (s.end && s.status !== '준비') { const r = dayDiff(t, s.end);
@@ -1804,26 +1847,26 @@ function viewCeo() {
   const who = sid => { const ms = mgrsOf(sid); return ms.length ? ms.map(([, mm]) => mm.name + ' 소장').join(', ') : '소장 미지정'; };
   const whoPh = sid => mgrsOf(sid).map(([, mm]) => mm.phone).filter(Boolean).join(', ');
   const pgBlock = (s, elp, pr) => {
-    const gap = pr ? Math.round(elp - pr.p) : null;
-    const st = !pr ? ['warn', '공정률 입력 필요'] : gap >= 15 ? ['bad', gap + '%p 지연'] : gap >= 8 ? ['warn', gap + '%p 늦음'] : gap <= -5 ? ['ok', (-gap) + '%p 앞섬'] : ['ok', '계획대로 진행'];
+    const pl = planPct(s, t), gap = pr ? Math.round(pl - pr.p) : null;
+    const st = !pr ? ['warn', '공정률 체크 필요'] : gap >= 10 ? ['bad', gap + '%p 지연'] : gap >= 5 ? ['warn', gap + '%p 늦음'] : gap <= -5 ? ['ok', (-gap) + '%p 앞섬'] : ['ok', '계획대로 진행'];
+    const wl = wbsOf(s), now = pr && pr.wp ? wl.filter(x => (+pr.wp[x.n] || 0) > 0 && (+pr.wp[x.n] || 0) < 100).map(x => x.n + ' ' + pr.wp[x.n] + '%') : [];
     return el('div', { class: 'pg2' },
-      el('div', { class: 'pg-row' }, el('span', { class: 'pg-l' }, '기간 경과'), el('div', { class: 'pg-t' }, el('i', { class: 'pg-f tm', style: 'width:' + elp.toFixed(1) + '%' })), el('b', { class: 'pg-v' }, Math.round(elp) + '%')),
-      el('div', { class: 'pg-row' }, el('span', { class: 'pg-l' }, '공정률'), el('div', { class: 'pg-t' }, pr ? el('i', { class: 'pg-f ' + st[0], style: 'width:' + Math.min(100, pr.p) + '%' }) : el('em', null, '소장 입력 전')), el('b', { class: 'pg-v' + (pr ? '' : ' na') }, pr ? pr.p + '%' : '미입력')),
-      el('div', { class: 'pg-foot' }, el('span', null, (s.start ? dshort(s.start) : '') + ' ~ ' + (s.end ? dshort(s.end) : '') + (pr ? ' · 공정률 ' + dshort(pr.date) + ' 입력' : '')), el('span', { class: 'chip ' + st[0] }, st[1])));
-  };
-  // 현장 목록 (준공 포함 전체)
+      el('div', { class: 'pg-row' }, el('span', { class: 'pg-l' }, '계획'), el('div', { class: 'pg-t' }, el('i', { class: 'pg-f tm', style: 'width:' + pl.toFixed(1) + '%' })), el('b', { class: 'pg-v' }, Math.round(pl) + '%')),
+      el('div', { class: 'pg-row' }, el('span', { class: 'pg-l' }, '실적'), el('div', { class: 'pg-t' }, pr ? el('i', { class: 'pg-f ' + st[0], style: 'width:' + Math.min(100, pr.p) + '%' }) : el('em', null, '소장 체크 전')), el('b', { class: 'pg-v' + (pr ? '' : ' na') }, pr ? pr.p + '%' : '미입력')),
+      el('div', { class: 'pg-foot' }, el('span', null, '기간 ' + Math.round(elp) + '% 경과' + (now.length ? ' · 진행 중: ' + now.join(', ') : '') + (pr ? ' · ' + dshort(pr.date) + ' 체크' : '')), el('span', { class: 'chip ' + st[0] }, st[1])));
+  };  // 현장 목록 (준공 포함 전체)
   const stCls = { '진행': 'confirmed', '준비': 'entered', '휴면': 'returned', '준공': 'none' };
   const doneN = sites.filter(([, s]) => s.status === '준공').length;
   wrap.append(el('section', { class: 'card flat ceo-list' },
     el('div', { class: 'hd ceo-sec', style: 'margin:0' }, el('h2', null, '현장 목록'), el('span', { class: 'ksub' }, '전체 ' + sites.length + '곳 · 진행 ' + act.length + '곳' + (doneN ? ' · 준공 ' + doneN + '곳' : '') + ' · 행을 누르면 현장 카드로 이동')),
-    sites.length ? table(['현장', '담당 소장', '공사 기간', '계약금액', '경과 / 공정률', '이번 달 투입', '신호'], sites.map(([sid, s]) => {
+    sites.length ? table(['현장', '담당 소장', '공사 기간', '계약금액', '공정률 계획 / 실적', '이번 달 투입', '신호'], sites.map(([sid, s]) => {
       const c = cards.find(x => x.sid === sid), elp = elapsedPct(s, t), pr = latestProg(sid), a = D.att.get(attId(sid, t)), r = s.end ? dayDiff(t, s.end) : null;
       return el('tr', { class: c ? 'click' : null, onclick: c ? () => { const x = document.getElementById('cc-' + sid); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); } : null },
         td(el('div', null, el('b', null, s.name), ' ', el('span', { class: 'pill ' + (stCls[s.status] || 'none') }, s.status || '—'), s.owner ? el('div', { class: 'ksub' }, '건축주 ' + s.owner) : null)),
         td(el('div', null, el('b', null, who(sid)), whoPh(sid) ? el('div', { class: 'ksub' }, whoPh(sid)) : null)),
         td(el('div', null, (s.start ? dshort(s.start) : '') + '~' + (s.end ? dshort(s.end) : ''), el('div', { class: 'ksub' + (r != null && r < 0 && s.status !== '준공' ? ' red' : '') }, s.status === '준공' ? '준공 완료' : r == null ? '' : r >= 0 ? '준공 D-' + r : '준공일 ' + (-r) + '일 지남'))),
         td(s.amount ? man(s.amount) : '—', 'n'),
-        td(elp == null || s.status === '준공' ? '—' : el('span', { class: 'gp' }, Math.round(elp) + '% / ', el('b', { class: pr ? '' : 'na' }, pr ? pr.p + '%' : '미입력'))),
+        td(elp == null || s.status === '준공' ? '—' : el('span', { class: 'gp' }, Math.round(planPct(s, t)) + '% / ', el('b', { class: pr ? '' : 'na' }, pr ? pr.p + '%' : '미입력'))),
         td(man(costOf(x => x.site === sid && (x.date || '').startsWith(m)).tot), 'n'),
         td(c ? el('span', { class: 'sig ' + c.sig[0] }, el('i'), c.sig[1]) : el('span', { class: 'ksub' }, '—')));
     }), null) : el('div', { class: 'empty' }, '등록된 현장이 없습니다.')));
@@ -2549,6 +2592,17 @@ function viewSites(head) {
   if (fe.over) wrap.append(el('div', { class: 'note warn' }, 'Starter는 진행 현장 2곳까지입니다. 지금 진행 현장이 ' + fe.act + '곳이라 Standard 이상이 필요합니다.'));
   const es = S.editSite && D.sites.get(S.editSite);
   const s0 = es || {};
+  const wb = wbsOf(s0).map(x => ({ n: x.n, w: +x.w || 0 }));
+  const wbBox = el('div', { class: 'wbs-ed' }), wbTot = el('b');
+  const wbSum = () => { const s = wb.reduce((a, x) => a + (+x.w || 0), 0); wbTot.textContent = '합계 ' + s + '%'; wbTot.className = s === 100 ? 'wb-ok' : 'wb-bad'; };
+  const drawWb = () => { wbBox.replaceChildren(...wb.map((x, i) => el('div', { class: 'wbs-r' },
+      el('input', { value: x.n, placeholder: '공종명', 'aria-label': '공종 ' + (i + 1) + ' 이름', oninput: e => { x.n = e.target.value; } }),
+      el('label', { class: 'wp-i' }, el('input', { type: 'number', min: '0', max: '100', inputmode: 'numeric', value: String(x.w), 'aria-label': '공종 ' + (i + 1) + ' 비중 (%)', oninput: e => { x.w = +e.target.value || 0; wbSum(); } }), el('span', null, '%')),
+      el('button', { type: 'button', class: 'btn sm', 'aria-label': '공종 ' + (i + 1) + ' 삭제', onclick: () => { wb.splice(i, 1); drawWb(); } }, '삭제'))),
+    el('div', { class: 'row', style: 'gap:8px;align-items:center' },
+      el('button', { type: 'button', class: 'btn sm', onclick: () => { wb.push({ n: '', w: 0 }); drawWb(); } }, '+ 공종 추가'),
+      el('button', { type: 'button', class: 'btn sm', onclick: () => { wb.splice(0, wb.length, ...WBS_TPL.map(([n, w]) => ({ n, w }))); drawWb(); } }, '기본 틀(건축 신축)로'), wbTot)); wbSum(); };
+  drawWb();
   const f = { name: el('input', { value: s0.name || '', placeholder: '예) 김해 공장 증축' }), owner: el('input', { value: s0.owner || '', placeholder: '건축주' }), amount: commaIn({ value: s0.amount ? num(s0.amount) : '', placeholder: '2,850,000,000' }),
     start: el('input', { type: 'date', value: s0.start || '' }), end: el('input', { type: 'date', value: s0.end || '' }), status: el('select', null, ['준비', '진행', '휴면', '준공'].map(v => el('option', { value: v, selected: (s0.status || '준비') === v }, v))),
     addr: el('input', { value: s0.addr || '', placeholder: '소재지' }), mgr: el('select', null, el('option', { value: '' }, '나중에 지정'), [...D.managers.entries()].filter(([, m]) => m.active !== false).map(([id, m]) => el('option', { value: id }, m.name + ' 소장'))) };
@@ -2556,7 +2610,10 @@ function viewSites(head) {
     e.preventDefault(); if (!db) return;
     const name = f.name.value.trim(); if (!name) { flash('현장명을 적어 주세요.', 'warn'); return; }
     if (f.start.value && f.end.value && f.end.value < f.start.value) { flash('준공일이 착공일보다 빠릅니다.', 'warn'); return; }
-    const data = { name, owner: f.owner.value.trim(), amount: unc(f.amount.value), start: f.start.value, end: f.end.value, status: f.status.value, addr: f.addr.value.trim() };
+    const wbs = wb.map(x => ({ n: x.n.trim(), w: Math.round(+x.w || 0) })).filter(x => x.n);
+    if (!wbs.length || wbs.reduce((a, x) => a + x.w, 0) !== 100) { flash('공종 비중 합계를 100%로 맞춰 주세요.', 'warn'); return; }
+    if (new Set(wbs.map(x => x.n)).size !== wbs.length) { flash('같은 이름의 공종이 있습니다.', 'warn'); return; }
+    const data = { name, owner: f.owner.value.trim(), amount: unc(f.amount.value), start: f.start.value, end: f.end.value, status: f.status.value, addr: f.addr.value.trim(), wbs };
     try {
       if (es) { await siteLog(S.editSite, data, '현장 정보 수정', '현장 정보를 저장했습니다.'); S.editSite = ''; render(); }
       else { const mg = f.mgr.value, nid = newId('s'); setTimeout(() => { if (mg) notifyMgr(mg, nid, true, name); }, 300); await db.collection('sites').doc(nid).set(Object.assign(data, { managers: mg ? [mg] : [], log: [{ at: nowStamp(), act: '현장 등록' + (mg ? ' · ' + mgrName(mg) + ' 소장 권한 부여' : '') }], createdAt: iso() })); for (const k of ['name', 'owner', 'amount', 'start', 'end', 'addr']) f[k].value = ''; flash(name + ' 현장을 등록했습니다.'); }
@@ -2566,6 +2623,8 @@ function viewSites(head) {
     el('div', { class: 'row' }, el('label', { class: 'f', style: 'flex:2 1 240px' }, '현장명', f.name), el('label', { class: 'f' }, '건축주', f.owner), el('label', { class: 'f' }, '도급금액 (원)', f.amount)),
     el('div', { class: 'row' }, el('label', { class: 'f' }, '착공일', f.start), el('label', { class: 'f' }, '준공일', f.end), el('label', { class: 'f' }, '진행현황', f.status), el('label', { class: 'f', style: 'flex:2 1 240px' }, '소재지', f.addr),
       es ? null : el('label', { class: 'f' }, '현장소장', f.mgr)),
+    el('div', { class: 'f' }, el('div', { style: 'font-size:var(--fs-sm);font-weight:700;color:var(--sub)' }, '공종·비중 (공정률 계산용, 합계 100%)'),
+      el('div', { class: 'sub', style: 'margin:2px 0 6px' }, '내역서 금액 비율로 정하세요. 소장이 주 1회 공종별 진척(%)을 체크하면 비중을 곱해 전체 공정률이 계산됩니다. 공종명을 바꾸면 그 공종의 지난 체크값은 이어지지 않습니다.'), wbBox),
     el('div', { class: 'row', style: 'align-items:center' }, el('button', { class: 'btn dark', type: 'submit' }, es ? '수정 저장' : '현장 추가'), es ? el('button', { type: 'button', class: 'btn', onclick: () => { S.editSite = ''; render(); } }, '취소') : null,
       el('span', { class: 'sub' }, '준공으로 바꾸면 그 현장은 출역·작업일보 입력이 잠깁니다.'))));
   const all = allSites();
