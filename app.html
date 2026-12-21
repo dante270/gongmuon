@@ -334,6 +334,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-
 .wbs-ed{display:flex;flex-direction:column;gap:6px}.wbs-r{display:grid;grid-template-columns:minmax(0,240px) 110px auto;justify-content:start;gap:8px;align-items:center}.wbs-r .btn{width:auto}.wbs-r input{min-height:40px}
 .wb-ok{color:var(--ok)}.wb-bad{color:var(--bad)}
 @media(max-width:600px){.wp-r{grid-template-columns:1fr 96px;gap:6px 10px}.wp-bar{grid-column:1/-1;grid-row:2}.wbs-r{grid-template-columns:minmax(0,1fr) 96px auto}}
+.tl{display:flex;flex-direction:column;gap:8px;padding:30px 4px 2px}
+.tl-track{position:relative;height:10px;border-radius:99px;background:#E8EBF1}
+.tl-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#0B1220,#334155)}
+.tl.near .tl-fill{background:linear-gradient(90deg,#B25E09,#F59E0B)}.tl.over .tl-fill{background:linear-gradient(90deg,#B42318,#EF4444)}
+.tl-tick{position:absolute;top:2px;bottom:2px;width:1px;background:rgba(255,255,255,.7);z-index:1}.tl-tick.y{top:-3px;bottom:-3px;width:2px;background:#94A3B8}
+.tl-tick em{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:10px;font-style:normal;font-weight:700;color:var(--sub)}
+.tl-dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0B1220;transform:translate(-50%,-50%);z-index:2}.tl-dot.s{left:0}.tl-dot.e{left:100%;border-color:#94A3B8}
+.tl-now{position:absolute;top:50%;width:4px;height:24px;border-radius:2px;background:var(--or);transform:translate(-50%,-50%);z-index:3;box-shadow:0 0 0 3px rgba(46,91,255,.18)}
+.tl-now b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;color:#fff;background:var(--or);padding:2px 8px;border-radius:999px}
+.tl-now.l b{left:-2px;transform:none}.tl-now.r b{left:auto;right:-2px;transform:none}
+.tl.over .tl-now{background:var(--bad);box-shadow:0 0 0 3px rgba(217,45,32,.18)}.tl.over .tl-now b{background:var(--bad)}
+.tl-lab{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:16px;font-size:var(--fs-xs)}
+.tl-lab div{display:flex;flex-direction:column;line-height:1.35}.tl-lab span{color:var(--sub);font-weight:600}.tl-lab b{font-size:var(--fs-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-lab .c{text-align:center}.tl-lab .r{text-align:right}
 /* 월별 투입비 */
 .mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .mnav{display:inline-flex;align-items:center;gap:4px;background:#F2F4F7;border-radius:999px;padding:4px}
@@ -1773,7 +1787,8 @@ function dailyAvg(sid) {
 }
 function latestProg(sid) { let best = null; for (const a of D.att.values()) if (a.site === sid && a.prog != null && a.prog !== '' && (!best || a.date > best.date)) best = a; return best ? { p: +best.prog, date: best.date, wp: best.wp || null } : null; }
 function elapsedPct(s, t) { if (!s.start || !s.end) return null; const all = dayDiff(s.start, s.end), done = dayDiff(s.start, t); return all > 0 ? Math.max(0, Math.min(100, done / all * 100)) : null; }
-// 대표가 직접 나설 일 (건축주·발주처·대외): 준공 지연, 준공일, 추가공사 협의, 대외 통보 기한, 공사 중지, 원가 초과
+// 대표가 직접 나설 일 (건축주·발주처·대외): 준공 지연, 준공일, 추가공사 협의, 대외 통보 기한, 공사 중지
+// (원가 초과 판정은 외주비·보험료·기타 경비까지 원가가 갖춰진 뒤 다시 넣는다)
 function ceoIssues(sid, s) {
   const t = today(), out = [];
   if (s.status === '준공') return out;
@@ -1790,7 +1805,6 @@ function ceoIssues(sid, s) {
     else if (r <= 60) out.push(['warn', '준공 D-' + r + ' (' + dshort(s.end) + ')' + (pr ? ' · 공정 ' + pr.p + '%' : '')]); }
   for (const c of D.chg.values()) if (c.site === sid && c.status !== '합의') out.push(['warn', '추가공사·설계변경 협의 중 · ' + c.title + (c.estAmt ? ' (' + man(c.estAmt) + ')' : '')]);
   for (const x of lawAlerts(new Set([sid]))) if (x.sid === sid && x.r <= 14) out.push([x.r <= 0 ? 'bad' : 'warn', '대외 기한 · ' + x.title.replace(siteName(sid) + ' · ', '') + ' (' + lawDDay(x.r) + ')']);
-  if (s.amount && pr) { const cp = costOf(a => a.site === sid).tot / s.amount * 100; if (cp > pr.p + 10) out.push(['warn', '원가 초과 위험 · 투입비 ' + Math.round(cp) + '% > 공정 ' + pr.p + '%']); }
   return out.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
 }
 // 실무(공무·소장) 처리 건수: 대표 화면엔 숫자로만
@@ -1846,6 +1860,23 @@ function viewCeo() {
     kpi('대표 챙길 일', allIss.length + '건', bad ? '위험 ' + bad + '건 포함' : '위험 없음', !!bad)));
   const who = sid => { const ms = mgrsOf(sid); return ms.length ? ms.map(([, mm]) => mm.name + ' 소장').join(', ') : '소장 미지정'; };
   const whoPh = sid => mgrsOf(sid).map(([, mm]) => mm.phone).filter(Boolean).join(', ');
+  const tlBlock = s => {
+    if (!s.start || !s.end || s.end <= s.start) return null;
+    const all = dayDiff(s.start, s.end), done = dayDiff(s.start, t), x = Math.max(0, Math.min(100, done / all * 100)), r = dayDiff(t, s.end);
+    const ticks = []; { let d = new Date(+s.start.slice(0, 4), +s.start.slice(5, 7), 1); for (let i = 0; i < 60; i++, d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) { const k = ymd(d); if (k >= s.end) break; ticks.push([dayDiff(s.start, k) / all * 100, d.getMonth() === 0 ? String(d.getFullYear()) : '']); } }
+    const nowTxt = done < 0 ? '착공 D-' + (-done) : r < 0 ? '준공일 ' + (-r) + '일 지남' : '오늘 ' + dshort(t).slice(5);
+    const cls = done < 0 ? 'pre' : r < 0 ? 'over' : r <= 30 ? 'near' : '';
+    return el('div', { class: 'tl ' + cls, role: 'img', 'aria-label': '공사 기간 ' + dshort(s.start) + '부터 ' + dshort(s.end) + '까지, ' + nowTxt },
+      el('div', { class: 'tl-track' },
+        ticks.map(([p, y]) => el('span', { class: 'tl-tick' + (y ? ' y' : ''), style: 'left:' + p.toFixed(2) + '%' }, y ? el('em', null, y) : null)),
+        el('i', { class: 'tl-fill', style: 'width:' + x.toFixed(1) + '%' }),
+        el('span', { class: 'tl-dot s' }), el('span', { class: 'tl-dot e' }),
+        el('span', { class: 'tl-now' + (x < 14 ? ' l' : x > 86 ? ' r' : ''), style: 'left:' + x.toFixed(1) + '%' }, el('b', null, nowTxt))),
+      el('div', { class: 'tl-lab' },
+        el('div', null, el('span', null, '착공'), el('b', null, dshort(s.start))),
+        el('div', { class: 'c' }, el('span', null, '경과'), el('b', null, Math.max(0, Math.min(done, all)) + '일 / ' + all + '일')),
+        el('div', { class: 'r' }, el('span', null, '준공'), el('b', null, dshort(s.end) + (r >= 0 && done >= 0 ? ' · D-' + r : '')))));
+  };
   const pgBlock = (s, elp, pr) => {
     const pl = planPct(s, t), gap = pr ? Math.round(pl - pr.p) : null;
     const st = !pr ? ['warn', '공정률 체크 필요'] : gap >= 10 ? ['bad', gap + '%p 지연'] : gap >= 5 ? ['warn', gap + '%p 늦음'] : gap <= -5 ? ['ok', (-gap) + '%p 앞섬'] : ['ok', '계획대로 진행'];
@@ -1881,8 +1912,8 @@ function viewCeo() {
       el('div', null, el('span', null, '오늘 출역'), el('b', null, c.s.status !== '진행' ? '—' : !c.a ? '미입력' : c.a.off ? '휴무' : sum(c.a).n + '명')),
       el('div', null, el('span', null, '이번 달 투입'), el('b', null, man(c.mc.tot))),
       el('div', null, el('span', null, '준공 예정'), el('b', null, c.s.end ? (dayDiff(t, c.s.end) >= 0 ? 'D-' + dayDiff(t, c.s.end) : (-dayDiff(t, c.s.end)) + '일 지남') : '—'))),
+    tlBlock(c.s),
     c.el != null ? pgBlock(c.s, c.el, c.pr) : null,
-    c.s.amount ? el('div', { class: 'ksub' }, '계약금액 ' + man(c.s.amount) + ' · 누계 투입 ' + man(c.all.tot) + ' (' + (Math.round(c.all.tot / c.s.amount * 1000) / 10) + '%)') : null,
     c.iss.length ? el('ul', { class: 'ceo-iss' }, c.iss.slice(0, 4).map(x => el('li', { class: x[0] }, x[1])), c.iss.length > 4 ? el('li', null, '외 ' + (c.iss.length - 4) + '건') : null) : el('div', { class: 'ksub' }, '준공·대외 관련 특이사항 없음'),
     el('div', { class: 'ceo-ops' }, '실무 처리 중 ' + c.ops + '건 (공무·소장 담당)')))) : el('div', { class: 'empty' }, '준공 전 현장이 없습니다.'));
   // 대표가 챙길 일 + 월별 투입비 (검색)
@@ -1893,7 +1924,7 @@ function viewCeo() {
   const bySite = sites.map(([sid, s]) => [s, costOf(a => a.site === sid && (a.date || '').startsWith(sm))]).filter(([, c]) => c.tot > 0);
   wrap.append(el('div', { class: 'col' },
     el('section', { class: 'card' }, el('h2', null, '대표가 챙길 일'),
-      el('div', { class: 'ksub', style: 'margin:-4px 0 8px' }, '준공 지연·준공일, 추가공사 건축주 협의, 발주처·관청 통보, 공사 중지, 원가 초과만 표시합니다.'),
+      el('div', { class: 'ksub', style: 'margin:-4px 0 8px' }, '준공 지연·준공일, 추가공사 건축주 협의, 발주처·관청 통보, 공사 중지만 표시합니다.'),
       allIss.length ? el('ul', { class: 'ceo-iss big' }, allIss.slice(0, 10).map(x => el('li', { class: x[0] }, x[1]))) : el('div', { class: 'empty' }, '대표가 챙길 일이 없습니다.'),
       el('div', { class: 'ksub', style: 'margin-top:10px' }, '근로계약서·출역 기록·경리 확인 같은 실무 ' + ops + '건은 공무·현장소장이 처리합니다. 매일 09:00 대표 휴대폰으로 이 요약이 한 통 갑니다 (정식 연동).')),
     el('section', { class: 'card' },
