@@ -200,6 +200,19 @@ table{font-size:14px}
 .mbox.wsign{max-width:430px}.wsign-body{gap:12px}.wsign-hd{background:var(--dark);color:#fff;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-sm)}.wsign-hd b{font-size:var(--fs-lg)}.wsign-from{font-size:var(--fs-xs);color:#FDBA8C;font-weight:700}
 .wsign-step{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.wsign-step h3{margin:0;font-size:var(--fs-md)}.wsign-t{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}.wsign-t th{text-align:left;white-space:nowrap;vertical-align:top;padding:6px 8px 6px 0;color:var(--sub);font-weight:600}.wsign-t{table-layout:fixed;min-width:0}.wsign-t th{width:84px}.wsign-t td{padding:6px 0;line-height:1.55;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.wsign-t tr+tr{border-top:1px solid var(--line)}.wsign .wsign-go{flex:1;min-height:52px;font-size:var(--fs-lg)}.wsign-done{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto}
 .ksub{font-size:var(--fs-xs);color:var(--sub);margin-top:2px;font-weight:500}
+.ceo-head{background:var(--dark);color:#fff;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.ceo-line{font-size:var(--fs-xl);font-weight:700;line-height:1.45;word-break:keep-all}.ceo-line b{color:#FDBA8C}.ceo-line b.hot{color:#FF8A80}.ceo-sub{font-size:var(--fs-sm);color:#C9D1DB}
+.ceo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ceo-card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ceo-card.warn{border-left-color:var(--warn)}.ceo-card.bad{border-left-color:var(--bad)}.ceo-nm{font-size:var(--fs-lg)}
+.sig{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:800;white-space:nowrap;padding:4px 10px;border-radius:999px;background:#ECFDF3;color:var(--ok)}.sig i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.sig.warn{background:#FFFAEB;color:var(--warn)}.sig.bad{background:#FEF3F2;color:var(--bad)}
+.ceo-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ceo-mini div{background:var(--bg);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.ceo-mini span{font-size:var(--fs-xs);color:var(--sub)}.ceo-mini b{font-size:var(--fs-md)}
+.bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--or);border-radius:99px}
+.ceo-iss{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-sm)}.ceo-iss li{padding-left:16px;position:relative;line-height:1.5}.ceo-iss li::before{content:'';position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--sub)}
+.ceo-iss li.bad::before{background:var(--bad)}.ceo-iss li.warn::before{background:var(--warn)}.ceo-iss li.bad{font-weight:700}.ceo-iss.big{font-size:var(--fs-md)}
+.ceo-months{display:flex;flex-direction:column;gap:10px}.mrow{display:grid;grid-template-columns:96px 1fr 84px;gap:10px;align-items:center;font-size:var(--fs-sm)}.mrow .bar{margin:0;height:12px}.mrow b{text-align:right}
+@media(max-width:760px){.ceo-line{font-size:var(--fs-lg)}.ceo-grid{grid-template-columns:1fr}.mrow{grid-template-columns:78px 1fr 74px}}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .stat.kdark{background:var(--dark);border-color:var(--dark);color:#fff}.stat.kdark span,.stat.kdark .ksub{color:#C9D1DB}
 .dash{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px;align-items:start}
@@ -240,6 +253,7 @@ nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2
     <div class="seg" role="group" aria-label="역할 보기">
       <button type="button" data-role="소장" aria-pressed="true">현장소장</button>
       <button type="button" data-role="본사" aria-pressed="false">본사</button>
+      <button type="button" data-role="대표" aria-pressed="false">대표</button>
     </div>
     <label class="mgr" id="mgrWrap"><span>보는 소장</span> <select id="mgrSel" aria-label="현장소장 선택"></select></label>
     <button type="button" class="demo-reset" id="resetDemo" title="시연 데이터를 처음 상태로 되돌립니다">데이터 초기화</button>
@@ -257,7 +271,7 @@ nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="메뉴">
-    <button type="button" role="tab" data-tab="check" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span class="tl">확인</span><span class="ts">확인</span><span class="badge" id="pendBadge" hidden>0</span></button>
+    <button type="button" role="tab" data-tab="check" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span class="tl">오늘의 공무</span><span class="ts">오늘</span><span class="badge" id="pendBadge" hidden>0</span></button>
     <button type="button" role="tab" data-tab="input" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z M9 12h6 M9 16h6"/></svg><span class="tl">출역·작업일보</span><span class="ts">출역</span></button>
     <button type="button" role="tab" data-tab="labor" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11 M12 20V5 M19 20v-7"/></svg><span class="tl">노무비·장비 집계</span><span class="ts">집계</span></button>
     <button type="button" role="tab" data-tab="gongmu" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z M9 7V4h6v3"/></svg><span class="tl">공무·정산</span><span class="ts">공무</span><span class="badge" id="gmBadge" hidden>0</span></button>
@@ -656,7 +670,8 @@ const td = (v, cls) => el('td', { class: cls || null }, v);
 const stat = (label, value) => el('div', { class: 'stat' }, el('span', null, label), el('b', null, value));
 
 /* ---------- domain ---------- */
-const isHQ = () => S.role === '본사';
+const isHQ = () => S.role === '본사' || S.role === '대표'; // 대표는 회사 전체를 보지만 대표 요약 화면만 씀 (보기 전용)
+const isCEO = () => S.role === '대표';
 const siteName = id => (D.sites.get(id) || {}).name || '(삭제된 현장)';
 const mgrName = id => (D.managers.get(id) || {}).name || '';
 const who = () => isHQ() ? '본사' : (mgrName(S.mgr) || '현장') + ' 소장';
@@ -759,7 +774,7 @@ const STATUS = { entered: '확인 대기', returned: '수정 요청', confirmed:
 
 /* ---------- chrome ---------- */
 const SITE_TABS = ['check', 'input', 'labor', 'gongmu', 'masters'];
-const allowed = t => isHQ() || SITE_TABS.includes(t);
+const allowed = t => isCEO() ? t === 'ceo' : t !== 'ceo' && (isHQ() || SITE_TABS.includes(t));
 const MSUB_TABS = [['workers', '근로자'], ['equip', '장비'], ['sites', '현장·소장']];
 const allowedSub = k => isHQ() || k !== 'sites';
 function syncChrome() {
@@ -771,11 +786,12 @@ function syncChrome() {
   if (document.activeElement !== sel) {
     sel.replaceChildren(...(ms.length ? ms.map(([id, m]) => el('option', { value: id, selected: id === S.mgr }, m.name + ' 소장')) : [el('option', { value: '' }, '등록된 소장 없음')]));
   }
-  if (!allowed(S.tab)) S.tab = 'check';
+  if (!allowed(S.tab)) S.tab = isCEO() ? 'ceo' : 'check';
+  document.querySelector('nav.tabs').hidden = isCEO(); bellBtn.hidden = isCEO();
   if (S.tab === 'masters' && !allowedSub(S.msub)) S.msub = 'workers';
   for (const b of document.querySelectorAll('nav.tabs button')) { b.hidden = !allowed(b.dataset.tab); b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)); }
 }
-function setRole(r) { S.role = r; S.draft = null; S.site = ''; S.csite = ''; S.tab = 'check'; syncChrome(); render(); }
+function setRole(r) { S.role = r; S.draft = null; S.site = ''; S.csite = ''; S.tab = r === '대표' ? 'ceo' : 'check'; syncChrome(); render(); }
 function setTab(t) {
   if (t === 'workers' || t === 'equip' || t === 'sites') { S.tab = 'masters'; S.msub = t; }
   else S.tab = t;
@@ -784,7 +800,7 @@ function setTab(t) {
 function render() {
   syncChrome();
   const v = $('view'); v.replaceChildren();
-  const f = { input: viewInput, check: viewCheck, labor: viewLabor, gongmu: viewGongmu, masters: viewMasters, report: viewReport }[S.tab] || viewInput;
+  const f = { ceo: viewCeo, input: viewInput, check: viewCheck, labor: viewLabor, gongmu: viewGongmu, masters: viewMasters, report: viewReport }[S.tab] || viewInput;
   try { v.append(f()); } catch (e) { console.error(e); v.append(el('div', { class: 'note bad' }, '화면을 그리지 못했습니다: ' + (e && e.message))); }
   badge();
 }
@@ -1534,7 +1550,7 @@ function openInbox() {
   openModal('알림함 · ' + (isHQ() ? '본사' : mgrName(S.mgr) + ' 소장'), el('div', { class: 'col', style: 'gap:12px' },
     auto0900Banner(),
     preview,
-    el('div', { class: 'sub' }, '알림마다 따로 보내는 버튼 없이, 매일 아침 09:00에 현재 역할(담당자)에게 오늘 알림 요약 1통이 카카오 알림톡·문자로 자동 발송됩니다 (정식 연동). 시제품은 여기에 모아 보여 줍니다. 근로자·장비 점검 알림 전체는 "확인" 화면에 있습니다.'),
+    el('div', { class: 'sub' }, '알림마다 따로 보내는 버튼 없이, 매일 아침 09:00에 현재 역할(담당자)에게 오늘 알림 요약 1통이 카카오 알림톡·문자로 자동 발송됩니다 (정식 연동). 시제품은 여기에 모아 보여 줍니다. 근로자·장비 점검 알림 전체는 "오늘의 공무" 화면에 있습니다.'),
     list,
     el('details', null, el('summary', null, '알림 규칙 (받는 사람 · 보내는 때)'),
       table(['받는 사람', '알림', '보내는 때'], ALERT_RULES.map(r => el('tr', null, td(r[0]), td(r[1]), td(r[2])))))));
@@ -1572,6 +1588,80 @@ function hqDash(sites, vis) {
           el('div', null, chips([[x.k, x.when]])), el('div', { class: 'tdt' }, x.text), x.acts && x.acts.length ? el('div', { class: 'row', style: 'gap:6px' }, x.acts) : null)))
           : el('div', { class: 'empty' }, '오늘 처리할 일이 없습니다.'))));
 }
+/* ---------- 대표 요약 (회사 전체 · 보기 전용) ---------- */
+const man = n => { n = Math.round(n || 0); return n >= 1e8 ? (Math.round(n / 1e6) / 100) + '억 원' : n >= 1e4 ? Math.round(n / 1e4).toLocaleString('ko-KR') + '만 원' : num(n) + '원'; };
+const prevMonth = m => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 2, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+function costOf(pred) {
+  let lab = 0, eq = 0, ex = 0, conf = 0, g = 0;
+  for (const a of D.att.values()) {
+    if (a.off || !pred(a)) continue;
+    const x = sum(a); lab += x.amt; eq += x.eq; g += x.g; if (a.status === 'confirmed') conf += x.amt;
+    for (const e of (a.expenses || [])) if (e.status !== 'rej') ex += e.amount || 0;
+  }
+  return { lab, eq, ex, conf, g, tot: lab + eq + ex };
+}
+function siteIssues(sid, s, m) {
+  const t = today(), y = addD(t, -1), out = [];
+  if (s.status === '진행' && !D.att.get(attId(sid, y)) && !isRest(y)) out.push([canWriteDate(y) ? 'warn' : 'bad', '어제 출역·작업일보 ' + (canWriteDate(y) ? '아직 없음' : '없이 마감')]);
+  const docs = [...D.att.values()].filter(a => a.site === sid);
+  const ret = docs.filter(a => a.status === 'returned').length; if (ret) out.push(['warn', '본사 수정 요청 ' + ret + '건 처리 중']);
+  const pend = docs.filter(a => a.status === 'entered').length; if (pend >= 3) out.push(['warn', '경리 확인 대기 ' + pend + '건']);
+  let nocon = 0; for (const [wid, w] of D.workers) if (w.active !== false && needCon(w) && workedSites(wid, m).has(sid) && !hasCon(wid, m, sid) && !pendCon(wid, m, sid)) nocon++;
+  if (nocon) out.push(['bad', '근로계약서 미서명 ' + nocon + '명']);
+  const cr = [...D.conreq.values()].filter(r => r.site === sid).length; if (cr) out.push(['warn', '근로자 휴대폰 서명 대기 ' + cr + '건']);
+  for (const x of lawAlerts(new Set([sid]))) if (x.sid === sid && x.r <= 7) out.push([x.r <= 0 ? 'bad' : 'warn', x.title.replace(siteName(sid) + ' · ', '') + ' (' + lawDDay(x.r) + ')']);
+  return out.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
+}
+function viewCeo() {
+  const wrap = col(), t = today(), m = t.slice(0, 7), pm = prevMonth(m), day = +t.slice(8);
+  const sites = allSites(), live = sites.filter(([, s]) => s.status !== '준공');
+  const cur = costOf(a => (a.date || '').startsWith(m)), prev = costOf(a => (a.date || '').startsWith(pm) && +a.date.slice(8) <= day);
+  let todayN = 0, todayIn = 0; const act = live.filter(([, s]) => s.status === '진행');
+  for (const [sid] of act) { const a = D.att.get(attId(sid, t)); if (a) { todayIn++; if (!a.off) todayN += sum(a).n; } }
+  const cards = live.map(([sid, s]) => {
+    const iss = siteIssues(sid, s, m), sig = iss.some(x => x[0] === 'bad') ? ['bad', '위험'] : iss.length ? ['warn', '주의'] : ['ok', '정상'];
+    const mc = costOf(a => a.site === sid && (a.date || '').startsWith(m)), all = costOf(a => a.site === sid);
+    const a = D.att.get(attId(sid, t)), pct = s.amount ? all.tot / s.amount * 100 : 0;
+    return { sid, s, iss, sig, mc, all, a, pct };
+  });
+  const allIss = cards.flatMap(c => c.iss.map(x => [x[0], c.s.name + ' · ' + x[1]]));
+  for (const x of lawAlerts(new Set())) if (x.r <= 7) allIss.push([x.r <= 0 ? 'bad' : 'warn', '회사 · ' + x.title + ' (' + lawDDay(x.r) + ')']);
+  allIss.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
+  const bad = allIss.filter(x => x[0] === 'bad').length;
+  const diff = prev.tot ? Math.round((cur.tot - prev.tot) / prev.tot * 100) : null;
+
+  wrap.append(el('div', null, el('h1', null, '대표 요약'), el('div', { class: 'sub' }, dlabel(t) + ' 기준 · 회사 전체 현장을 한 화면에 요약했습니다. 보기 전용이며, 확인·확정은 본사(경리·공무) 화면에서 합니다.')));
+  wrap.append(el('section', { class: 'ceo-head' },
+    el('div', { class: 'ceo-line' }, '진행 현장 ', el('b', null, act.length + '곳'), ' · 이번 달 투입비 ', el('b', null, man(cur.tot)), ' · 챙길 일 ', el('b', { class: bad ? 'hot' : '' }, allIss.length + '건')),
+    el('div', { class: 'ceo-sub' }, bad ? '바로 챙길 일 ' + bad + '건이 있습니다. 아래 빨간 표시부터 보세요.' : allIss.length ? '급한 일은 없고, 살펴볼 일이 있습니다.' : '모든 현장이 정상입니다.')));
+  wrap.append(el('div', { class: 'stats kpis' },
+    kpi(mlabel(m) + ' 투입비 (1~' + day + '일)', man(cur.tot), diff == null ? '노무비 ' + man(cur.lab) + ' · 장비 ' + man(cur.eq) + ' · 경비 ' + man(cur.ex) : '지난달 같은 기간보다 ' + (diff >= 0 ? diff + '% 많음' : -diff + '% 적음')),
+    kpi(mlabel(m) + ' 노무비', man(cur.lab), '경리 확정 ' + (cur.lab ? Math.round(cur.conf / cur.lab * 100) : 0) + '% · 공수 ' + fg(cur.g)),
+    kpi('오늘 출역', todayN + '명', '진행 현장 ' + act.length + '곳 중 ' + todayIn + '곳 입력'),
+    kpi('챙길 일', allIss.length + '건', bad ? '위험 ' + bad + '건 포함' : '위험 없음', !!bad)));
+  wrap.append(el('h2', { style: 'margin:4px 0 0' }, '현장별 현황'));
+  wrap.append(cards.length ? el('div', { class: 'ceo-grid' }, cards.map(c => el('section', { class: 'ceo-card ' + c.sig[0] },
+    el('div', { class: 'row between', style: 'align-items:flex-start;gap:8px' },
+      el('div', null, el('b', { class: 'ceo-nm' }, c.s.name), el('div', { class: 'ksub' }, (mgrsOf(c.sid).map(([, mm]) => mm.name + ' 소장').join(', ') || '소장 미지정') + ' · ' + c.s.status + (c.s.end ? ' · 준공 예정 ' + dshort(c.s.end) : ''))),
+      el('span', { class: 'sig ' + c.sig[0] }, el('i'), c.sig[1])),
+    el('div', { class: 'ceo-mini' },
+      el('div', null, el('span', null, '오늘 출역'), el('b', null, c.s.status !== '진행' ? '—' : !c.a ? '미입력' : c.a.off ? '휴무' : sum(c.a).n + '명')),
+      el('div', null, el('span', null, '이번 달 투입'), el('b', null, man(c.mc.tot))),
+      el('div', null, el('span', null, '누계 투입'), el('b', null, man(c.all.tot)))),
+    c.s.amount ? el('div', { class: 'ceo-bar', title: '누계 투입비 / 계약금액' }, el('div', { class: 'ksub' }, '계약금액 ' + man(c.s.amount) + ' 대비 투입 ' + (Math.round(c.pct * 10) / 10) + '%'), el('div', { class: 'bar' }, el('i', { style: 'width:' + Math.min(100, c.pct).toFixed(1) + '%' }))) : null,
+    c.iss.length ? el('ul', { class: 'ceo-iss' }, c.iss.slice(0, 3).map(x => el('li', { class: x[0] }, x[1])), c.iss.length > 3 ? el('li', null, '외 ' + (c.iss.length - 3) + '건') : null) : el('div', { class: 'ksub' }, '특이사항 없음')))) : el('div', { class: 'empty' }, '등록된 현장이 없습니다.'));
+  const months = []; for (let k = 5, mm = m; k >= 0; k--) { months.unshift(mm); mm = prevMonth(mm); }
+  const ms = months.map(mm => [mm, costOf(a => (a.date || '').startsWith(mm)).tot]).filter(([, v], i, arr) => v > 0 || arr.slice(0, i).some(([, w]) => w > 0));
+  const mx = Math.max(1, ...ms.map(x => x[1]));
+  wrap.append(el('div', { class: 'dash' },
+    el('section', { class: 'card' }, el('h2', null, '대표가 챙길 일'),
+      allIss.length ? el('ul', { class: 'ceo-iss big' }, allIss.slice(0, 8).map(x => el('li', { class: x[0] }, x[1]))) : el('div', { class: 'empty' }, '챙길 일이 없습니다.'),
+      el('div', { class: 'ksub', style: 'margin-top:8px' }, '매일 아침 09:00 대표 휴대폰으로 이 요약이 한 통 갑니다 (정식 연동).')),
+    el('section', { class: 'card' }, el('h2', null, '월별 투입비'),
+      ms.length ? el('div', { class: 'ceo-months' }, ms.map(([mm, v]) => el('div', { class: 'mrow' }, el('span', null, mlabel(mm) + (mm === m ? ' (진행 중)' : '')), el('div', { class: 'bar' }, el('i', { style: 'width:' + (v / mx * 100).toFixed(1) + '%' })), el('b', null, man(v))))) : el('div', { class: 'empty' }, '기록이 없습니다.'),
+      el('div', { class: 'ksub', style: 'margin-top:8px' }, '투입비 = 노무비 + 장비비(일대) + 현장 경비 (반려 제외, 부가세 별도)'))));
+  return wrap;
+}
 function viewCheck() {
   const wrap = col(), all = mySites();
   if (S.csite && !all.some(([id]) => id === S.csite)) S.csite = '';
@@ -1580,7 +1670,7 @@ function viewCheck() {
   const docs = [...D.att.entries()].filter(([, a]) => vis.has(a.site));
   const pend = docs.filter(([, a]) => a.status !== 'confirmed').sort((a, b) => a[1].date < b[1].date ? 1 : -1);
   const done = docs.filter(([, a]) => a.status === 'confirmed').sort((a, b) => a[1].date < b[1].date ? 1 : -1).slice(0, 8);
-  wrap.append(el('div', { class: 'row' }, el('div', { style: 'flex:1 1 300px' }, el('h1', { text: isHQ() ? '오늘의 공무' : '확인' }), el('div', { class: 'sub', text: isHQ() ? '본사 경리 확인 화면입니다. 소장이 작성한 출역·작업일보와 현장 경비(영수증)를 검토해 확정하거나 수정 요청·경비 반려를 보내세요. 본사는 직접 고치지 않습니다. 공수·일당·장비 금액이 바뀐 곳은 점검 알림에 표시됩니다.' : '맡은 현장의 오늘 할 일과 본사 확인 상태입니다. 현장 경비는 본사가 확인·반려하고, 확정·수정 요청은 본사가 합니다.' })),
+  wrap.append(el('div', { class: 'row' }, el('div', { style: 'flex:1 1 300px' }, el('h1', { text: '오늘의 공무' }), el('div', { class: 'sub', text: isHQ() ? '본사 경리 확인 화면입니다. 소장이 작성한 출역·작업일보와 현장 경비(영수증)를 검토해 확정하거나 수정 요청·경비 반려를 보내세요. 본사는 직접 고치지 않습니다. 공수·일당·장비 금액이 바뀐 곳은 점검 알림에 표시됩니다.' : '맡은 현장의 오늘 할 일과 본사 확인 상태입니다. 현장 경비는 본사가 확인·반려하고, 확정·수정 요청은 본사가 합니다.' })),
     all.length > 1 ? el('label', { class: 'f', style: 'flex:0 1 240px' }, '현장', el('select', { id: 'ck-site', onchange: e => { S.csite = e.target.value; render(); } }, el('option', { value: '' }, '전체 현장'), all.map(([id, s]) => el('option', { value: id, selected: id === S.csite }, s.name)))) : null));
   wrap.append(auto0900Banner(el('button', { type: 'button', class: 'btn sm', onclick: openInbox, style: 'background:var(--card)' }, '09:00 발송 문구 미리보기')));
   if (isHQ()) wrap.append(hqDash(sites, vis)); else { const td0 = todoCard(sites); if (td0) wrap.append(td0); }
@@ -1664,7 +1754,7 @@ async function setExp(aid, a, exId, st, memo) {
   const list = (a.expenses || []).map(x => x.id === exId ? Object.assign({}, x, { status: st, hqMemo: memo || '', hqAt: today(), hqBy: '본사' }) : x);
   try {
     await db.collection('att').doc(aid).update({ expenses: list });
-    flash(st === 'ok' ? '경비를 확정했습니다. 정산에 포함됩니다.' : '경비를 반려했습니다. 소장이 확인 화면에서 사유를 보고 고칩니다.', st === 'ok' ? 'ok' : 'warn');
+    flash(st === 'ok' ? '경비를 확정했습니다. 정산에 포함됩니다.' : '경비를 반려했습니다. 소장이 오늘의 공무 화면에서 사유를 보고 고칩니다.', st === 'ok' ? 'ok' : 'warn');
   } catch (e) { errMsg('저장하지', e); }
 }
 async function setStatus(id, a, status, act, memo) {
@@ -2651,7 +2741,7 @@ function start(saved) {
     if (['workers', 'equip', 'sites'].includes(S.tab)) { S.msub = S.tab; S.tab = 'masters'; }
     if (saved.draft && typeof saved.draft === 'object') { S.draft = saved.draft; S.dirty = !!saved.dirty; }
   }
-  if (S.role !== '본사') S.role = '소장';
+  if (S.role !== '본사' && S.role !== '대표') S.role = '소장';
   render();
   connect();
 }
