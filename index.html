@@ -168,6 +168,11 @@ h2{margin:14px 0 12px;font-size:clamp(25px,3vw,38px);font-weight:900;letter-spac
 .ficon svg{width:24px;height:24px}
 .fcard h3{margin:15px 0 8px;font-size:17.5px;font-weight:800;letter-spacing:-0.025em;line-height:1.4}
 .fcard p{margin:0;font-size:14.5px;color:var(--sub);line-height:1.68}
+.fcard.wide{grid-column:1/-1}
+.fcard .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.fcard .roles li{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--sub);line-height:1.6}
+.fcard .roles b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:3px}
+@media(max-width:720px){.fcard .roles{grid-template-columns:1fr}}
 
 /* 요금제 */
 .pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
@@ -513,9 +518,19 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
       <div class="sec-head">
         <span class="kicker">관급·사급 공통</span>
         <h2>출역만으로는 부족한 현장, 공무·정산까지</h2>
-        <p>현장 경비 영수증부터 안전관리비 증빙·법정기한까지, 서류가 비어 정산에서 깎이는 일을 줄이는 기능을 담았습니다.</p>
+        <p>현장 경비 영수증부터 안전관리비 증빙·협력업체 기성·지급·법정기한까지, 서류가 비어 정산에서 깎이는 일을 줄이고 현장별로 얼마가 들어가고 남았는지 바로 보이게 했습니다.</p>
       </div>
       <div class="features">
+        <article class="fcard wide">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16v-5M10 16V8M14 16v-3M18 16V5"/></svg></div>
+          <h3>현장별 투입 · 결제 · 잔여를 한눈에</h3>
+          <p>노무비·장비비·경비·자재비·외주비를 현장별로 모아 <b>얼마가 들어갔는지</b>, <b>얼마를 결제해야 하는지</b>(노무비 지급일·외주 지급기한 포함), <b>도급금액 대비 얼마가 남았는지</b>를 보여 줍니다. 공사 도중에 도입한 현장은 그 전까지의 투입액을 이월로 넣어 누계를 맞춥니다.</p>
+          <ul class="roles">
+            <li><b>대표</b>현장별 투입 합계, 결제 대기 금액, 도급 대비 잔여와 예상 남는 금액을 신호와 함께 봅니다.</li>
+            <li><b>본사 공무·경리</b>항목별 금액과 결제 대기 목록을 보고 지급 완료를 처리합니다. 자재비 입력과 CSV 내려받기도 여기서 합니다.</li>
+            <li><b>현장소장</b>내 현장의 노무비·장비비·경비와 협력업체 계약금액·지급액·잔액을 봅니다. 손익은 본사가 공개한 현장만 보입니다.</li>
+          </ul>
+        </article>
         <article class="fcard">
           <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-3-3 1.5-1.5L9 11l4.5-4.5L15 8z"/><path d="M4 5h16v14H4z"/></svg></div>
           <h3>현장 경비 · 영수증 첨부</h3>
@@ -537,9 +552,9 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
           <p>매월 10일 원천세, 15일 근로내용확인신고, 말일 지급명세서 같은 매월 고정 기한과 키스콘 통보처럼 등록된 현장 기준 기한을 알림함과 확인 화면에 D-day로 가볍게 보여 주고, <b>매일 오전 09:00 담당자 자동 알림 발송</b>으로 오늘 챙길 일을 한 통에 정리해 보냅니다. [확인함] 한 번으로 닫히고, 자세한 내용은 공무 기본사항에서 봅니다.</p>
         </article>
         <article class="fcard">
-          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
-          <h3>관급 정산 대비 한 화면</h3>
-          <p>안전관리비와 추가공사·설계변경 근거를 “공무·정산” 탭 하나에 모았습니다. 모바일에서도 탭이 길어지지 않게 서브 버튼으로 전환하고, 법정기한은 매일 오전 09:00 자동 알림으로 가볍게 챙깁니다.</p>
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l6-4 6 4v12"/><path d="M15 21v-8h6v8"/><path d="M7 13h4M7 17h4"/></svg></div>
+          <h3>협력업체 외주 계약·기성·지급</h3>
+          <p>본사가 협력업체 명부와 외주 계약(공급가액·부가세, 계약서), 변경계약 이력, 회차별 기성 청구·확정, 지급 내역을 한곳에서 관리합니다. 현장·업체별 계약금액·기성률·미지급 기성·잔액을 표로 보고 CSV로 내려받으며, 하도급대금 지급기한은 D-day로 챙깁니다. 현장소장에게는 담당 현장의 업체별 계약금액·지급액·잔액만 보입니다.</p>
         </article>
         <article class="fcard">
           <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 7h8M8 11h6"/></svg></div>
@@ -635,6 +650,14 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
         <details class="faq-item">
           <summary>노무비·신고 자료를 실제 신고에 바로 쓸 수 있나요?</summary>
           <div class="faq-a"><p>공무온은 건설공무 담당자의 일을 돕는 참고용 도구이며 노무·세무·법률 자문을 대신하지 않습니다. 일용근로자 근로내용과 장비 월 근로대장을 표·TSV·CSV로 내려받을 수 있지만, 실제 신고·지급·계약 판단은 노무사·세무사 등 전문가의 확인이 필요합니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>협력업체(외주) 대금도 관리할 수 있나요?</summary>
+          <div class="faq-a"><p>네. 본사에서 외주 계약, 변경계약, 기성 확정, 지급을 기록하고, 현장소장은 담당 현장의 업체별 계약금액·지급액·잔액만 확인합니다. 세금계산서 발행과 실제 이체는 기존 방식대로 하시면 됩니다.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>현장별로 얼마가 들어갔고 얼마가 남았는지 볼 수 있나요?</summary>
+          <div class="faq-a"><p>네. 노무비·장비비·경비·자재비·외주비를 현장별로 합산하고, 아직 지급하지 않은 결제 대기 금액과 도급금액 대비 잔여를 보여 줍니다. 예상 남는 금액은 이미 계약된 외주 잔액까지만 빼서 계산하는 참고값이며, 앞으로 들어갈 직영 공사비와 보험료·관리비는 포함하지 않습니다.</p></div>
         </details>
         <details class="faq-item">
           <summary>4대보험 가입 대상은 어떻게 점검하나요?</summary>
