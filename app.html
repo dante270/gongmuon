@@ -70,6 +70,17 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .topact{display:flex;align-items:center;gap:2px}
 .hlink{color:var(--sub);font-size:13px;font-weight:700;text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap}
 .hlink:hover{color:var(--ink);background:var(--bg)}
+/* ===== 대표 보기 전용 전환 [대표 | 본사 | 현장소장] ===== */
+.modebar{max-width:1180px;margin:0 auto;padding:2px 16px 6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.modebar[hidden]{display:none!important}
+.mseg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.mseg button{min-height:38px;padding:0 16px;border:0;border-right:1px solid var(--line2);background:#fff;color:var(--sub);font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.mseg button:last-child{border-right:0}
+.mseg button:hover{color:var(--ink)}
+.mseg button[aria-pressed="true"]{background:var(--dark);color:#fff}
+.mnote{font-size:12.5px;font-weight:800;color:var(--warn);background:var(--warnbg);border:1px solid #FDE9B5;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.mnote:empty{display:none}
+.note.ro-banner{background:var(--tint);color:var(--ort);border:1px solid var(--tint2);padding:8px 14px;font-size:13px;font-weight:700;line-height:1.5}
 nav.tabs{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;gap:2px;overflow:visible;scrollbar-width:none;position:relative}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs .tabitem{position:relative;display:flex;flex:none}
@@ -642,6 +653,9 @@ footer{margin-top:8px;background:#fff;border-top:1px solid var(--line)}
   .seg button{min-height:32px;padding:0 11px;font-size:12.5px}
   .mgr select{max-width:132px}
   .demo-reset{margin-left:0;padding:0 9px;font-size:12px}
+  .modebar{padding:0 12px 6px;gap:4px 8px}
+  .mseg button{min-height:34px;padding:0 11px;font-size:12.5px}
+  .mnote{font-size:11.5px;padding:2px 8px}
   .top{padding:7px 12px 2px}
   .brand{font-size:17px;gap:7px}
   .brand svg{width:34px;height:19px}
@@ -1003,6 +1017,15 @@ button.wmain:hover,
         <a class="hlink" href="guide.html" title="건설공무 기본사항 보기">공무 기본사항</a>
         <a class="hlink" href="./" title="공무온 서비스 소개">서비스 소개</a>
       </div>
+    </div>
+    <!-- 대표 보기 전용 전환 [대표 | 본사 | 현장소장] — 시연 모드 바와 별도로 대표 화면 안쪽 상단에만 보인다 -->
+    <div class="modebar" id="execModeBar" role="region" aria-label="대표 보기 전용 전환" hidden>
+      <div class="mseg" role="group" aria-label="대표 화면 보기 전환">
+        <button type="button" data-act="execMode" data-v="대표" aria-pressed="true">대표</button>
+        <button type="button" data-act="execMode" data-v="본사" aria-pressed="false">본사</button>
+        <button type="button" data-act="execMode" data-v="소장" aria-pressed="false">현장소장</button>
+      </div>
+      <span class="mnote" id="execModeNote" hidden></span>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="메뉴"></nav>
   </header>
@@ -1370,12 +1393,13 @@ try {
 } catch (e) { canSave = false; }
 if (!store) { store = makeSeed(); save(); }
 function save(){
+  if (viewOnly()) return;   /* 대표 · 보기 전용 — localStorage 변경 0 */
   if (!canSave) return;
   try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { canSave = false; toast('브라우저 저장 공간이 부족해 저장하지 못했습니다. 「데이터 초기화」 후 다시 시도해 주세요.', 'bad'); }
 }
 
 /* ---------- 상태 ---------- */
-var S = { role: '대표', mgr: 'm1', site: 's1', tab: 'brief', modal: null,
+var S = { role: '대표', viewAs: '', mgr: 'm1', site: 's1', tab: 'brief', modal: null,
   receipt: { sampleId: null, scanning: false, result: false, uploaded: null, fileName: '' },
   billDraft: false, docPreview: null, contractOpen: false, leaseDoc: null, contractWorker: null,
   dailyError: '', expPay: '', expPhoto: null, expForm: { cat: '현장경비', amt: '', memo: '' }, contractsSheet: 'site', docsSheet: 'docs',
@@ -1415,10 +1439,45 @@ var ROLE_TABS = {
     ['bill', '기성·외주·추가공사', '기성', IC.bill]
   ]
 };
-function roleTabs(){ return ROLE_TABS[S.role] || ROLE_TABS['본사']; }
+/* ---------- 대표 보기 전용 전환 ----------
+   S.viewAs: '' = 대표 화면 그대로 | '본사' | '소장' = 대표가 본사·현장소장 화면을 보기 전용으로 열람
+   S.role 은 항상 '대표' 로 두고, 화면을 그리는 역할만 vRole() 로 바꿔 끼운다 — 쓰기 동작·저장은 viewOnly() 로 막는다. */
+function viewOnly(){ return !!(S && S.role === '대표' && S.viewAs); }
+function vRole(){ return viewOnly() ? S.viewAs : S.role; }
+var RO_BANNER_TEXT = '대표 · 보기 전용 화면입니다. 회사 전체 자료를 열람할 수 있으며, 저장·확정·반려·지급·삭제 버튼은 표시되지 않습니다.';
+/* 보기 전용 화면에서 숨기는 쓰기 동작 (저장·작성·확정·승인·반려·지급·삭제·추가·업로드·전달) */
+var WRITE_ACTS = {
+  reset:1, doReset:1, gosojang:1,
+  reedit:1, cancelReedit:1, photoSample:1, photoDel:1, photoClear:1, copyYesterday:1, checkAll:1, toggleWorker:1, openWage:1,
+  mqty:1, mpreset:1, mreason:1, mReset:1, mSave:1, openExtra:1, saveExtra:1,
+  dbwOpen:1, dbwClose:1, dbwClear:1, dbwQty:1, dbwReason:1, dbwPick:1, dbwSave:1,
+  dbeOpen:1, dbeClose:1, dbeClear:1, dbePick:1, dbeSave:1,
+  eqToggle:1, eqReset:1, weather:1, eqReturn:1, doReturnRental:1, submitDaily:1,
+  reflect:1, addExpense:1, expPay:1, expPhotoSample:1, expPhotoClear:1,
+  fixSafety:1, openSafetyBudget:1, sbPlanPreset:1, saveSafetyBudget:1, openSafetyRec:1,
+  safetyRecPhotoSample:1, safetyRecPhotoClear:1, saveSafetyRec:1, closeSafety:1, reopenSafety:1,
+  attachSafetyDoc:1, openSafetyAdd:1, saveSafetyAdd:1,
+  openClaimCreate:1, saveClaimCreate:1, openClaimReview:1, saveClaimReview:1,
+  openClaimDecision:1, approveClaim:1, doApproveClaim:1, doRejectClaim:1,
+  openBudget:1, budSample:1, budPreset:1, budApply:1, saveBudget:1,
+  openPrime:1, primePick:1, savePrime:1,
+  openRegWorker:1, saveRegWorker:1, openRegEquip:1, saveRegEquip:1,
+  openRegSub:1, saveRegSub:1, openChangeSub:1, saveChangeSub:1,
+  openRegSite:1, saveRegSite:1, openSitePeriod:1, saveSitePeriod:1,
+  openSubPay:1, saveSubPay:1, safetyManageOn:1, spPhase:1, spKind:1, spSafety:1, assignMgr:1,
+  openChg:1, chgPhotoSample:1, chgDrawingSample:1, chgPhotoClear:1, chgDrawingClear:1, saveChg:1,
+  serveDoc:1,
+  confirmAtt:1, returnAtt:1, doReturnAtt:1, settleExp:1, openExpAdjust:1, saveExpAdjust:1,
+  openExpReject:1, saveExpReject:1, confirmExp:1, rejectExp:1, approveReceipt:1,
+  settleReceipt:1, openReceiptAdjust:1, saveReceiptAdjust:1, openReceiptReject:1,
+  saveReceiptReject:1, rejectReceipt:1
+};
+/* 보기 전용에서도 켜 둬도 되는 조회용 필터 입력칸 */
+var VIEW_ONLY_FIELDS = { expfMonth:1, expfPay:1, expfAcct:1, expfQ:1, lgSite:1, lgFrom:1, lgTo:1, lbSite:1, lbMonth:1 };
+function roleTabs(){ return ROLE_TABS[vRole()] || ROLE_TABS['본사']; }
 function tabExists(k){ return roleTabs().some(function(t){ return t[0] === k; }); }
 function canHq(){ return S.role === '본사'; }
-function canPlan(){ return S.role === '본사' || S.role === '대표'; }
+function canPlan(){ return (S.role === '본사' || S.role === '대표') && !viewOnly(); }
 /* 안전관리비 증빙 구조 — 구매 1건(공통 구매 증빙 1세트) ↔ 지급·설치 기록 여러 건(날짜·대상·장소별 분할 누적) */
 var SAFE_PURCHASE_DOCS = [['tax', '세금계산서'], ['bill', '거래명세서'], ['photo', '구매사진·영수증']];
 var SAFE_PLAN_ITEMS = [['facility', '안전시설비'], ['ppe', '개인보호구'], ['edu', '안전보건교육비'], ['health', '보건관리비'], ['risk', '위험성평가 · 안전점검비'], ['etc', '기타 안전보건활동비']];
@@ -1622,18 +1681,18 @@ function tabMenuItems(k){
   if (k === 'contracts') return CONTRACT_SHEETS.map(function(x, i){ return { kind: 'sheet', v: x[0], num: i + 1, label: x[1] }; });
   if (k === 'brief') return [['sec-exec-sum', '전 현장 요약', 1], ['sec-exec-unpaid', '미지급금 처리 현황', 2], ['sec-exec-approve', '최종 승인 필요', 3], ['sec-exec-alert', '예산 초과 경보', 4]].map(jumpMenuItem);
   if (k === 'money' || k === 'bill'){
-    if (S.role === '소장') return [['sec-budget', '실행예산 대비표', 1], ['sec-flow', '기성 청구 검토 · 상신', 2], ['sec-subk-so', '외주 계약 현황', 3], ['sec-chg', '추가공사 · 설계변경', 4]].map(jumpMenuItem);
+    if (vRole() === '소장') return [['sec-budget', '실행예산 대비표', 1], ['sec-flow', '기성 청구 검토 · 상신', 2], ['sec-subk-so', '외주 계약 현황', 3], ['sec-chg', '추가공사 · 설계변경', 4]].map(jumpMenuItem);
     return [['sec-budget', '실행예산 대비표', 1], ['sec-subk', '외주 · 도급 · 지급', 2], ['sec-chg', '추가공사 · 설계변경', 3]].map(jumpMenuItem);
   }
   if (k === 'safety') return [['sec-safety-table', '구매목록 및 영수증', 1], ['sec-safety-rec', '지급 및 사용현황', 2], ['sec-safety-fix', '누락보완', 3], ['sec-safety-print', '정산마감 · 제출서류 인쇄', 4]].map(jumpMenuItem);
   if (k === 'receipt'){
-    if (S.role === '소장') return [['sec-exp-add', '경비 등록', 1], ['sec-exp-my', '내가 올린 경비', 2]].map(jumpMenuItem);
+    if (vRole() === '소장') return [['sec-exp-add', '경비 등록', 1], ['sec-exp-my', '내가 올린 경비', 2]].map(jumpMenuItem);
     return [['sec-exp-pend', '소장 경비 확인 · 정산', 1], ['sec-ocr', '영수증 · 거래명세서 자동입력', 2], ['sec-exp-recent', '최근 경비 · 영수증', 3]].map(jumpMenuItem);
   }
   if (k === 'confirm') return [['conf-pending', '확인 대기', 1], ['conf-alerts', '안전관리비 증빙 누락', 2], ['conf-done', '끝난 것 · 확정', 3]].map(jumpMenuItem);
   if (k === 'daily'){
-    if (S.role !== '소장') return [];
-    if (S.role === '소장'){
+    if (vRole() !== '소장') return [];
+    if (vRole() === '소장'){
       var draft = store.drafts[S.site]; var date = (draft && draft.date) || TODAY;
       var curAtt = store.att[attId(S.site, date)];
       if (curAtt && (curAtt.status === 'entered' || curAtt.status === 'confirmed')){
@@ -1826,14 +1885,14 @@ function dbePanelHTML(d){
   return head + rows;
 }
 function refreshDbw(){
-  if (S.tab !== 'daily' || S.role !== '소장') return;
+  if (S.tab !== 'daily' || vRole() !== '소장') return;
   var d = ensureDraft();
   var wl = $('wlist'); if (wl) wl.innerHTML = wlistHTML(d);
   var res = $('dbwResults'); if (res){ var show = !!(S.dbSearch.w || S.dbSearch.wOpen); res.hidden = !show; res.innerHTML = show ? dbwPanelHTML(d) : ''; }
   var clr = $('btn-dbw-clear'); if (clr) clr.hidden = !S.dbSearch.w;
 }
 function refreshDbe(){
-  if (S.tab !== 'daily' || S.role !== '소장') return;
+  if (S.tab !== 'daily' || vRole() !== '소장') return;
   var d = ensureDraft();
   var res = $('dbeResults'); if (res){ var show = !!(S.dbSearch.e || S.dbSearch.eOpen); res.hidden = !show; res.innerHTML = show ? dbePanelHTML(d) : ''; }
   var clr = $('btn-dbe-clear'); if (clr) clr.hidden = !S.dbSearch.e;
@@ -1956,14 +2015,24 @@ function toast(msg, kind){
    상단 크롬 (역할 · 탭 · 현장 바)
    ============================================================ */
 function tabBadge(k){
-  if (S.role === '본사' && k === 'confirm'){ var cb = confSiteId(); return pendingList(cb === 'all' ? null : cb, false).length; }
-  if (S.role === '소장' && k === 'bill') return pendingList(S.site, true).length;
+  if (vRole() === '본사' && k === 'confirm'){ var cb = confSiteId(); return pendingList(cb === 'all' ? null : cb, false).length; }
+  if (vRole() === '소장' && k === 'bill') return pendingList(S.site, true).length;
   return 0;
 }
 function syncChrome(){
-  document.querySelectorAll('.seg [data-act="role"]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === S.role)); });
+  var vr = vRole();
+  document.querySelectorAll('.seg [data-act="role"]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === vr)); });
   var wrap = $('mgrWrap'), sel = $('mgrSel');
-  wrap.hidden = S.role !== '소장';
+  wrap.hidden = vr !== '소장';
+  /* 대표 보기 전용 전환 [대표 | 본사 | 현장소장] — 대표 화면에서만 보인다 */
+  var mb = $('execModeBar'), mn = $('execModeNote');
+  if (mb){
+    mb.hidden = S.role !== '대표';
+    if (S.role === '대표'){
+      Array.prototype.forEach.call(mb.querySelectorAll('[data-act="execMode"]'), function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === (S.viewAs || '대표'))); });
+      if (mn){ mn.hidden = !S.viewAs; mn.textContent = S.viewAs === '본사' ? '본사 화면 보기 · 보기 전용' : (S.viewAs === '소장' ? '현장소장 화면 보기 · 보기 전용' : ''); }
+    }
+  }
   sel.innerHTML = Object.keys(store.managers).map(function(mid){
     var m = store.managers[mid], sid = siteOfMgr(mid);
     return '<option value="' + mid + '"' + (S.mgr === mid ? ' selected' : '') + '>' + esc(m.name) + ' 소장 · ' + esc(sid ? siteName(sid).replace(' (예시)', '') : '') + '</option>';
@@ -2012,9 +2081,9 @@ function bindTabDd(){
 }
 function sitebarHTML(){
   var cur = curSite(), p = sitePeriod(cur);
-  if (S.role === '대표' && S.tab === 'brief') return '';
+  if (vRole() === '대표' && S.tab === 'brief') return '';
   var mgrTxt;
-  if (S.role === '소장'){ var m = store.managers[S.mgr] || {}; mgrTxt = '<span class="ksub"><b style="color:var(--ink)">' + esc(m.name || '') + '</b> 소장 · 도급 ' + eok(cur.amount) + '원</span>'; }
+  if (vRole() === '소장'){ var m = store.managers[S.mgr] || {}; mgrTxt = '<span class="ksub"><b style="color:var(--ink)">' + esc(m.name || '') + '</b> 소장 · 도급 ' + eok(cur.amount) + '원</span>'; }
   else mgrTxt = '<span class="ksub">도급 ' + eok(cur.amount) + '원</span>';
   var job = '<span class="sitejob" id="sitejob">' +
     '<span class="chip ' + (siteKind(cur) === '관급' ? 'or' : '') + '" id="site-kind-chip">' + esc(siteKind(cur)) + '</span>' +
@@ -2023,7 +2092,7 @@ function sitebarHTML(){
     periodBadgeHTML(p) +
     ((p.has || p.done) ? '<span class="elapb">' + esc(p.elapTxt) + '</span>' : '') +
     mgrTxt + '</span>';
-  if (S.role === '소장') return '<span class="sitchip" aria-pressed="true"><b>' + esc(cur.name) + '</b></span>' + job;
+  if (vRole() === '소장') return '<span class="sitchip" aria-pressed="true"><b>' + esc(cur.name) + '</b></span>' + job;
   var h = Object.keys(store.sites).map(function(id){ var s = store.sites[id]; return '<button type="button" class="sitchip" data-act="site" data-v="' + id + '" aria-pressed="' + (S.site === id) + '"><b>' + esc(s.name) + '</b></button>'; }).join('');
   return h + job;
 }
@@ -2044,14 +2113,40 @@ function render(){
     default: v = viewConfirm();
   }
   $('view').innerHTML = v;
+  if (viewOnly()){
+    /* 대표 · 보기 전용 — 안내 한 줄을 맨 위에 두고, 저장·확정·반려·지급·삭제 같은 쓰기 버튼과 입력칸을 거둔다 */
+    $('view').insertAdjacentHTML('afterbegin', '<div class="note ro-banner" id="exec-ro-banner" role="note">' + RO_BANNER_TEXT + '</div>');
+    viewOnlyClean($('view'));
+  }
   renderModal();
   scheduleSpy();
+}
+/* 보기 전용 화면 정리 — 쓰기 동작 버튼·업로드·입력칸을 숨기거나 잠근다 (조회용 필터는 유지) */
+function viewOnlyClean(root){
+  if (!root || !viewOnly()) return;
+  Array.prototype.forEach.call(root.querySelectorAll('[data-act]'), function(el){
+    if (WRITE_ACTS[el.dataset.act] && el.parentNode) el.parentNode.removeChild(el);
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('input[type="file"], [data-change]'), function(el){
+    var lab = el.closest ? el.closest('label') : null;
+    if (lab && lab.parentNode) lab.parentNode.removeChild(lab);
+    else if (el.parentNode) el.parentNode.removeChild(el);
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('input, textarea, select'), function(el){
+    var f = (el.dataset && el.dataset.field) || '';
+    if (f && VIEW_ONLY_FIELDS[f]) return;
+    try { el.disabled = true; } catch (e) {}
+    el.setAttribute('aria-disabled', 'true');
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.pend-actions, .evbtn'), function(el){
+    if (!el.children.length && !String(el.textContent || '').trim() && el.parentNode) el.parentNode.removeChild(el);
+  });
 }
 
 /* ============================================================
    일보 탭
    ============================================================ */
-function viewDaily(){ return S.role === '소장' ? dailyInputHTML() : dailyLogHTML(); }
+function viewDaily(){ return vRole() === '소장' ? dailyInputHTML() : dailyLogHTML(); }
 
 function wrowHTML(w, d){
   var e = d.entries[w.id], present = !!e;
@@ -2316,7 +2411,7 @@ function aiResultHTML(s){
     (ref ? '<div class="note ok" style="margin-top:8px">실행예산에 반영했습니다 — ' + esc(s.add.label) + ' 집행 누계 +' + won(total) + '원 · 확인 탭에서 본사 승인을 기다립니다.</div>' : '') +
     '<div class="row" style="margin-top:10px"><button type="button" class="btn pri" data-act="reflect"' + (ref ? ' disabled' : '') + '>' + (ref ? '반영 완료 ✓' : '실행예산에 반영하고 승인 요청') + '</button><button type="button" class="btn" data-act="rescan">다시 찍기</button></div></section>';
 }
-function viewReceipt(){ return S.role === '소장' ? viewReceiptSojang() : viewReceiptHq(); }
+function viewReceipt(){ return vRole() === '소장' ? viewReceiptSojang() : viewReceiptHq(); }
 function expStatusChip(st){ return st === 'confirmed' ? '<span class="chip ok">정산 승인</span>' : st === 'rejected' ? '<span class="chip bad">수정 요청</span>' : '<span class="chip warn">본사 확인 대기</span>'; }
 function expStatusText(st){ return st === 'confirmed' ? '정산 승인' : st === 'rejected' ? '수정 요청' : '확인 대기'; }
 
@@ -2462,7 +2557,7 @@ function expDocHTML(list){
     '<p>위 경비 지출 내역과 영수증 사진을 확인합니다. ' + TODAY + ' · ○○건설(주) (예시)</p></div>';
 }
 function refreshExpFilter(){
-  if (S.tab !== 'receipt' || S.role === '소장') return;
+  if (S.tab !== 'receipt' || vRole() === '소장') return;
   var box = $('exp-filter-list'); if (!box) return;
   var list = expFiltered();
   box.innerHTML = expFilterTableHTML(list);
@@ -2702,7 +2797,7 @@ function claimStageChip(c){
   return '<span class="chip or">① 협력업체 청구 접수</span>';
 }
 function claimFlowCard(k, c){
-  var isSojang = S.role === '소장';
+  var isSojang = vRole() === '소장';
   var st = c.st;
   var review = (c.reviewAmt !== '' && c.reviewAmt != null) ? +c.reviewAmt : null;
   var diff = review != null ? review - (+c.req || 0) : null;
@@ -2716,7 +2811,10 @@ function claimFlowCard(k, c){
   var s3txt = st === '상신' ? '요청 금액 확인 → 승인(지급 확정) 또는 조정/반려' : (st === '확정' ? (won(c.conf) + '원 지급 확정' + (c.decidedBy ? ' · ' + esc(c.decidedBy) : '')) : '본사·대표 승인 대기');
   var att = (c.attachments && c.attachments.length) ? c.attachments.map(function(a){ return '<span class="chip">첨부 · ' + esc(a) + '</span>'; }).join(' ') : '<span class="ksub">첨부 없음</span>';
   var acts = '';
-  if (isSojang){
+  if (viewOnly()){
+    if (st === '접수') acts = '<div class="pend-actions" style="margin-left:auto"><span class="chip or">현장소장 검토 대기</span></div>';
+    else if (st === '상신') acts = '<div class="pend-actions" style="margin-left:auto"><span class="chip warn">본사 승인 대기</span></div>';
+  } else if (isSojang){
     if (st === '접수') acts = '<div class="pend-actions" style="margin-left:auto"><button type="button" class="btn pri sm" data-act="openClaimReview" data-k="' + k.id + '" data-no="' + c.no + '" data-ev="claimreview-' + k.id + '-' + c.no + '">현장 검토 완료 · 본사 상신</button></div>';
     else if (st === '상신') acts = '<div class="pend-actions" style="margin-left:auto"><span class="chip warn">본사 승인 대기</span></div>';
   } else {
@@ -2807,7 +2905,7 @@ function subkSectionHTML(sid){
   var canEditSub = S.role === '본사';
   var right = canEditSub
     ? '<button type="button" class="btn pri sm" data-act="openClaimCreate" id="btn-claim-create">+ 기성 청구 접수</button><button type="button" class="btn sm" data-act="openRegSub" id="btn-reg-sub">+ 외주 도급계약 등록</button>'
-    : '<span class="chip">현황 조회' + (S.role === '대표' ? ' · 최종 승인/반려' : '') + '</span>';
+    : '<span class="chip">현황 조회' + ((S.role === '대표' && !viewOnly()) ? ' · 최종 승인/반려' : '') + '</span>';
   var head = secHead(2, '외주(협력업체) 도급계약 · 기성 · 지급', '① 협력업체 청구 접수(현장소장·본사) → ② 현장소장 검토·본사 상신 → ③ 본사·대표 승인(지급 확정)', right);
   return '<section class="card" id="sec-subk">' + head +
     (canEditSub ? '<div class="ksub" style="margin-bottom:4px">협력사 청구(구두·서류)는 현장소장·본사가 [+ 기성 청구 접수]로 등록(① 접수) → 반드시 현장소장 검토·본사 상신(②)을 거쳐야 본사·대표 승인(③)으로 넘어갑니다. 접수 상태에서는 승인할 수 없습니다.</div>' : '') +
@@ -2837,8 +2935,8 @@ function prgSliderBox(site, f){
     '<div class="sub" id="prg-note">' + prgNoteHTML(f) + '</div></div>';
 }
 function viewBill(){
-  if (S.role === '소장') return viewSojangBill();
-  if (S.role === '대표') return viewExecBill();
+  if (vRole() === '소장') return viewSojangBill();
+  if (vRole() === '대표') return viewExecBill();
   return viewHqBill();
 }
 function viewHqBill(){
@@ -4098,6 +4196,7 @@ function renderModal(){
     }
   }
   root.innerHTML = html;
+  if (viewOnly()) viewOnlyClean(root);
   document.body.classList.add('modal-open');
 }
 var WAGE_PRESETS = {
@@ -4135,7 +4234,7 @@ function refreshDbeModal(){
   var btn = $('btn-dbe-add'); if (btn) btn.disabled = !m.confirm;
 }
 function refreshDailySum(){
-  if (S.tab !== 'daily' || S.role !== '소장') return;
+  if (S.tab !== 'daily' || vRole() !== '소장') return;
   var d = ensureDraft(); var t = draftTotals(d);
   var set = function(id, html){ var e = $(id); if (e) e.innerHTML = html; };
   set('dPeople', t.people + '명'); set('dGongsu', '· ' + f1(t.gongsu) + '공수'); set('dEqN', t.eqN + '대');
@@ -4169,9 +4268,10 @@ var ACT = {};
 ACT.closeModal = closeModal;
 ACT.modalBackdrop = function(el, e){ if (e.target === el) closeModal(); };
 ACT.reset = function(){ S.modal = { type: 'reset' }; renderModal(); };
-ACT.doReset = function(){ try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+ACT.doReset = function(){ if (viewOnly()){ toast('대표 · 보기 전용 화면에서는 시연 데이터를 초기화할 수 없습니다.', 'bad'); return; } try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
 ACT.role = function(el){
-  var r = el.dataset.v; if (S.role === r) return;
+  var r = el.dataset.v; if (S.role === r && !S.viewAs) return;
+  S.viewAs = '';   /* 시연 모드 역할을 누르면 대표 보기 전용 전환은 풀린다 */
   S.role = r; S.modal = null; S.contractsSheet = 'site'; S.docsSheet = 'docs'; S.expPay = ''; S.expPhoto = null; S.expForm = { cat: '현장경비', amt: '', memo: '' }; S.dailyError = ''; resetDbSearch();
   clearScanTimers(); S.receipt = { sampleId: null, scanning: false, result: false, uploaded: null, fileName: '' };
   if (r === '소장'){ S.site = siteOfMgr(S.mgr) || S.site; S.tab = 'daily'; ensureDraft(); }
@@ -4179,12 +4279,25 @@ ACT.role = function(el){
   else { S.tab = 'confirm'; }
   render(); scrollTop();
 };
+/* 대표 화면 안의 [대표 | 본사 | 현장소장] 보기 전용 전환 — S.viewAs만 바꾸고 S.role 은 '대표' 그대로 둔다 */
+ACT.execMode = function(el){
+  if (S.role !== '대표') return;
+  var v = el.dataset.v || '대표';
+  var as = (v === '본사' || v === '소장') ? v : '';
+  if ((S.viewAs || '') === as) return;
+  S.viewAs = as; S.modal = null; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; S.dailyError = ''; resetDbSearch();
+  clearScanTimers(); S.receipt = { sampleId: null, scanning: false, result: false, uploaded: null, fileName: '' };
+  if (as === '본사'){ S.tab = 'contracts'; }
+  else if (as === '소장'){ S.tab = 'daily'; S.mgr = mgrOfSite(S.site) || Object.keys(store.managers)[0] || S.mgr; S.site = siteOfMgr(S.mgr) || S.site; }
+  else { S.tab = 'brief'; }
+  render(); scrollTop();
+};
 ACT.tab = function(el){
   var v = el.dataset.v; if (!tabExists(v)) return;
   closeAllDd();
   S.tab = v; S.dailyError = ''; S.modal = null; resetDbSearch();
   if (v === 'docs' || v === 'contracts'){ if (v === 'contracts') S.contractsSheet = 'site'; if (v === 'docs') S.docsSheet = 'docs'; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; }
-  if (v === 'daily' && S.role === '소장') ensureDraft();
+  if (v === 'daily' && vRole() === '소장' && !viewOnly()) ensureDraft();
   render(); scrollTop();
 };
 ACT.tabmenu = function(el){
@@ -4196,7 +4309,7 @@ ACT.tabmenu = function(el){
     S.tab = tabK;
     if (tabK === 'contracts'){ S.contractsSheet = v; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; }
     if (tabK === 'docs'){ S.docsSheet = v; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; }
-    if (tabK === 'daily' && S.role === '소장') ensureDraft();
+    if (tabK === 'daily' && vRole() === '소장' && !viewOnly()) ensureDraft();
     render(); scrollTop();
     return;
   }
@@ -4204,7 +4317,7 @@ ACT.tabmenu = function(el){
   var changed = (S.tab !== tabK) || (!!sheet && (S.contractsSheet || 'site') !== sheet);
   S.tab = tabK;
   if (sheet){ S.contractsSheet = sheet; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; }
-  if (tabK === 'daily' && S.role === '소장') ensureDraft();
+  if (tabK === 'daily' && vRole() === '소장' && !viewOnly()) ensureDraft();
   if (changed){ resetDbSearch(); render(); scrollTop(); }
   var t = $(v);
   if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4212,7 +4325,7 @@ ACT.tabmenu = function(el){
   renderLocbar(v);
 };
 ACT.site = function(el){ resetDbSearch(); S.site = el.dataset.v; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; S.receipt = { sampleId: null, scanning: false, result: false, uploaded: null, fileName: '' }; render(); };
-ACT.gosojang = function(){ resetDbSearch(); S.role = '소장'; S.mgr = mgrOfSite(S.site) || S.mgr; S.site = siteOfMgr(S.mgr) || S.site; S.tab = 'daily'; ensureDraft(); render(); scrollTop(); };
+ACT.gosojang = function(){ resetDbSearch(); S.viewAs = ''; S.role = '소장'; S.mgr = mgrOfSite(S.site) || S.mgr; S.site = siteOfMgr(S.mgr) || S.site; S.tab = 'daily'; ensureDraft(); render(); scrollTop(); };
 ACT.jump = function(el){ var t = $(el.dataset.v); if (!t) return; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); Array.prototype.forEach.call(document.querySelectorAll('.jumpchips button'), function(b){ b.setAttribute('aria-pressed', String(b === el)); }); markDdActive(el.dataset.v); renderLocbar(el.dataset.v); };
 ACT.execSite = function(el){ S.site = el.dataset.v; S.tab = 'money'; render(); scrollTop(); };
 ACT.contractsSheet = function(el){ S.contractsSheet = el.dataset.v; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; render(); scrollTop(); };
@@ -5004,6 +5117,7 @@ ACT.rejectReceipt = function(el){
 /* --- 필드 입력 --- */
 function onField(el){
   var f = el.dataset.field; if (!f) return;
+  if (viewOnly() && !VIEW_ONLY_FIELDS[f]) return;   /* 보기 전용 — 조회용 필터 말고는 입력을 반영하지 않는다 */
   if (f === 'expCat' || f === 'expAmt' || f === 'expMemo'){ if (!S.expForm) S.expForm = {}; S.expForm[f === 'expCat' ? 'cat' : (f === 'expAmt' ? 'amt' : 'memo')] = el.value; return; }
   if (el.dataset.k){ // 장비 오늘 금액
     var d = ensureDraft(); var k = el.dataset.k;
@@ -5063,6 +5177,8 @@ document.addEventListener('click', function(e){
   var t = e.target.closest('[data-act]'); if (!t) return;
   if (t.tagName === 'SUMMARY') return;
   var act = t.dataset.act;
+  /* 대표 · 보기 전용 — 쓰기 동작은 어떤 경로로든 실행하지 않는다 */
+  if (viewOnly() && (WRITE_ACTS[act] || act === 'setSiteKind' || act === 'setSafetyManage' || act === 'setSitePhase')){ e.preventDefault(); toast('대표 · 보기 전용 화면입니다. 저장·확정·반려·지급·삭제는 할 수 없습니다.', 'bad'); return; }
   if (ACT[act]){ if (!(act === 'modalBackdrop' && e.target !== t)) e.preventDefault(); ACT[act](t, e); }
 });
 document.addEventListener('input', function(e){
@@ -5070,7 +5186,8 @@ document.addEventListener('input', function(e){
 });
 document.addEventListener('change', function(e){
   var el = e.target;
-  if (el.id === 'mgrSel'){ S.mgr = el.value; if (S.role === '소장'){ S.site = siteOfMgr(S.mgr) || S.site; S.tab = 'daily'; ensureDraft(); render(); } return; }
+  if (el.id === 'mgrSel'){ S.mgr = el.value; if (S.role === '소장'){ S.site = siteOfMgr(S.mgr) || S.site; S.tab = 'daily'; ensureDraft(); render(); } else if (viewOnly()){ S.site = siteOfMgr(S.mgr) || S.site; render(); } return; }
+  if (viewOnly()){ var vff = el.dataset && el.dataset.field; if (vff && VIEW_ONLY_FIELDS[vff]) onField(el); return; }   /* 보기 전용 — 저장소를 바꾸는 입력·파일 변경을 막는다 */
   if (el.dataset && el.dataset.field === 'siteDoneDate'){ var sdd = curSite(); if (el.value){ sdd.doneDate = el.value; save(); render(); toast('준공일(실준공·사용승인일)을 ' + el.value + '로 저장했습니다.', 'ok'); } return; }
   var c = el.dataset ? el.dataset.change : null;
   if (c === 'photo'){
