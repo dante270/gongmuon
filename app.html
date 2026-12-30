@@ -2605,7 +2605,7 @@ function siteSheetHTML(sid, site){
     '<div class="dp-badges">' + periodBadgeHTML(pp) + (pp.has ? '<span class="elapb">' + esc(pp.elapTxt) + '</span>' : '') +
       (canHqUser ? '<button type="button" class="btn pri sm" data-act="openSitePeriod" id="btn-edit-period">공사기간 수정</button>' : '') + '</div>' +
     periodBarHTML(pp, site.progress) + '</div>';
-  return '<section class="card regsec" id="reg-site">' + secHead(1, '현장 · 소장 설정', '현장 기본정보 · 소장 배정 · 원도급계약서 자동 세팅 · 실행예산 편성', right) +
+  return '<section class="card regsec" id="reg-site">' + secHead(1, '현장 · 원도급 등록', '현장 기본정보 · 소장 배정 · 원도급계약서 자동 세팅 · 실행예산 편성', right) +
     periodPanel +
     '<div class="kvgrid"><div><span>현장명</span><b>' + esc(site.name) + '</b></div><div><span>발주처</span><b>' + esc(site.owner) + '</b></div>' +
     '<div><span>도급금액</span><b>' + won(site.amount) + '원</b></div><div><span>공사기간</span><b>' + (pp.has ? '총 ' + pp.total + '일 · ' + esc(pp.elapTxt) : '미입력') + '</b></div>' +
@@ -3044,7 +3044,7 @@ function renderModal(){
     html = modalShell('원도급계약서 등록 <span class="chip or">자동 세팅</span>', '예시 원도급계약서 확인 → 등록하면 ① 현장 기본정보 ② 키스콘·착공계 법정기한 D-day ③ 안전관리비 계상액 ④ 실행예산 기준선이 한 번에 세팅됩니다',
       '<div class="primepick">' + Object.keys(PRIME_SAMPLES).map(function(k){ var x = PRIME_SAMPLES[k]; return '<button type="button" data-act="primePick" data-v="' + k + '" aria-pressed="' + ((m.sampleId || 'p1') === k) + '"><b>' + esc(x.name) + '</b><span>' + esc(x.summary) + '</span></button>'; }).join('') + '</div>' +
       primePreviewHTML(pp) +
-      '<div class="ksub">등록하면 새 현장으로 전환되고 「현장 · 소장 설정」에 원도급계약서·법정기한 D-day가 표시됩니다. 실행예산은 등록 후 [실행예산 편성·수정]에서 조정합니다.</div>',
+      '<div class="ksub">등록하면 새 현장으로 전환되고 「현장 · 원도급 등록」에 원도급계약서·법정기한 D-day가 표시됩니다. 실행예산은 등록 후 [실행예산 편성·수정]에서 조정합니다.</div>',
       '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="savePrime" id="btn-save-prime">등록하고 자동 세팅 적용</button>');
   } else if (m.type === 'budgetEdit'){
     var curB = curSite();
