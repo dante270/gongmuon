@@ -3649,10 +3649,9 @@ var DOC_SHEETS = [
   ['ledger', '경리 내보내기']
 ];
 function viewDocs(){
-  var sid = S.site, site = curSite(), isExec = S.role === '대표';
+  var sid = S.site, site = curSite();
   var sheet = S.docsSheet || 'docs';
   if (!DOC_SHEETS.some(function(x){ return x[0] === sheet; })) sheet = 'docs';
-  var head = '<div><h1>서류</h1><div class="sub">근로계약·임금명세서, 월말 마감·신고, 현장 사진대지, 노무비·장비 집계, 신고 자료, 경리 내보내기 — <b>계약·등록에서 만든 서류와 공무 자료</b>를 한 곳에서 확인하고 인쇄·내려받기합니다.</div><div class="ksub" style="margin-top:2px">이번 현장: <b style="color:var(--ink)">' + esc(site.name) + '</b>' + (isExec ? ' · 대표 조회 전용' : '') + '</div></div>';
   var subnav = '<div class="subnav" role="tablist" aria-label="서류 하위 시트">' + DOC_SHEETS.map(function(x, i){
     return '<button type="button" role="tab" data-act="docsSheet" data-v="' + x[0] + '" aria-selected="' + (sheet === x[0]) + '" id="dcsheet-' + x[0] + '"><i>' + (i + 1) + '</i>' + x[1] + '</button>';
   }).join('') + '</div>';
@@ -3661,7 +3660,7 @@ function viewDocs(){
   else if (sheet === 'report') body = reportCardHTML(sid);
   else if (sheet === 'ledger') body = viewLedger();
   else body = outputSheetHTML(sid, site);
-  return head + subnav + body;
+  return subnav + body;
 }
 function viewContracts(){
   var sid = S.site, site = curSite();
