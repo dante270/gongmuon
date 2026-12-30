@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
 <meta name="darkreader-lock">
 <meta name="theme-color" content="#F2F4F7">
 <title>공무온 · 건설 현장 출역·노무비 시제품</title>
@@ -826,6 +827,155 @@ footer{margin-top:8px;background:#fff;border-top:1px solid var(--line)}
 .safetyoff b.so-ttl{font-size:17px;font-weight:800;letter-spacing:-0.02em}
 .safetyoff p{margin:0;max-width:560px}
 @media(max-width:760px){.vatrule .vr-row{grid-template-columns:1fr 1fr;gap:2px 8px;padding-bottom:5px;border-bottom:1px dashed var(--line)}.vatrule .vr-row>span:first-child{grid-column:1/-1;color:var(--ink);font-weight:800}.vatrule .vr-row>span:nth-child(2),.vatrule .vr-row>span:nth-child(4){text-align:left}.vat3box b{font-size:12px}.vat3box div{padding:6px 7px}}
+
+/* ===== 안드로이드 강제 다크(Force Dark) 방어 · 라이트 락 (v4.7.1) ===== */
+/* 배경색은 그대로 두고 같은 색 그라디언트 이미지를 덧입혀 강제 반전을 막는다 (색·레이아웃 변화 0) */
+html,
+body,
+.ddayb.na,
+.elapb,
+.vat3box div{background-image:linear-gradient(180deg,#F2F4F7 0%,#F2F4F7 100%)}
+header,
+footer,
+.card,
+.stat,
+.sitchip,
+.quicklinks a,
+.quicklinks button,
+.btn,
+.wchk,
+button.wmain:hover,
+.tg,
+.dbsearch input,
+.dbitem,
+.workline,
+.phcard,
+.phmemo,
+.wgrp input,
+.submitbar,
+.modal,
+.modal-ft,
+.minp,
+.sample,
+.expform input,
+.expform select,
+.doc,
+.expfbar select,
+.expfbar input,
+.pend,
+.rowline,
+.secheadbar,
+.jumpchips,
+.jumpchips button,
+.subnav,
+.payseg button,
+.expform2 input,
+.expform2 select,
+.evdtile,
+.flowcard,
+.execcard,
+.primepick button,
+.unpaid-site,
+.budtarget input{background-image:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%)}
+.kvgrid div,
+.mbase,
+.minp:disabled,
+.totbox div,
+.bill-kpis div,
+.calcbar,
+.ec-prog,
+.execcard .ec-nums div,
+.budsum div,
+.subnav button,
+.acctsum tr.accttot td{background-image:linear-gradient(180deg,#F6F7F9 0%,#F6F7F9 100%)}
+.tbl th{background-image:linear-gradient(180deg,#F7F8FA 0%,#F7F8FA 100%)}
+.photo-drop,
+.proofbox,
+.srec,
+.flowsteps li{background-image:linear-gradient(180deg,#F8FAFC 0%,#F8FAFC 100%)}
+.wmain,
+.eqrow,
+.policybox,
+.vatrule,
+.acctsum{background-image:linear-gradient(180deg,#FBFCFE 0%,#FBFCFE 100%)}
+.prgbox,
+.rowline summary:hover{background-image:linear-gradient(180deg,#FAFBFD 0%,#FAFBFD 100%)}
+.wrow.off .wmain{background-image:linear-gradient(180deg,#F8F9FB 0%,#F8F9FB 100%)}
+.btn:hover{background-image:linear-gradient(180deg,#F9FAFB 0%,#F9FAFB 100%)}
+.sd-lbl,
+.ddayb.pre,
+.regbtn,
+.note.or,
+.chip.or,
+.qpill,
+.dbnote,
+.totbox .hi,
+.bill-kpis .hi,
+.stat.hi,
+.doc tr.tot td,
+.doc tr.tot th,
+.pend details summary .more:hover,
+.flowsteps li.on,
+.ec-date span,
+.foot-disclaim,
+.budsum .hi,
+.sitchip[aria-pressed="true"]{background-image:linear-gradient(180deg,#EEF2FF 0%,#EEF2FF 100%)}
+.ddayb.ok,
+.note.ok,
+.chip.ok,
+.stepbar span.done,
+.steps li.done::before,
+.chklist li::before,
+.cmp.ok,
+.evd.ok,
+.flowsteps li.done,
+.ddchip.ok{background-image:linear-gradient(180deg,#E8F8F0 0%,#E8F8F0 100%)}
+.ddayb.warn,
+.note.warn,
+.chip.warn,
+.qpill.ov,
+.ddchip.warn{background-image:linear-gradient(180deg,#FFF6E5 0%,#FFF6E5 100%)}
+.ddayb.bad,
+.chip.bad,
+.chklist li.bad::before,
+.cmp.over,
+.evd.bad,
+.ddchip{background-image:linear-gradient(180deg,#FFF1F0 0%,#FFF1F0 100%)}
+.chip,
+.stepbar span,
+.steps li::before,
+.jumpchips button i,
+.subnav button i{background-image:linear-gradient(180deg,#E7EAF0 0%,#E7EAF0 100%)}
+.bar{background-image:linear-gradient(180deg,#E6E9EF 0%,#E6E9EF 100%)}
+.ec-pbar .tr{background-image:linear-gradient(180deg,#E3E8F0 0%,#E3E8F0 100%)}
+.tgseg{background-image:linear-gradient(180deg,#EEF1F6 0%,#EEF1F6 100%)}
+.paper th,
+.evd.na{background-image:linear-gradient(180deg,#F1F3F6 0%,#F1F3F6 100%)}
+.doc th{background-image:linear-gradient(180deg,#F2F4F7 0%,#F2F4F7 100%)}
+.ovrow{background-image:linear-gradient(180deg,#FFFCF3 0%,#FFFCF3 100%)}
+.aitem.over,
+.evdtile.miss,
+.execcard.over{background-image:linear-gradient(180deg,#FFF8F7 0%,#FFF8F7 100%)}
+.unpaid-row{background-image:linear-gradient(180deg,#FFF8F5 0%,#FFF8F5 100%)}
+.unpaid-row.done{background-image:linear-gradient(180deg,#F7FAF8 0%,#F7FAF8 100%)}
+.paper{background-image:linear-gradient(180deg,#FFFEF8 0%,#FFFEF8 100%)}
+.rentrow,
+.dbres,
+.dbw-chk,
+.autoset,
+.budtop{background-image:linear-gradient(180deg,#F5F7FF 0%,#F5F7FF 100%)}
+.tbl td{background-image:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 100%)}
+.donebanner{background-image:linear-gradient(180deg,#F5F8FF 0%,#FFFFFF 100%)}
+@media (max-width:768px), (hover:none), (pointer:coarse){
+  nav.tabs{background-image:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%)}
+  nav.tabs .tabbtn{background-image:linear-gradient(180deg,#F6F7F9 0%,#F6F7F9 100%)}
+  .tabdd-in{background-image:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%)}
+}
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:light only}
+  html{color-scheme:light only;background-color:#F2F4F7;background-image:linear-gradient(180deg,#F2F4F7 0%,#F2F4F7 100%)}
+  body{background-color:#F2F4F7;background-image:linear-gradient(180deg,#F2F4F7 0%,#F2F4F7 100%);color:#0B1220}
+}
 </style>
 </head>
 <body>
