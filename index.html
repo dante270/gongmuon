@@ -224,6 +224,7 @@ h2{margin:14px 0 12px;font-size:clamp(25px,3vw,38px);font-weight:900;letter-spac
 .plist li{position:relative;padding-left:24px;line-height:1.5}
 .plist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--or);font-weight:900;font-size:14px}
 .plist li strong{font-weight:800;color:var(--ink)}
+.plist .soon{color:var(--sub2);font-size:12.5px;font-weight:700}
 .pcard .btn{margin-top:auto;width:100%}
 .pnote{margin-top:28px;padding:20px 24px;border-radius:16px;background:linear-gradient(180deg,#EEF2FF 0%,#EEF2FF 100%);border:1px solid #C3D0FF;text-align:center}
 .pnote strong{display:block;font-size:16px;font-weight:800;color:#1B3FD1;letter-spacing:-0.02em}
@@ -384,7 +385,6 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
       <a href="#faq">자주 묻는 질문</a>
     </nav>
     <div class="navact">
-      <a class="btn btn-line btn-sm" href="https://dante270.github.io/gongmuon-test/" target="_blank" rel="noopener">로그인</a>
       <a class="btn btn-or btn-sm" href="app.html">시제품 체험하기</a>
       <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="메뉴 열기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -405,7 +405,6 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
     <div class="mbtns">
       <a class="btn btn-or btn-md" href="#contact">첫 현장 1개월 무료 진단 신청</a>
       <a class="btn btn-line btn-md" href="app.html">시제품 체험하기</a>
-      <a class="btn btn-line btn-md" href="https://dante270.github.io/gongmuon-test/" target="_blank" rel="noopener">로그인</a>
     </div>
     <p class="mnote">첫 현장 1개월 무료 진단 후 결정하세요. 시제품은 가입·결제 없이 바로 체험할 수 있습니다.</p>
   </div>
@@ -736,7 +735,7 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
             <li>현장 원가(투입·결제·잔여) · 협력업체 외주 관리</li>
             <li>안전관리비 증빙 체크</li>
             <li>신고 자료 CSV · 4대보험 점검 알림</li>
-            <li>알림함 · 매일 오전 09:00 담당자 자동 알림 발송</li>
+            <li>알림함 · 매일 오전 09:00 담당자 자동 알림 발송 <span class="soon">(정식 순차 제공)</span></li>
           </ul>
           <a class="btn btn-or btn-md" href="app.html">시제품 체험하기</a>
         </article>
@@ -771,11 +770,11 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
       <div class="faq">
         <details class="faq-item">
           <summary>시제품은 어떻게 체험하나요? 가입이나 결제가 필요한가요?</summary>
-          <div class="faq-a"><p>상단의 「시제품 체험하기」를 누르면 <a href="app.html">시제품(app.html)</a>이 바로 열립니다. 가입·결제 없이 시연 데이터로 사용할 수 있고, 입력한 내용은 체험하는 브라우저(localStorage)에만 저장되어 다른 기기·다른 사람에게는 보이지 않습니다. 상단의 「시연 데이터 초기화」를 누르면 처음 상태로 돌아갑니다.</p></div>
+          <div class="faq-a"><p>상단의 「시제품 체험하기」를 누르면 <a href="app.html">시제품(app.html)</a>이 바로 열립니다. 가입·결제 없이 시연 데이터로 사용할 수 있고, 입력한 내용은 체험하는 브라우저(localStorage)에만 저장되어 다른 기기·다른 사람에게는 보이지 않습니다. 상단 「시연 모드」 바의 「데이터 초기화」를 누르면 처음 상태로 돌아갑니다.</p></div>
         </details>
         <details class="faq-item">
-          <summary>정식 서비스 로그인은 어떻게 하나요?</summary>
-          <div class="faq-a"><p>상단의 「로그인」 버튼은 계정으로 로그인해 쓰는 정식 서비스(시범 운영)로 이동합니다. 계정 발급과 이용 권한은 도입 상담에서 안내드립니다.</p></div>
+          <summary>정식 서비스는 어떻게 시작하나요?</summary>
+          <div class="faq-a"><p>정식 서비스는 홈페이지에서 바로 가입하는 방식이 아니라, 도입 상담 후 현장별 전용 계정과 접속 방법을 안내드리는 방식으로 운영합니다. 먼저 <a href="#contact">도입 문의</a>로 연락 주시면 현장 수와 운영 방식에 맞춰 안내드립니다. 가입·결제 없이 <a href="app.html">시제품</a>으로 먼저 체험해 보셔도 됩니다.</p></div>
         </details>
         <details class="faq-item">
           <summary>현장소장과 본사 경리는 어떻게 역할이 나뉘나요?</summary>
@@ -807,11 +806,11 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
         </details>
         <details class="faq-item">
           <summary>모바일에서도 사용할 수 있나요?</summary>
-          <div class="faq-a"><p>PC와 모바일을 모두 지원합니다. 현장에서는 휴대폰으로 출역을 입력하고, 모바일 화면 하단 탭에서 오늘의 공무·출역·집계·공무·정산·신고 자료·명부를 오가면 됩니다.</p></div>
+          <div class="faq-a"><p>PC와 모바일을 모두 지원합니다. 현장에서는 휴대폰으로 출역을 입력하고, 모바일 화면 하단 탭(일보 · 영수증 · 기성 · 서류 · 확인)에서 오가면 됩니다.</p></div>
         </details>
         <details class="faq-item">
           <summary>도입 상담이나 견적 문의는 어디로 하나요?</summary>
-          <div class="faq-a"><p>아래 <a href="#contact">도입 문의 · 상담</a>의 메일(<a href="mailto:bonne.soft@gmail.com">bonne.soft@gmail.com</a>)로 문의해 주세요. 현장 수와 운영 방식에 맞춰 안내드립니다.</p></div>
+          <div class="faq-a"><p>아래 <a href="#contact">도입 문의 · 상담</a>의 메일(<a href="mailto:bonne.soft@gmail.com">bonne.soft@gmail.com</a>), 전화·문자(010-8295-5727)로 문의해 주세요. 현장 수와 운영 방식에 맞춰 안내드립니다.</p></div>
         </details>
         <details class="faq-item">
           <summary>첫 현장 1개월 무료 진단은 어떻게 신청하나요?</summary>
@@ -827,7 +826,7 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
         </details>
         <details class="faq-item">
           <summary>홈페이지에 소개한 기능을 지금 시제품에서 모두 볼 수 있나요?</summary>
-          <div class="faq-a"><p>출역·작업일보, 노무비·장비 집계, 현장 경비·영수증 첨부, 안전관리비 증빙 체크, 법정기한 알림, 협력업체 외주 기성·지급, 신고 자료 추출은 시제품과 서비스에서 바로 쓸 수 있습니다. 거래명세서·외주계약서 사진 자동 대조(실행예산 누수 차단), 사진대지 자동 편집, 기성청구서·준공서류 묶음 자동 완성은 정식 서비스에서 순차 제공하며, 도입 상담에서 제공 범위와 시점을 안내드립니다.</p></div>
+          <div class="faq-a"><p>출역·작업일보, 노무비·장비 집계, 현장 경비·영수증 첨부, 안전관리비 증빙 체크, 법정기한 알림, 협력업체 외주 기성·지급, 신고 자료 추출은 시제품과 서비스에서 바로 쓸 수 있습니다. 거래명세서·외주계약서 사진 자동 대조(실행예산 누수 차단), 사진대지 자동 편집, 기성청구서·준공서류 묶음 자동 완성은 정식 서비스에서 순차 제공하며, 도입 상담에서 제공 범위와 시점을 안내드립니다. 시제품(app.html)에서는 시연 예시로 미리 체험해 볼 수 있습니다.</p></div>
         </details>
       </div>
     </div>
@@ -840,9 +839,11 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
         <div class="contact-copy">
           <span class="kicker">도입 문의 · 첫 현장 1개월 무료 진단</span>
           <h2>첫 현장 1개월 무료 진단으로 먼저 확인하세요</h2>
-          <p>현장 1곳을 한 달 동안 무료로 진단해 드립니다. 현장 수와 운영 방식(현장소장 입력 · 본사 경리 확인·확정 구조)에 맞춰 공무온 도입을 상담해 드립니다. 메일로 문의해 주세요.</p>
+          <p>현장 1곳을 한 달 동안 무료로 진단해 드립니다. 현장 수와 운영 방식(현장소장 입력 · 본사 경리 확인·확정 구조)에 맞춰 공무온 도입을 상담해 드립니다. 전화·문자·메일 어느 쪽이든 편한 방법으로 문의해 주세요.</p>
           <div class="cta-row" style="margin-top:22px">
-            <a class="btn btn-or btn-md" href="mailto:bonne.soft@gmail.com?subject=%5B%EA%B3%B5%EB%AC%B4%EC%98%A8%20%EC%B2%AB%20%ED%98%84%EC%9E%A5%201%EA%B0%9C%EC%9B%94%20%EB%AC%B4%EB%A3%8C%20%EC%A7%84%EB%8B%A8%20%EC%8B%A0%EC%B2%AD%5D">첫 현장 1개월 무료 진단 신청하기</a>
+            <a class="btn btn-or btn-md" href="mailto:bonne.soft@gmail.com?subject=%5B%EA%B3%B5%EB%AC%B4%EC%98%A8%20%EC%B2%AB%20%ED%98%84%EC%9E%A5%201%EA%B0%9C%EC%9B%94%20%EB%AC%B4%EB%A3%8C%20%EC%A7%84%EB%8B%A8%20%EC%8B%A0%EC%B2%AD%5D">첫 현장 1개월 무료 진단 신청하기 (메일)</a>
+            <a class="btn btn-line btn-md" href="tel:01082955727">전화 상담 010-8295-5727</a>
+            <a class="btn btn-line btn-md" href="sms:01082955727">문자 문의 010-8295-5727</a>
             <a class="btn btn-line btn-md" href="app.html">시제품 체험하기</a>
           </div>
         </div>
@@ -850,7 +851,8 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
           <div class="ci"><b>도입·개발 문의</b><span>공무온 (GONGMUON)</span></div>
           <div class="ci"><b>무료 진단</b><span>첫 현장 1개월 무료 진단 · 메일 신청</span></div>
           <div class="ci"><b>이메일</b><a href="mailto:bonne.soft@gmail.com">bonne.soft@gmail.com</a></div>
-          <div class="ci"><b>대표번호</b><a href="tel:01082955727">010-8295-5727</a></div>
+          <div class="ci"><b>전화 상담</b><a href="tel:01082955727">010-8295-5727</a></div>
+          <div class="ci"><b>문자 문의</b><a href="sms:01082955727">010-8295-5727</a></div>
           <div class="ci"><b>서비스 운영</b><span>보네소프트</span></div>
         </div>
       </div>
@@ -921,12 +923,12 @@ footer{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 100%);border-top:1px
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"시제품은 어떻게 체험하나요? 가입이나 결제가 필요한가요?","acceptedAnswer":{"@type":"Answer","text":"상단의 「시제품 체험하기」를 누르면 시제품(app.html)이 바로 열립니다. 가입·결제 없이 시연 데이터로 사용할 수 있고, 입력한 내용은 체험하는 브라우저(localStorage)에만 저장됩니다."}},
-{"@type":"Question","name":"정식 서비스 로그인은 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"상단의 「로그인」 버튼은 계정으로 로그인해 쓰는 정식 서비스(시범 운영)로 이동합니다. 계정 발급과 이용 권한은 도입 상담에서 안내드립니다."}},
+{"@type":"Question","name":"정식 서비스는 어떻게 시작하나요?","acceptedAnswer":{"@type":"Answer","text":"정식 서비스는 도입 상담 후 현장별 전용 계정과 접속 방법을 안내드리는 방식으로 운영합니다. 도입 문의로 연락 주시면 현장 수와 운영 방식에 맞춰 안내드립니다. 가입·결제 없이 시제품(app.html)으로 먼저 체험해 보셔도 됩니다."}},
 {"@type":"Question","name":"현장소장과 본사 경리는 어떻게 역할이 나뉘나요?","acceptedAnswer":{"@type":"Answer","text":"현장소장은 출역·장비·현장 경비를 입력하고, 본사 경리는 확인 후 확정하거나 수정 요청(반려)을 보냅니다. 확정된 기록만 노무비·출근 달력·신고 자료에 합산됩니다."}},
 {"@type":"Question","name":"협력업체(외주) 대금도 관리할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 본사에서 외주 계약, 변경계약, 기성 확정, 지급을 기록하고, 현장소장은 담당 현장의 업체별 계약금액·지급액·잔액만 확인합니다. 세금계산서 발행과 실제 이체는 기존 방식대로 하시면 됩니다."}},
 {"@type":"Question","name":"현장별로 얼마가 들어갔고 얼마가 남았는지 볼 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 노무비·장비비·경비·자재비·외주비를 현장별로 합산하고, 아직 지급하지 않은 결제 대기 금액과 도급금액 대비 잔여를 보여 줍니다. 예상 남는 금액은 이미 계약된 외주 잔액까지만 빼서 계산하는 참고값이며, 앞으로 들어갈 직영 공사비와 보험료·관리비는 포함하지 않습니다."}},
 {"@type":"Question","name":"요금은 어떻게 되나요? 부가세가 포함되어 있나요?","acceptedAnswer":{"@type":"Answer","text":"시범 운영 기준 월 요금은 Starter 49,000원, Standard 99,000원, Pro 199,000원이며 모두 부가세 별도입니다. 현재 시제품 공개 기간에는 무료로 체험할 수 있습니다."}},
-{"@type":"Question","name":"도입 상담이나 견적 문의는 어디로 하나요?","acceptedAnswer":{"@type":"Answer","text":"공무온(GONGMUON) 대표 메일 bonne.soft@gmail.com으로 문의해 주세요."}},
+{"@type":"Question","name":"도입 상담이나 견적 문의는 어디로 하나요?","acceptedAnswer":{"@type":"Answer","text":"공무온(GONGMUON) 대표 메일 bonne.soft@gmail.com 또는 대표번호 010-8295-5727(전화·문자)로 문의해 주세요."}},
 {"@type":"Question","name":"첫 현장 1개월 무료 진단은 어떻게 신청하나요?","acceptedAnswer":{"@type":"Answer","text":"도입 문의 메일(bonne.soft@gmail.com)로 신청해 주세요. 첫 현장 1곳을 한 달 동안 무료로 진단해 드리고, 결과를 보고 도입 여부를 결정하시면 됩니다. 가입·결제 없이 시제품(app.html)으로 먼저 체험하셔도 됩니다."}},
 {"@type":"Question","name":"정산 컷트 방어가 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"안전관리비·법정 서류가 1장 빠지면 준공 때 정산에서 수백만 원이 깎일 수 있습니다. 공무온은 매일 09:00 자동 점검으로 누락된 증빙을 알리고, 안전관리비 증빙 5종(개인보호구)·4종(안전시설비 등)과 법정기한을 확인해 그날 바로 보완하게 합니다. 실제 삭감·정산 금액은 발주처·감독자의 판단에 따릅니다."}},
 {"@type":"Question","name":"실행예산 누수 차단은 어떻게 확인하나요?","acceptedAnswer":{"@type":"Answer","text":"거래명세서·외주계약서를 사진으로 찍어 올리면 품목·단가를 읽어 실행예산 단가와 대조하고, 예산을 넘은 항목을 당일 경보로 올려 드립니다. 사진 판독 결과는 참고용이며 지급·승인에 대한 최종 판단은 담당자가 합니다."}},
