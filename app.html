@@ -113,7 +113,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 44px;display:flex;flex-dir
 .regsec+.regsec{margin-top:14px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:130;background:#0B1220;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:700;max-width:calc(100% - 32px);box-shadow:0 12px 30px -10px rgba(11,18,32,.5);text-align:center}
 .toast.bad{background:#B42318}
-@media(max-width:760px){.toast{bottom:82px}.regbtn{min-height:34px;padding:0 11px;font-size:12.5px}.regbtn .lg{display:none}.regbtn .sm{display:inline}.topact{gap:0}.topact .hlink{display:none}.mgr span{display:none}}
+@media(max-width:760px){.regbtn{min-height:34px;padding:0 11px;font-size:12.5px}.regbtn .lg{display:none}.regbtn .sm{display:inline}.topact{gap:0}.topact .hlink{display:none}.mgr span{display:none}}
 /* ===== 공통 부품 ===== */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
 .card.flat{padding:0;overflow:hidden}
@@ -617,14 +617,7 @@ footer{margin-top:8px;background:#fff;border-top:1px solid var(--line)}
   .brand{font-size:17px;gap:7px}
   .brand svg{width:34px;height:19px}
   .hlink{padding:8px 7px;font-size:12.5px}
-  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:none;margin:0;padding:0 4px env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(17,24,39,.08);gap:0;overflow:visible}
-  nav.tabs .tabitem{flex:1 1 0}
-  nav.tabs .tabbtn{flex:1 1 0;width:100%;flex-direction:column;justify-content:center;gap:2px;min-height:60px;padding:6px 2px 4px;font-size:12px;font-weight:600;border-bottom:0;border-top:3px solid transparent}
-  nav.tabs .tabbtn svg{display:block}
-  nav.tabs .tabbtn .tl{display:none}
-  nav.tabs .tabbtn .ts{display:block}
-  nav.tabs .tabbtn[aria-selected="true"]{color:var(--or2);border-top-color:var(--or);border-bottom-color:transparent}
-  main{padding:14px 12px 92px;gap:12px}
+  main{padding:14px 12px 44px;gap:12px}
   .sitejob{margin-left:0;width:100%;justify-content:flex-start}
   h1{font-size:22px}
   .card{padding:15px}
@@ -659,7 +652,7 @@ footer{margin-top:8px;background:#fff;border-top:1px solid var(--line)}
   .secright{margin-left:0;width:100%;justify-content:flex-start}
   .sechead .sech2{font-size:16.5px}
   .budgrid{grid-template-columns:1fr 1fr}
-  .foot-in{padding:20px 12px 84px}
+  .foot-in{padding:20px 12px 30px}
   .budrow,.budhead{grid-template-columns:54px 84px 1fr}
   .budrow input{font-size:14px;padding:4px 7px}
 }
@@ -719,10 +712,24 @@ footer{margin-top:8px;background:#fff;border-top:1px solid var(--line)}
   main section[id],main .card[id],main .secheadbar[id],main div[id^="sec-"],main div[id^="conf-"],.regsec{scroll-margin-top:156px}
   .jumpchips,.subnav{display:none}
 }
+/* ===== 모바일·태블릿: 메인 탭 상단 줄바꿈 노출(하단 고정 바 없음) · 하위 섹션 칩 전체 줄바꿈 노출 ===== */
+@media(max-width:860px){
+  nav.tabs{flex-wrap:wrap;row-gap:6px;overflow:visible}
+  main section[id],main .card[id],main .secheadbar[id],main div[id^="sec-"],main div[id^="conf-"],.regsec,#sec-subk{scroll-margin-top:calc(var(--stickh,150px) + 8px)}
+}
 @media (max-width:768px), (hover:none), (pointer:coarse){
-  .jumpchips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .jumpchips::-webkit-scrollbar{display:none}
-  .jumpchips button{flex:none}
+  nav.tabs{flex-wrap:wrap;gap:6px;max-width:none;margin:0;padding:8px 12px 10px;background:#fff;border-top:1px solid var(--line);overflow:visible}
+  nav.tabs .tabitem{flex:0 0 auto}
+  nav.tabs .tabbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border:1px solid var(--line2);border-radius:999px;background:#F6F7F9;color:var(--sub);font-size:13px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;border-bottom:0}
+  nav.tabs .tabbtn svg{display:none}
+  nav.tabs .tabbtn .tl{display:inline}
+  nav.tabs .tabbtn .ts{display:none}
+  nav.tabs .tabbtn:hover{color:var(--ink)}
+  nav.tabs .tabbtn[aria-selected="true"]{background:var(--or);border-color:var(--or);color:#fff;font-weight:800}
+  nav.tabs .tabbtn .badge{min-width:19px;line-height:18px;padding:0 5px}
+  nav.tabs .tabbtn[aria-selected="true"] .badge{background:#fff;color:var(--ort)}
+  .jumpchips,.subnav{flex-wrap:wrap;overflow-x:visible;scrollbar-width:auto}
+  .jumpchips button,.subnav button{flex:0 0 auto;max-width:100%}
 }
 #print-stage{display:none}
 @media print{
@@ -1325,10 +1332,12 @@ function tabDdHTML(k, longName){
 function currentSectionId(){
   var items = tabMenuItems(S.tab).filter(function(it){ return it.kind === 'jump'; });
   var cur = '';
+  var stickEl = document.querySelector('.stickytop');
+  var lim = Math.min(280, (stickEl ? stickEl.getBoundingClientRect().height : 0) + 70);
   items.forEach(function(it){
     var el = $(it.v); if (!el) return;
     var r = el.getBoundingClientRect();
-    if (r.height > 0 && r.top <= 210) cur = it.v;
+    if (r.height > 0 && r.top <= lim) cur = it.v;
   });
   if (!cur && items.length) cur = items[0].v;
   return cur;
@@ -1540,9 +1549,15 @@ function syncChrome(){
       '<span class="tl">' + long + '</span><span class="ts">' + short + '</span>' + (bc ? '<span class="badge" id="badge-' + k + '">' + bc + '</span>' : '') + '</button>' + dd + '</div>';
   }).join('');
   $('tabs').innerHTML = tabs;
+  syncStickH();
   bindTabDd();
   markDdActive();
   renderLocbar();
+}
+function syncStickH(){
+  var el = document.querySelector('.stickytop'); if (!el) return;
+  var h = Math.round(el.getBoundingClientRect().height);
+  if (h > 0) document.documentElement.style.setProperty('--stickh', h + 'px');
 }
 /* ---------- 상단 탭 호버 드롭다운 동작 ---------- */
 var ddTimer = null;
@@ -1900,7 +1915,7 @@ function viewReceiptHq(){
     '<div class="row" style="margin-top:10px"><button type="button" class="btn pri sm" data-act="expCsv" id="btn-exp-csv">세무 제출용 CSV 내보내기</button><button type="button" class="btn sm" data-act="printDoc" data-print-target="exp-tax-doc" id="btn-exp-print">영수증 증빙 일괄 인쇄 / PDF</button><span class="ksub">위 필터에 맞는 내역만 CSV·인쇄에 반영됩니다. 거래명세서 자동입력 건은 위 「영수증·거래명세서 자동입력」에서 확인합니다.</span></div>' +
     '<div class="note or" style="margin-top:8px" id="exp-keep-note">보관 안내 — 정식 서비스에서는 법정 보관기한(5년) 동안 영수증 원본 이미지와 내역이 클라우드 스토리지에 암호화 보관되어 세무·감사 시 언제든 내려받을 수 있습니다. 시제품에서는 아래 CSV·PDF 일괄 출력으로 미리 체험합니다.</div>' +
     '<div class="mlbl" style="margin:14px 0 4px">세무 제출용 증빙 철 미리보기 (위 필터 적용)</div>' +
-    '<div id="exp-tax-doc-wrap">' + expDocHTML(flist) + '</div>' +
+    '<div id="exp-tax-doc-wrap" class="scroll">' + expDocHTML(flist) + '</div>' +
     '</section>';
   return head + chips + pendSec + ocrSec + split + recentSec;
 }
@@ -4100,6 +4115,7 @@ document.addEventListener('change', function(e){
   if (!store.sites[S.site]) S.site = sids[0] || S.site;
   S.mgr = Object.keys(store.managers)[0] || '';
   bindSpy();
+  window.addEventListener('resize', function(){ syncStickH(); scheduleSpy(); });
   if (store.today && store.today !== TODAY){
     // 날짜가 바뀌어도 시연 데이터는 그대로 둔다 (초기화는 「데이터 초기화」 버튼)
   }
