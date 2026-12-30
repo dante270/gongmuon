@@ -88,7 +88,18 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 44px;display:flex;flex-dir
 .sitchip[aria-pressed="true"]{background:var(--tint);border-color:#B9C8FF;color:var(--ort)}
 .sitchip[aria-pressed="true"] b{color:var(--ort)}
 .sitchip:disabled{opacity:1}
-.sitejob{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+.sitejob{margin-left:auto;display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.sitedates{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+.sitedates b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.sd-lbl{display:inline-block;font-size:10.5px;font-weight:800;color:var(--ort);background:var(--tint);border:1px solid var(--tint2);border-radius:999px;padding:1px 7px;line-height:1.5}
+.sd-t{color:#98A2B3;font-weight:800}
+.ddayb{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap;border:1px solid transparent;font-variant-numeric:tabular-nums;line-height:1.45}
+.ddayb.ok{background:var(--okbg);color:var(--ok);border-color:#ABEFC6}
+.ddayb.warn{background:var(--warnbg);color:var(--warn);border-color:#FDE9B5}
+.ddayb.bad{background:var(--badbg);color:var(--bad);border-color:#FECDCA}
+.ddayb.pre{background:var(--tint);color:var(--ort);border-color:var(--tint2)}
+.ddayb.na{background:#F2F4F7;color:var(--sub);border-color:var(--line2)}
+.elapb{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:#F2F4F7;color:var(--sub);border:1px solid var(--line2);font-size:12px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .sectionhead h2{margin:0}
 .regbtn{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #B9C8FF;background:var(--tint);color:var(--ort);font-weight:800;font-size:13px;white-space:nowrap}
@@ -530,6 +541,48 @@ main section[id],main .card[id],main .secheadbar[id],main div[id^="sec-"],main d
 .ddchip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--badbg);color:var(--bad);font-size:12px;font-weight:800;border:1px solid #FECDCA}
 .ddchip.ok{background:var(--okbg);color:var(--ok);border-color:#ABEFC6}
 .ddchip.warn{background:var(--warnbg);color:var(--warn);border-color:#FDE9B5}
+/* ===== 착공·준공 D-day · 공기 경과 강조 (v4.5) ===== */
+.ec-dates{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.ec-date{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ec-date span{font-size:10.5px;font-weight:800;color:var(--ort);background:var(--tint);border:1px solid var(--tint2);border-radius:999px;padding:1px 7px}
+.ec-prog{display:flex;flex-direction:column;gap:4px;background:#F6F7F9;border-radius:10px;padding:7px 10px}
+.ec-pbar{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:var(--sub)}
+.ec-pbar .lb{flex:0 0 54px;white-space:nowrap}
+.ec-pbar .tr{flex:1;height:8px;border-radius:999px;background:#E3E8F0;overflow:hidden}
+.ec-pbar .tr i{display:block;height:100%;border-radius:999px}
+.ec-pbar.time .tr i{background:var(--or)}
+.ec-pbar.prog .tr i{background:var(--ok)}
+.ec-pbar .val{flex:0 0 34px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.ec-gap{font-size:12px;font-weight:800;color:var(--sub)}
+.ec-gap.warn{color:var(--warn)}
+.ec-gap.ok{color:var(--ok)}
+.ec-gap.bad{color:var(--bad)}
+.lnkbtn{border:0;background:none;padding:2px 0;color:var(--ort);font-size:11.5px;font-weight:800;text-decoration:underline;text-underline-offset:2px;text-align:left;min-height:0;line-height:1.4}
+.lnkbtn:hover{color:var(--or2)}
+.statbtn{margin-top:5px;align-self:flex-start;min-height:30px;padding:0 10px;font-size:12px;border-radius:8px}
+.datepanel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:10px;padding:12px 14px;border:1px solid var(--tint2);border-radius:14px;background:linear-gradient(180deg,#F5F8FF 0%,#FFFFFF 100%)}
+.dp-cell{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dp-cell span{font-size:11px;font-weight:800;color:var(--ort)}
+.dp-cell b{font-size:19px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dp-cell em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--sub)}
+.dp-arrow{color:#98A2B3;font-weight:800;font-size:16px}
+.dp-badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
+.datepanel .ddayb{font-size:14px;padding:5px 13px}
+.datepanel .ec-prog{flex:1 1 250px;min-width:200px}
+.unpaid-site{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.unpaid-site+.unpaid-site{margin-top:8px}
+.us-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.us-top b{font-size:15px;font-weight:800}
+.us-top .btn{margin-left:auto}
+.unpaid-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:7px;padding:8px 10px;border-radius:10px;background:#FFF8F5;border:1px solid #FDDFD3}
+.unpaid-row.done{background:#F7FAF8;border-color:#D7EEE0}
+.unpaid-row .ur-l{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 200px}
+.unpaid-row .ur-l b{font-size:13.5px;font-weight:800}
+.unpaid-row .ur-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.unpaid-row .ur-m b{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.unpaid-row .ur-m b.bad{color:var(--bad)}
+#sec-subk{scroll-margin-top:150px}
+@media(max-width:760px){.sitejob{margin-left:0;width:100%;justify-content:flex-start}.dp-badges{margin-left:0}.datepanel .dp-cell b{font-size:17px}.datepanel .ec-prog{flex:1 1 100%}.unpaid-row .btn{width:100%}}
 .budgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .budgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:800}
 .budgrid input{min-height:44px;padding:6px 10px;border:1px solid var(--line2);border-radius:10px;font-size:15px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;width:100%}
@@ -572,7 +625,7 @@ footer{margin-top:8px;background:#fff;border-top:1px solid var(--line)}
   nav.tabs .tabbtn .ts{display:block}
   nav.tabs .tabbtn[aria-selected="true"]{color:var(--or2);border-top-color:var(--or);border-bottom-color:transparent}
   main{padding:14px 12px 92px;gap:12px}
-  .sitejob{margin-left:0;width:100%}
+  .sitejob{margin-left:0;width:100%;justify-content:flex-start}
   h1{font-size:22px}
   .card{padding:15px}
   .stats,.stats.k4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1173,6 +1226,52 @@ function sampleSafetyRecord(x){
 function dday(dateStr){ if (!dateStr) return null; return Math.round((pd(dateStr) - pd(TODAY)) / 86400000); }
 function ddayTxt(dateStr){ var d = dday(dateStr); if (d == null) return ''; return d === 0 ? 'D-DAY' : (d > 0 ? 'D-' + d : 'D+' + Math.abs(d)); }
 function ddayCls(dateStr){ var d = dday(dateStr); if (d == null) return 'ddchip'; return d < 0 ? 'ddchip' : (d <= 14 ? 'ddchip' : 'ddchip ok'); }
+/* ---------- 착공·준공·공기 경과 · D-day (v4.5) ---------- */
+function sitePeriod(site){
+  var start = (site && site.start) || '', end = (site && site.end) || '';
+  var r = { start: start, end: end, has: !!(start && end), toStart: start ? dday(start) : null, toEnd: end ? dday(end) : null, total: 0, elapsedPct: 0, state: 'na', badge: '기간 미입력', cls: 'na', elapTxt: '' };
+  if (!r.has) return r;
+  var total = Math.max(1, Math.round((pd(end) - pd(start)) / 86400000));
+  var el = Math.max(0, Math.min(total, Math.round((pd(TODAY) - pd(start)) / 86400000)));
+  r.total = total;
+  r.elapsedPct = Math.round(el / total * 1000) / 10;
+  if (r.toStart > 0){ r.state = 'pre'; r.badge = '착공 D-' + r.toStart; r.cls = 'pre'; r.elapsedPct = 0; }
+  else if (r.toEnd > 0){ r.state = r.toEnd <= 30 ? 'soon' : 'run'; r.badge = '준공 D-' + r.toEnd; r.cls = r.toEnd <= 30 ? 'warn' : 'ok'; }
+  else if (r.toEnd === 0){ r.state = 'soon'; r.badge = '준공 D-DAY'; r.cls = 'warn'; r.elapsedPct = 100; }
+  else { r.state = 'late'; r.badge = '준공 D+' + Math.abs(r.toEnd) + ' 지연'; r.cls = 'bad'; r.elapsedPct = 100; }
+  r.elapTxt = '공기 ' + Math.round(r.elapsedPct) + '% 경과';
+  return r;
+}
+function periodBadgeHTML(p){ return '<span class="ddayb ' + p.cls + '">' + esc(p.badge) + '</span>'; }
+function periodCompare(p, progress){
+  var prog = +progress || 0;
+  if (!p.has) return { gap: 0, txt: '공정률 ' + prog + '% · 기간 미입력', cls: '' };
+  if (p.state === 'pre') return { gap: 0, txt: '착공 전 · 공정률 ' + prog + '%', cls: '' };
+  var gap = Math.round(prog - Math.round(p.elapsedPct));
+  var ab = Math.abs(gap);
+  if (gap === 0) return { gap: gap, txt: '공정률 = 공기 경과 (' + Math.round(prog) + '%)', cls: 'ok' };
+  if (gap < 0) return { gap: gap, txt: '공정률이 공기보다 ' + ab + '%p 뒤처짐', cls: gap <= -15 ? 'bad' : 'warn' };
+  return { gap: gap, txt: '공정률이 공기보다 ' + ab + '%p 앞섬', cls: 'ok' };
+}
+function periodBarHTML(p, progress){
+  var cmp = periodCompare(p, progress), prog = Math.max(0, Math.min(100, +progress || 0));
+  return '<div class="ec-prog">' +
+    '<div class="ec-pbar time"><span class="lb">공기 경과</span><span class="tr"><i style="width:' + p.elapsedPct.toFixed(1) + '%"></i></span><span class="val">' + Math.round(p.elapsedPct) + '%</span></div>' +
+    '<div class="ec-pbar prog"><span class="lb">공정률</span><span class="tr"><i style="width:' + prog.toFixed(1) + '%"></i></span><span class="val">' + prog + '%</span></div>' +
+    '<div class="ec-gap ' + cmp.cls + '">' + esc(cmp.txt) + '</div></div>';
+}
+function periodHintHTML(start, end){
+  if (!start || !end) return '착공일과 준공일을 모두 입력해 주세요.';
+  if (end <= start) return '<b>준공일은 착공일보다 뒤여야 합니다.</b>';
+  var p = sitePeriod({ start: start, end: end });
+  return '변경 후 — 총 <b>' + p.total + '일</b> · ' + periodBadgeHTML(p) + ' · <b>' + esc(p.elapTxt) + '</b>';
+}
+function subPayHintHTML(unpaid, amt){
+  var a = Math.round(Number(String(amt == null ? '' : amt).replace(/[^\d]/g, '')) || 0);
+  if (a > unpaid) return '<b>입력 금액이 미지급금 ' + won(unpaid) + '원을 초과합니다.</b>';
+  var rest = Math.max(0, unpaid - a);
+  return '저장하면 기지급액이 <b>' + won(a) + '원</b> 늘고, 미지급금은 <b>' + won(rest) + '원</b>' + (rest === 0 ? ' (0원 — 지급 완료)' : ' (잔여 미지급)') + '이 됩니다.';
+}
 function secHead(num, title, sub, right){
   return '<div class="sechead"><span class="secbar" aria-hidden="true"></span><span class="secnum">' + num + '</span>' +
     '<div class="sectitle"><h2 class="sech2">' + title + '</h2>' + (sub ? '<span class="secsub">' + sub + '</span>' : '') + '</div>' +
@@ -1188,7 +1287,7 @@ function jumpMenuItem(x){ return { kind: 'jump', v: x[0], label: x[1], num: x[2]
 function tabMenuItems(k){
   if (k === 'docs') return [['contract-card', '근로계약 · 임금명세서', 1], ['closeout-card', '월말 마감 · 신고', 2], ['photo-sheet-card', '현장 사진대지', 3], ['report-card', '신고 자료', 4]].map(jumpMenuItem);
   if (k === 'contracts') return CONTRACT_SHEETS.map(function(x, i){ return { kind: 'sheet', v: x[0], num: i + 1, label: x[1] }; });
-  if (k === 'brief') return [['sec-exec-sum', '전 현장 요약', 1], ['sec-exec-approve', '최종 승인 필요', 2], ['sec-exec-alert', '예산 초과 경보', 3]].map(jumpMenuItem);
+  if (k === 'brief') return [['sec-exec-sum', '전 현장 요약', 1], ['sec-exec-unpaid', '미지급금 처리 현황', 2], ['sec-exec-approve', '최종 승인 필요', 3], ['sec-exec-alert', '예산 초과 경보', 4]].map(jumpMenuItem);
   if (k === 'money' || k === 'bill'){
     if (S.role === '소장') return [['sec-flow', '기성 청구 검토 · 상신', 1], ['sec-subk-so', '외주 계약 현황', 2]].map(jumpMenuItem);
     return [['sec-budget', '실행예산 대비표', 1], ['sec-subk', '외주 · 도급 · 지급', 2], ['sec-chg', '추가공사 · 설계변경', 3]].map(jumpMenuItem);
@@ -1470,15 +1569,19 @@ function bindTabDd(){
   });
 }
 function sitebarHTML(){
-  var cur = curSite();
+  var cur = curSite(), p = sitePeriod(cur);
   if (S.role === '대표' && S.tab === 'brief') return '';
-  if (S.role === '소장'){
-    var m = store.managers[S.mgr] || {};
-    return '<span class="sitchip" aria-pressed="true"><b>' + esc(cur.name) + '</b></span><span class="sitejob">' + esc(m.name || '') + ' 소장 · 도급 ' + eok(cur.amount) + '원 · ' + cur.start + ' ~ ' + cur.end + '</span>';
-  }
+  var mgrTxt;
+  if (S.role === '소장'){ var m = store.managers[S.mgr] || {}; mgrTxt = '<span class="ksub"><b style="color:var(--ink)">' + esc(m.name || '') + '</b> 소장 · 도급 ' + eok(cur.amount) + '원</span>'; }
+  else mgrTxt = '<span class="ksub">도급 ' + eok(cur.amount) + '원</span>';
+  var job = '<span class="sitejob" id="sitejob">' +
+    '<span class="sitedates"><span class="sd-lbl">착공</span><b>' + (cur.start ? esc(cur.start) : '미입력') + '</b><span class="sd-t">~</span><span class="sd-lbl">준공</span><b>' + (cur.end ? esc(cur.end) : '미입력') + '</b></span>' +
+    periodBadgeHTML(p) +
+    (p.has ? '<span class="elapb">' + esc(p.elapTxt) + '</span>' : '') +
+    mgrTxt + '</span>';
+  if (S.role === '소장') return '<span class="sitchip" aria-pressed="true"><b>' + esc(cur.name) + '</b></span>' + job;
   var h = Object.keys(store.sites).map(function(id){ var s = store.sites[id]; return '<button type="button" class="sitchip" data-act="site" data-v="' + id + '" aria-pressed="' + (S.site === id) + '"><b>' + esc(s.name) + '</b></button>'; }).join('');
-  h += '<span class="sitejob">도급 ' + eok(cur.amount) + '원 · ' + cur.start + ' ~ ' + cur.end + '</span>';
-  return h;
+  return h + job;
 }
 function render(){
   if (!tabExists(S.tab)) S.tab = roleTabs()[0][0];
@@ -2140,17 +2243,25 @@ function subkFlowHTML(sid){
   return openHTML + claimHistoryHTML(sid);
 }
 function subkTableHTML(sid, canChange){
-  var list = subsOf(sid), total = { amt: 0, conf: 0, paid: 0 };
+  var list = subsOf(sid), total = { amt: 0, conf: 0, paid: 0, unpaid: 0 };
   var rows = list.map(function(k){
     var st = claimStats(k);
-    total.amt += +k.amount || 0; total.conf += st.conf; total.paid += st.paid;
+    total.amt += +k.amount || 0; total.conf += st.conf; total.paid += st.paid; total.unpaid += st.unpaid;
+    var lastPay = (k.pays || [])[(k.pays || []).length - 1];
     var chip = st.sub.length ? '<span class="chip warn">상신 ' + won(st.sub[0].reviewAmt || st.sub[0].req) + '원 · 승인 대기</span>' : (st.open.length ? '<span class="chip or">청구 접수 · 검토 대기</span>' : (st.conf > 0 ? '<span class="chip ok">기성 확정 ' + won(st.conf) + '원</span>' : '<span class="chip">기성 전</span>'));
-    var act = canChange ? '<button type="button" class="btn sm" data-act="openChangeSub" data-k="' + k.id + '">변경계약</button>' : '';
-    return '<tr><td><b>' + esc(k.vname) + '</b><br><span class="ksub">' + esc(k.trade) + '</span></td><td class="n">' + won(k.amount) + '</td><td class="n">' + won(st.conf) + '</td><td class="n">' + won(st.paid) + '</td><td class="n"><b>' + won(st.bal) + '</b></td><td>' + chip + '</td><td>' + act + '</td></tr>';
+    var act = '';
+    if (canChange){
+      if (st.unpaid > 0) act += '<button type="button" class="btn pri sm" data-act="openSubPay" data-k="' + k.id + '" id="btn-pay-' + k.id + '" data-unpaid="' + st.unpaid + '">지급 처리</button>';
+      act += '<button type="button" class="btn sm" data-act="openChangeSub" data-k="' + k.id + '">변경계약</button>';
+    }
+    var payCell = won(st.paid) + (lastPay ? '<br><span class="ksub">최근 ' + esc(lastPay.date) + ' ' + won(lastPay.amount) + '</span>' : '');
+    var unCell = st.unpaid > 0 ? '<b class="bad">' + won(st.unpaid) + '</b>' : '<span class="ksub">0</span>';
+    var statusCell = chip + (st.unpaid > 0 ? '<br><span class="chip warn">미지급 · 본사 송금 대기</span>' : '');
+    return '<tr data-subrow="' + k.id + '"><td><b>' + esc(k.vname) + '</b><br><span class="ksub">' + esc(k.trade) + '</span></td><td class="n">' + won(k.amount) + '</td><td class="n">' + won(st.conf) + '</td><td class="n">' + payCell + '</td><td class="n">' + unCell + '</td><td class="n"><b>' + won(st.bal) + '</b></td><td class="wrap">' + statusCell + '</td><td>' + act + '</td></tr>';
   }).join('');
   if (!list.length) return '<div class="empty">등록된 외주 도급계약이 없습니다.</div>';
-  return '<div class="scroll"><table class="tbl" id="subk-table"><thead><tr><th>업체 · 공종</th><th class="n">계약금액</th><th class="n">기성 확정</th><th class="n">기지급액</th><th class="n">잔액</th><th>상태</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-    '<div class="flow-nums" style="margin-top:8px"><span>계약 합계 <b>' + won(total.amt) + '원</b></span><span>기성 확정 <b>' + won(total.conf) + '원</b></span><span>기지급 <b>' + won(total.paid) + '원</b></span><span>잔액 <b>' + won(total.amt - total.paid) + '원</b></span><span>미지급(확정−지급) <b class="' + ((total.conf - total.paid) > 0 ? 'warn' : '') + '">' + won(Math.max(0, total.conf - total.paid)) + '원</b></span></div>';
+  return '<div class="scroll"><table class="tbl" id="subk-table"><thead><tr><th>업체 · 공종</th><th class="n">계약금액</th><th class="n">기성 확정</th><th class="n">기지급액</th><th class="n">미지급금</th><th class="n">잔액</th><th>상태</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="flow-nums" style="margin-top:8px"><span>계약 합계 <b>' + won(total.amt) + '원</b></span><span>기성 확정 <b>' + won(total.conf) + '원</b></span><span>기지급 <b>' + won(total.paid) + '원</b></span><span>잔액 <b>' + won(total.amt - total.paid) + '원</b></span><span>미지급(확정−지급) <b class="' + (total.unpaid > 0 ? 'warn' : '') + '" id="subk-unpaid-total">' + won(total.unpaid) + '원</b></span></div>';
 }
 function subkSectionHTML(sid){
   var canEditSub = S.role === '본사';
@@ -2486,9 +2597,18 @@ function siteSheetHTML(sid, site){
   var pc = site.primeContract;
   var primeBox = pc ? '<div class="kvgrid" id="site-prime"><div><span>원도급계약서</span><b>' + esc(pc.doc) + '</b></div><div><span>계약일</span><b>' + pc.contractDate + '</b></div><div><span>계약방식</span><b>' + esc(pc.method) + '</b></div><div><span>도급금액</span><b>' + won(pc.amount) + '원</b></div></div>' : '';
   var right = (canPlanUser ? '<button type="button" class="btn pri sm" data-act="openPrime" id="btn-prime">+ 원도급계약서 등록 (자동 세팅)</button><button type="button" class="btn sm" data-act="openBudget" id="btn-budget-site">실행예산 편성·수정</button>' : '') + (canHqUser ? '<button type="button" class="btn sm" data-act="openRegSite" id="btn-add-site">+ 현장 직접 등록</button>' : '');
+  var pp = sitePeriod(site);
+  var periodPanel = '<div class="datepanel" id="site-period">' +
+    '<div class="dp-cell"><span>착공일</span><b>' + (site.start ? esc(site.start) : '미입력') + '</b><em>' + (site.start ? dow(site.start) + '요일' : '착공일 미입력') + '</em></div>' +
+    '<span class="dp-arrow" aria-hidden="true">→</span>' +
+    '<div class="dp-cell"><span>준공일</span><b>' + (site.end ? esc(site.end) : '미입력') + '</b><em>' + (site.end ? dow(site.end) + '요일 · 총 ' + pp.total + '일' : '준공일 미입력') + '</em></div>' +
+    '<div class="dp-badges">' + periodBadgeHTML(pp) + (pp.has ? '<span class="elapb">' + esc(pp.elapTxt) + '</span>' : '') +
+      (canHqUser ? '<button type="button" class="btn pri sm" data-act="openSitePeriod" id="btn-edit-period">공사기간 수정</button>' : '') + '</div>' +
+    periodBarHTML(pp, site.progress) + '</div>';
   return '<section class="card regsec" id="reg-site">' + secHead(1, '현장 · 소장 설정', '현장 기본정보 · 소장 배정 · 원도급계약서 자동 세팅 · 실행예산 편성', right) +
+    periodPanel +
     '<div class="kvgrid"><div><span>현장명</span><b>' + esc(site.name) + '</b></div><div><span>발주처</span><b>' + esc(site.owner) + '</b></div>' +
-    '<div><span>도급금액</span><b>' + won(site.amount) + '원</b></div><div><span>공사기간</span><b>' + site.start + ' ~ ' + site.end + '</b></div>' +
+    '<div><span>도급금액</span><b>' + won(site.amount) + '원</b></div><div><span>공사기간</span><b>' + (pp.has ? '총 ' + pp.total + '일 · ' + esc(pp.elapTxt) : '미입력') + '</b></div>' +
     '<div><span>주소</span><b>' + esc(site.addr || '—') + '</b></div><div><span>담당 소장</span><b>' + ((site.managers || []).map(function(m){ return esc((store.managers[m] || {}).name || '') + ' 소장'; }).join(', ') || '—') + '</b></div></div>' +
     primeBox + keyDatesHTML(site) +
     '<div class="ksub" style="margin-top:10px;font-weight:800;color:var(--ink)">소장 배정 — 누르면 이 현장 담당으로 배정/해제</div><div class="row" style="margin-top:6px">' + mgrBtns + '</div></section>';
@@ -2631,15 +2751,21 @@ function viewConfirm(){
    ============================================================ */
 function execSummary(){
   var ids = Object.keys(store.sites);
-  var t = { contract: 0, budget: 0, act: 0, forecast: 0, profit: 0, subAmt: 0, subPaid: 0, subUnpaid: 0, overSites: 0 };
+  var t = { contract: 0, budget: 0, act: 0, forecast: 0, profit: 0, subAmt: 0, subPaid: 0, subUnpaid: 0, overSites: 0, unpaidCount: 0, paidDoneCount: 0 };
   var rows = ids.map(function(id){
-    var s = store.sites[id], f = budgetCalc(id), subAmt = 0, subPaid = 0, subConf = 0;
-    subsOf(id).forEach(function(k){ var st = claimStats(k); subAmt += (+k.amount || 0); subConf += st.conf; subPaid += st.paid; });
+    var s = store.sites[id], f = budgetCalc(id), subAmt = 0, subPaid = 0, subConf = 0, unpaidList = [], paidList = [];
+    subsOf(id).forEach(function(k){
+      var st = claimStats(k);
+      subAmt += (+k.amount || 0); subConf += st.conf; subPaid += st.paid;
+      if (st.unpaid > 0) unpaidList.push({ k: k, st: st });
+      else if (st.conf > 0) paidList.push({ k: k, st: st });
+    });
     var unpaid = Math.max(0, subConf - subPaid), bal = Math.max(0, subAmt - subPaid);
     var overs = f.rows.filter(function(r){ return r.diff > 0; });
-    var r = { id: id, s: s, f: f, subAmt: subAmt, subConf: subConf, subPaid: subPaid, unpaid: unpaid, bal: bal, overs: overs };
+    var r = { id: id, s: s, f: f, subAmt: subAmt, subConf: subConf, subPaid: subPaid, unpaid: unpaid, bal: bal, overs: overs, unpaidList: unpaidList, paidList: paidList };
     t.contract += f.contract; t.budget += f.sum.budget; t.act += f.sum.act; t.forecast += f.sum.forecast; t.profit += f.profit;
     t.subAmt += subAmt; t.subPaid += subPaid; t.subUnpaid += unpaid; if (overs.length) t.overSites++;
+    t.unpaidCount += unpaidList.length; t.paidDoneCount += paidList.length;
     return r;
   });
   t.margin = t.contract ? t.profit / t.contract * 100 : 0;
@@ -2655,19 +2781,42 @@ function viewExecHome(){
     '<div class="stat"><span>집행 누계 (현장 원가)</span><b>' + won(t.act) + '<small>원</small></b><em>실행예산 대비 ' + f1(t.ar) + '%</em></div>' +
     '<div class="stat' + (t.profit < 0 ? ' hi' : '') + '"><span>예상 이익</span><b>' + won(t.profit) + '<small>원</small></b><em>이익률 ' + f1(t.margin) + '% · 예상 원가 ' + won(t.forecast) + '</em></div>' +
     '<div class="stat"><span>외주 잔액</span><b>' + won(t.subBal) + '<small>원</small></b><em>계약금액 − 기지급액</em></div>' +
-    '<div class="stat' + (t.subUnpaid > 0 ? ' hi' : '') + '"><span>미지급금</span><b>' + won(t.subUnpaid) + '<small>원</small></b><em>외주 기성 확정 − 기지급액</em></div></div>';
-  var chips = jumpChips([['sec-exec-sum', '전 현장 요약', 1], ['sec-exec-approve', '최종 승인 필요', 2], ['sec-exec-alert', '예산 초과 경보', 3]]);
+    '<div class="stat' + (t.subUnpaid > 0 ? ' hi' : '') + '"><span>미지급금</span><b id="exec-unpaid-total">' + won(t.subUnpaid) + '<small>원</small></b><em>외주 기성 확정 − 기지급액 · 미지급 ' + t.unpaidCount + '개 업체</em>' +
+      '<button type="button" class="btn sm statbtn" data-act="jump" data-v="sec-exec-unpaid" id="btn-exec-unpaid">미지급 내역 보기 ↓</button></div></div>';
+  var chips = jumpChips([['sec-exec-sum', '전 현장 요약', 1], ['sec-exec-unpaid', '미지급금 처리 현황', 2], ['sec-exec-approve', '최종 승인 필요', 3], ['sec-exec-alert', '예산 초과 경보', 4]]);
   var cards = ex.rows.map(function(r){
-    var s = r.s, f = r.f;
-    return '<div class="execcard' + (r.overs.length ? ' over' : '') + '"><div class="ec-top"><b>' + esc(s.name) + '</b>' + (r.overs.length ? '<span class="chip bad">예산 초과 경보</span>' : '<span class="chip ok">예산 이내</span>') + '<span class="ksub" style="margin-left:auto">공정률 ' + (+s.progress) + '%</span></div>' +
+    var s = r.s, f = r.f, pp = sitePeriod(s);
+    return '<div class="execcard' + (r.overs.length ? ' over' : '') + '"><div class="ec-top"><b>' + esc(s.name) + '</b>' + (r.overs.length ? '<span class="chip bad">예산 초과 경보</span>' : '<span class="chip ok">예산 이내</span>') + '</div>' +
+      '<div class="ec-dates"><span class="ec-date"><span>착공</span><b>' + (s.start ? esc(s.start) : '미입력') + '</b></span><span class="ec-date"><span>준공</span><b>' + (s.end ? esc(s.end) : '미입력') + '</b></span>' + periodBadgeHTML(pp) + (pp.has ? '<span class="elapb">' + esc(pp.elapTxt) + '</span>' : '') + '</div>' +
+      periodBarHTML(pp, s.progress) +
       '<div class="ec-nums"><div><span>도급금액</span><b>' + won(f.contract) + '</b></div><div><span>집행 누계 (' + f1(f.sum.ar) + '%)</span><b>' + won(f.sum.act) + '</b></div>' +
       '<div><span>예상 이익 (이익률 ' + f1(f.margin) + '%)</span><b' + (f.profit < 0 ? ' class="bad"' : '') + '>' + won(f.profit) + '</b></div><div><span>예상 최종원가</span><b>' + won(f.sum.forecast) + '</b></div>' +
-      '<div><span>외주 잔액</span><b>' + won(r.bal) + '</b></div><div><span>미지급금</span><b' + (r.unpaid > 0 ? ' class="bad"' : '') + '>' + won(r.unpaid) + '</b></div></div>' +
+      '<div><span>외주 잔액</span><b>' + won(r.bal) + '</b></div><div><span>미지급금</span><b' + (r.unpaid > 0 ? ' class="bad"' : '') + '>' + won(r.unpaid) + '</b>' +
+        (r.unpaid > 0 ? '<button type="button" class="lnkbtn" data-act="jump" data-v="exec-unpaid-' + r.id + '">미지급 ' + r.unpaidList.length + '건 내역 보기 ↓</button>' : '<span class="ksub">' + (r.subConf > 0 ? '지급 완료' : '외주 기성 없음') + '</span>') + '</div></div>' +
       '<div class="row"><button type="button" class="btn sm" data-act="execSite" data-v="' + r.id + '">원가·기성 자세히 보기</button>' + (r.overs.length ? '<span class="ksub">' + r.overs.map(function(o){ return o.name + ' +' + won(o.diff); }).join(' · ') + '</span>' : '') + '</div></div>';
   }).join('');
   var sumSec = '<section class="card" id="sec-exec-sum">' + secHead(1, '전 현장 요약', '도급 대비 원가 · 예상 이익 · 외주 잔액 · 미지급금', '<span class="ksub">현장을 누르면 원가·기성 탭으로</span>') + '<div class="execgrid">' + cards + '</div></section>';
+  var unpaidBlocks = ex.rows.map(function(r){
+    if (!r.unpaidList.length && !r.paidList.length) return '';
+    var rowsU = r.unpaidList.map(function(x){
+      var k = x.k, st = x.st;
+      return '<div class="unpaid-row" data-unpaid-row="' + k.id + '"><div class="ur-l"><b>' + esc(k.vname) + '</b><span class="ksub">' + esc(k.trade) + ' · 기성 확정 ' + won(st.conf) + '원 · 기지급 ' + won(st.paid) + '원</span></div>' +
+        '<div class="ur-m"><b class="bad">' + won(st.unpaid) + '원</b><span class="chip warn">본사 송금 대기</span></div>' +
+        '<button type="button" class="btn sm" data-act="execGoSubk" data-v="' + r.id + '">원가·기성 탭에서 보기 →</button></div>';
+    }).join('');
+    var rowsD = r.paidList.map(function(x){
+      var k = x.k, st = x.st, lp = (k.pays || [])[(k.pays || []).length - 1];
+      return '<div class="unpaid-row done" data-unpaid-done="' + k.id + '"><div class="ur-l"><b>' + esc(k.vname) + '</b><span class="ksub">' + esc(k.trade) + ' · 기성 확정 ' + won(st.conf) + '원 · 기지급 ' + won(st.paid) + '원' + (lp ? ' · 최근 지급 ' + esc(lp.date) : '') + '</span></div>' +
+        '<div class="ur-m"><span class="chip ok">지급 완료</span></div></div>';
+    }).join('');
+    return '<div class="unpaid-site" id="exec-unpaid-' + r.id + '"><div class="us-top"><b>' + esc(r.s.name) + '</b>' + (r.unpaid > 0 ? '<span class="chip warn">미지급 ' + won(r.unpaid) + '원 · ' + r.unpaidList.length + '개 업체</span>' : '<span class="chip ok">미지급 없음</span>') +
+      '<button type="button" class="btn sm" data-act="execGoSubk" data-v="' + r.id + '">' + esc(r.s.name.replace(' (예시)', '')) + ' 원가·기성 →</button></div>' +
+      (rowsU || '<div class="ksub" style="margin-top:4px">이 현장에 본사 송금을 기다리는 미지급금이 없습니다.</div>') + rowsD + '</div>';
+  }).join('');
+  var unpaidSec = '<section class="card" id="sec-exec-unpaid">' + secHead(2, '미지급금 처리 현황', '외주 기성 확정 − 기지급액 · 본사 기성 탭 [지급 처리]가 반영되면 「지급 완료」로 자동 이동합니다', '<span class="chip ' + (t.subUnpaid > 0 ? 'warn' : 'ok') + '" id="exec-unpaid-chip">' + (t.subUnpaid > 0 ? '미지급 ' + won(t.subUnpaid) + '원 · ' + t.unpaidCount + '개 업체' : '미지급 없음') + '</span>') +
+    (unpaidBlocks || '<div class="note ok">미지급금이 없습니다 — 모든 외주 기성 확정액이 지급 완료됐습니다.</div>') + '</section>';
   var approveHTML = fa.length ? fa.map(function(it){ return pendingCardHTML(it, true); }).join('') : '<div class="empty">최종 승인을 기다리는 건이 없습니다 — 외주 기성 상신이 올라오면 여기에 카드로 쌓입니다.</div>';
-  var approveSec = '<div class="secheadbar" id="sec-exec-approve">' + secHead(2, '최종 승인이 필요한 건 ' + fa.length + '건', '외주 기성 지급 승인 최종 결재만 표시합니다', '<span class="chip ' + (fa.length ? 'warn' : 'ok') + '">' + (fa.length ? '결재 대기 ' + fa.length + '건' : '대기 없음') + '</span>') + '</div>' +
+  var approveSec = '<div class="secheadbar" id="sec-exec-approve">' + secHead(3, '최종 승인이 필요한 건 ' + fa.length + '건', '외주 기성 지급 승인 최종 결재만 표시합니다', '<span class="chip ' + (fa.length ? 'warn' : 'ok') + '">' + (fa.length ? '결재 대기 ' + fa.length + '건' : '대기 없음') + '</span>') + '</div>' +
     '<div class="pendlist" id="fin-approvals">' + approveHTML + '</div>';
   var overRows = '';
   ex.rows.forEach(function(r){ r.overs.forEach(function(o){
@@ -2675,9 +2824,9 @@ function viewExecHome(){
       '<div class="brow-m"><div class="bar"><i class="bad" style="width:' + Math.min(100, o.ar).toFixed(1) + '%"></i></div><div class="brow-meta">집행 <b>' + won(o.act) + '</b> · ' + f1(o.ar) + '% &nbsp;|&nbsp; 예상 최종 <b>' + won(o.forecast) + '</b></div></div>' +
       '<div class="brow-r"><span class="chip bad">▲ +' + won(o.diff) + ' (+' + f1(o.dr) + '%)</span></div></div>';
   }); });
-  var alertSec = '<section class="card" id="sec-exec-alert">' + secHead(3, '예산 초과 경보', '이 속도면 준공 때 실행예산을 넘는 항목 — 실행예산 편성·수정으로 바로 조정', '<span class="chip ' + (overRows ? 'bad' : 'ok') + '">' + (overRows ? '초과 경보 ' + t.overSites + '개 현장' : '경보 없음') + '</span>') +
+  var alertSec = '<section class="card" id="sec-exec-alert">' + secHead(4, '예산 초과 경보', '이 속도면 준공 때 실행예산을 넘는 항목 — 실행예산 편성·수정으로 바로 조정', '<span class="chip ' + (overRows ? 'bad' : 'ok') + '">' + (overRows ? '초과 경보 ' + t.overSites + '개 현장' : '경보 없음') + '</span>') +
     (overRows || '<div class="note ok">모든 현장의 예상 최종원가가 실행예산 이내입니다.</div>') + '</section>';
-  return head + stats + chips + sumSec + approveSec + alertSec;
+  return head + stats + chips + sumSec + unpaidSec + approveSec + alertSec;
 }
 
 /* ============================================================
@@ -2842,6 +2991,24 @@ function renderModal(){
       '<div class="mgrid"><label>증감액 (원, 증액은 + 없이)<input class="minp" type="number" id="chDelta" inputmode="numeric" step="100000" value="' + (m.delta === '' ? '' : m.delta) + '" data-field="delta" placeholder="예: 12000000 또는 -5000000"></label><label>변경 후 금액<input class="minp" type="text" value="' + won((+ks.amount || 0) + (+m.delta || 0)) + '원" disabled></label></div>' +
       '<div class="mfield"><div class="mlbl">변경 사유</div><input class="minp" type="text" id="chReason" value="' + esc(m.reason) + '" data-field="reason" placeholder="예: 설계변경 반영"></div>',
       '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="saveChangeSub" id="btn-save-change">변경계약 저장</button>');
+  } else if (m.type === 'sitePeriod'){
+    var sps = curSite(), spp = sitePeriod(sps);
+    html = modalShell('공사기간 수정 <span class="chip or">착공일 · 준공일</span>', esc(sps.name) + ' · 현재 ' + (sps.start || '미입력') + ' ~ ' + (sps.end || '미입력') + ' · ' + spp.badge,
+      '<div class="mgrid"><label>착공일<input class="minp" type="date" id="spStart" value="' + esc(m.start) + '" data-field="start"></label><label>준공일<input class="minp" type="date" id="spEnd" value="' + esc(m.end) + '" data-field="end"></label></div>' +
+      '<div class="note or" id="spPeriodHint">' + periodHintHTML(m.start, m.end) + '</div>' +
+      '<div class="ksub">저장하면 상단 현장 바 · 대표 경영 현황 · 이 화면의 착공일·준공일·D-day와 공기 경과율이 즉시 바뀝니다. 변경 이력은 현장 정보에 남습니다.</div>',
+      '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="saveSitePeriod" id="btn-save-period">공사기간 저장</button>');
+  } else if (m.type === 'subPay'){
+    var psk = store.subk[m.kid];
+    if (!psk){ html = ''; } else {
+    var pst = claimStats(psk);
+    html = modalShell('외주 미지급금 지급 처리', esc(psk.vname) + ' · ' + esc(psk.trade) + ' · ' + esc(siteName(psk.site)),
+      '<div class="mbase">기성 확정 <b>' + won(pst.conf) + '원</b> − 기지급 <b>' + won(pst.paid) + '원</b> = 미지급금 <b class="bad">' + won(pst.unpaid) + '원</b><span class="ksub">계약금액 ' + won(psk.amount) + '원 · 잔액 ' + won(pst.bal) + '원</span></div>' +
+      '<div class="mgrid"><label>지급액 (원)<input class="minp" type="number" id="spAmt" inputmode="numeric" step="1000" min="0" max="' + pst.unpaid + '" value="' + (+m.amount || '') + '" data-field="amount"></label><label>지급일<input class="minp" type="date" id="spDate" value="' + esc(m.date) + '" data-field="date"></label></div>' +
+      '<div class="mfield"><div class="mlbl">지급 메모 (선택)</div><input class="minp" type="text" id="spMemo" value="' + esc(m.memo || '') + '" data-field="memo" placeholder="예: 2회 기성 잔금 · 계좌이체"></div>' +
+      '<div class="note or" id="spHint">' + subPayHintHTML(pst.unpaid, m.amount) + '</div>',
+      '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="saveSubPay" id="btn-save-subpay">지급 처리 저장</button>');
+    }
   } else if (m.type === 'regSite'){
     html = modalShell('현장 등록 · 소장 배정', '고객 현장 등록 → 소장 배정 → 도급금액·기간',
       '<div class="mgrid"><label>현장명<input class="minp" type="text" id="nName" value="' + esc(m.name) + '" data-field="name" placeholder="예: 양산 물류창고 신축 (예시)"></label><label>발주처<input class="minp" type="text" id="nOwner" value="' + esc(m.owner) + '" data-field="owner" placeholder="예: ○○물류 (예시)"></label></div>' +
@@ -3638,6 +3805,54 @@ ACT.saveChangeSub = function(){
   S.modal = null; rerender(); toast('변경계약을 기록했습니다.', 'ok');
 };
 ACT.openRegSite = function(){ if (!canHq()){ toast('현장 직접 등록은 본사 권한입니다.', 'bad'); return; } S.modal = { type: 'regSite', name: '', owner: '', amount: '', start: TODAY, end: addD(TODAY, 365), addr: '', mgr: S.mgr }; renderModal(); };
+ACT.openSitePeriod = function(){
+  if (!canHq()){ toast('공사기간 수정은 본사 권한입니다.', 'bad'); return; }
+  var s = curSite();
+  S.modal = { type: 'sitePeriod', start: s.start || TODAY, end: s.end || addD(TODAY, 365) };
+  renderModal();
+};
+ACT.saveSitePeriod = function(){
+  if (!canHq()) return;
+  var m = S.modal; if (!m || m.type !== 'sitePeriod') return;
+  var s = curSite();
+  if (!m.start || !m.end){ toast('착공일과 준공일을 모두 입력해 주세요.', 'bad'); return; }
+  if (m.end <= m.start){ toast('준공일은 착공일보다 뒤여야 합니다.', 'bad'); return; }
+  var before = (s.start || '미입력') + ' ~ ' + (s.end || '미입력');
+  s.start = m.start; s.end = m.end;
+  (s.periodHistory = s.periodHistory || []).push({ at: nowStamp(), by: who(), before: before, after: m.start + ' ~ ' + m.end });
+  if (s.primeContract){ s.primeContract.start = m.start; s.primeContract.end = m.end; }
+  var p = sitePeriod(s);
+  S.modal = null; save(); render();
+  toast('공사기간을 저장했습니다 — ' + m.start + ' ~ ' + m.end + ' · ' + p.badge + ' · ' + p.elapTxt, 'ok');
+};
+ACT.openSubPay = function(el){
+  if (!canHq()){ toast('지급 처리는 본사 권한입니다.', 'bad'); return; }
+  var k = store.subk[el.dataset.k]; if (!k) return;
+  var st = claimStats(k);
+  if (!(st.unpaid > 0)){ toast('이 업체에 미지급금이 없습니다.', 'bad'); return; }
+  S.modal = { type: 'subPay', kid: k.id, amount: st.unpaid, date: TODAY, memo: '' };
+  renderModal();
+};
+ACT.saveSubPay = function(){
+  if (!canHq()) return;
+  var m = S.modal; if (!m || m.type !== 'subPay') return;
+  var k = store.subk[m.kid]; if (!k) return;
+  var st = claimStats(k);
+  var amt = Math.round(Number(String(m.amount == null ? '' : m.amount).replace(/[^\d]/g, '')) || 0);
+  if (!(amt > 0)){ toast('지급액을 입력해 주세요.', 'bad'); return; }
+  if (amt > st.unpaid){ toast('미지급금 ' + won(st.unpaid) + '원을 넘을 수 없습니다.', 'bad'); return; }
+  var date = /^\d{4}-\d{2}-\d{2}$/.test(m.date || '') ? m.date : TODAY;
+  (k.pays = k.pays || []).push({ id: 'p' + uid(''), date: date, amount: amt, memo: String(m.memo || '').trim() || '미지급금 지급 처리', by: who() });
+  var after = claimStats(k).unpaid;
+  S.modal = null; save(); render();
+  toast('지급 처리 완료 — ' + k.vname + ' ' + won(amt) + '원 지급 · 남은 미지급금 ' + won(after) + '원', 'ok');
+};
+ACT.execGoSubk = function(el){
+  var sid = el.dataset.v; if (!sid) return;
+  S.site = sid; S.tab = tabExists('money') ? 'money' : 'bill';
+  render();
+  setTimeout(function(){ var tgt = $('sec-subk'); if (tgt) try { tgt.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 80);
+};
 ACT.saveRegSite = function(){
   var m = S.modal;
   if (!m.name.trim() || !(+m.amount > 0)){ toast('현장명과 도급금액을 입력해 주세요.', 'bad'); return; }
@@ -3810,6 +4025,8 @@ function onField(el){
     if (m.type === 'wage') refreshWageModal();
     if (m.type === 'extra' && (f === 'wage')){ var n = $('mMinwage-x'); if (n){ var ok = (+m.wage || 0) >= MIN_WAGE.daily8; n.className = 'note ' + (ok ? 'ok' : 'bad'); n.innerHTML = minWageNote(m.wage); } }
     if (m.type === 'regWorker' && f === 'wage'){ var n2 = $('mMinwage-w'); if (n2){ var ok2 = (+m.wage || 0) >= MIN_WAGE.daily8; n2.className = 'note ' + (ok2 ? 'ok' : 'bad'); n2.innerHTML = minWageNote(m.wage); var sb = $('btn-save-worker'); if (sb) sb.disabled = !ok2; } }
+    if (m.type === 'sitePeriod' && (f === 'start' || f === 'end')){ var sph = $('spPeriodHint'); if (sph){ sph.className = 'note or'; sph.innerHTML = periodHintHTML(m.start, m.end); } }
+    if (m.type === 'subPay' && f === 'amount'){ var swh = $('spHint'); var swk = store.subk[m.kid]; if (swh && swk){ swh.innerHTML = subPayHintHTML(claimStats(swk).unpaid, m.amount); } }
   }
 }
 function shrinkFile(file, cb){
