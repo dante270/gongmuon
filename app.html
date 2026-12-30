@@ -324,6 +324,8 @@ body.modal-open{overflow:hidden}
 .distbtns{display:flex;flex-wrap:wrap;gap:8px}
 .distbtns .btn{flex:1 1 150px}
 .diststat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.distnote{font-size:11.5px;color:#8A4B06;font-weight:700;line-height:1.45;background:#FFF6E5;border:1px solid #F1D8A6;border-radius:10px;padding:6px 9px}
+.distbtns .btn[disabled]{opacity:.6;cursor:progress}
 .distfallback{display:flex;flex-direction:column;gap:4px}
 .dist-ta{width:100%;font-size:12.5px;line-height:1.5;border:1px solid var(--line2);border-radius:10px;padding:8px;background:#fff;color:var(--ink);font-family:inherit}
 @media(max-width:640px){.sigpads{grid-template-columns:1fr}}
@@ -751,6 +753,11 @@ footer{margin-top:8px;background:#fff;border-top:1px solid var(--line)}
   .modal .doc table{font-size:11.5px}
   .modal .doc th,.modal .doc td{padding:5px 6px}
   .modal .doc th{width:21%}
+  /* v4.12 모바일: 계약서 서명란의 서명 이미지·시각이 4열 표를 밀어내지 않게(390px 가로 넘침 방지) */
+  .doc .sigview{max-width:100%}
+  .doc .sigview img{max-width:min(148px,100%)}
+  .doc .sigview-at{white-space:normal}
+  .doc table{table-layout:fixed}
   .csec{padding:10px 10px 11px;gap:9px}
   .csec-h b{font-size:14px}
   .pc-grid{grid-template-columns:1fr}
@@ -1561,7 +1568,7 @@ var WRITE_ACTS = {
   openExpReject:1, saveExpReject:1, confirmExp:1, rejectExp:1, approveReceipt:1,
   settleReceipt:1, openReceiptAdjust:1, saveReceiptAdjust:1, openReceiptReject:1,
   saveReceiptReject:1, rejectReceipt:1,
-  sigSave:1, sigClear:1, distCopy:1, distSms:1, distShare:1
+  sigSave:1, sigClear:1, distCopy:1, distSms:1, distShare:1, distImgSave:1, distImgShare:1
 };
 /* 보기 전용에서도 켜 둬도 되는 조회용 필터 입력칸 */
 var VIEW_ONLY_FIELDS = { expfMonth:1, expfPay:1, expfAcct:1, expfQ:1, lgSite:1, lgFrom:1, lgTo:1, lbSite:1, lbMonth:1 };
@@ -3272,11 +3279,14 @@ function distHTML(w, site){
     : '<button type="button" class="btn sm" data-act="distSms" id="btn-dist-sms">문자 보내기</button>';
   return '<div class="distsec noprint" id="distsec">' +
     '<div class="distsec-h"><b>배포 (카카오톡 · 문자 · 공유)</b><span>배포 문구에는 회사명·현장명·성명·직종·계약기간·소정근로시간·일당·서명 상태만 담습니다. 생년월일·주민번호·상세주소·계좌번호는 넣지 않습니다.</span></div>' +
-    '<div class="distbtns">' +
+    '<div class="distbtns" id="distArea">' +
+      '<button type="button" class="btn pri sm" data-act="distImgShare" id="btn-dist-img-share">이미지로 공유(카톡·문자)</button>' +
+      '<button type="button" class="btn sm" data-act="distImgSave" id="btn-dist-img-save">계약서 이미지 저장(PNG)</button>' +
       '<button type="button" class="btn sm" data-act="distCopy" id="btn-dist-copy">카톡·문자 문구 복사</button>' +
       smsBtn +
       '<button type="button" class="btn sm" data-act="distShare" id="btn-dist-share">공유하기</button>' +
     '</div>' +
+    '<div class="distnote" id="imgPrivacyNote">※ 원본 이미지에는 생년월일·주소가 포함됩니다. 수신자 확인 후 전달하세요.</div>' +
     '<div class="diststat" id="distStatus">' + distStatusHTML(w.id) + '</div>' +
     '</div>';
 }
@@ -3335,6 +3345,7 @@ function sigPadDataURL(cv){
 function initSigPads(){
   SIGPADS.owner = null; SIGPADS.worker = null;
   var m = S.modal; if (!m || m.type !== 'contractDoc' || viewOnly()) return;
+  loadH2C();   /* v4.12 계약서 원본 이미지용 html2canvas 미리 불러오기(실패 시 자체 Canvas 폴백) */
   ['owner', 'worker'].forEach(function(who){
     var cv = $('sigPad-' + who); if (!cv) return;
     var r = cv.getBoundingClientRect();
@@ -5376,6 +5387,320 @@ ACT.distShare = function(){
     copyDistText(txt, m.wid, '이 브라우저는 공유 시트를 지원하지 않아 배포 문구를 복사했습니다 — 카카오톡·문자 앱에 붙여 넣으세요.');
   }
 };
+/* --- v4.12 계약서 원본 이미지(PNG) 생성 · 저장 · 이미지 공유(카톡·문자) ---
+   · html2canvas(CDN)로 계약서 전문을 고해상도(scale 2) PNG로 그리고, CDN을 못 불러오면
+     자체 Canvas 렌더러(계약서 표·서명 이미지·문구를 그대로 그리는 폴백)로 내려쓴다.
+   · 이미지에는 생년월일·주소가 그대로 보이므로 [이미지 저장·공유]는 viewOnly에서 만들지 않는다. */
+var DISTIMG = { busy: false };
+var H2C_SRC = [
+  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
+];
+var H2C_PROMISE = null;
+function loadH2C(){
+  if (window.html2canvas) return Promise.resolve(window.html2canvas);
+  if (H2C_PROMISE) return H2C_PROMISE;
+  H2C_PROMISE = new Promise(function(resolve){
+    var idx = 0;
+    function next(){
+      if (idx >= H2C_SRC.length){ H2C_PROMISE = null; resolve(null); return; }
+      var sc = document.createElement('script');
+      sc.src = H2C_SRC[idx++]; sc.async = true;
+      sc.onload = function(){ if (window.html2canvas) resolve(window.html2canvas); else { H2C_PROMISE = null; resolve(null); } };
+      sc.onerror = function(){ if (sc.parentNode) sc.parentNode.removeChild(sc); next(); };
+      document.head.appendChild(sc);
+    }
+    next();
+  });
+  return H2C_PROMISE;
+}
+/* 계약서 표 셀의 글자만(서명 이미지 영역 .sigview 는 빼고) */
+function cellPlainText(td){
+  var c = td.cloneNode(true);
+  Array.prototype.forEach.call(c.querySelectorAll('.sigview'), function(n){ if (n.parentNode) n.parentNode.removeChild(n); });
+  return String(c.textContent || '').replace(/\s+/g, ' ').trim();
+}
+/* 폴백 렌더러 — 글자 줄바꿈(한글은 글자 단위로도 나눠 줄바꿈) */
+function fcWrap(ctx, text, maxW){
+  var out = [];
+  String(text == null ? '' : text).split(/\r?\n/).forEach(function(para){
+    var line = '', tokens = para.split(/(\s+)/);
+    function flush(){ var t = line.replace(/\s+$/, ''); if (t) out.push(t); line = ''; }
+    tokens.forEach(function(tk){
+      if (!tk) return;
+      if (/^\s+$/.test(tk)){ if (line && ctx.measureText(line + ' ').width <= maxW) line += ' '; return; }
+      if (ctx.measureText(line + tk).width <= maxW){ line += tk; return; }
+      if (line) flush();
+      var cur = '';
+      for (var i = 0; i < tk.length; i++){
+        var nx = cur + tk.charAt(i);
+        if (ctx.measureText(nx).width > maxW && cur){ out.push(cur); cur = tk.charAt(i); }
+        else cur = nx;
+      }
+      line = cur;
+    });
+    out.push(line.replace(/\s+$/, ''));
+  });
+  return out.length ? out : [''];
+}
+function fallbackContractCanvas(){
+  try {
+    var root = document.querySelector('#modal-root #doc-contract');
+    if (!root) return null;
+    var FF = "'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    var SC = 2, W = 780, PAD = 26, LH = 18, CPX = 8, CPY = 5, FS = 12.5;
+    var mcx = document.createElement('canvas').getContext('2d');
+    function setF(ctx, px, wt){ ctx.font = (wt || 400) + ' ' + px + 'px ' + FF; }
+    var innerW = W - PAD * 2;
+
+    var title = String((root.querySelector('h3') || {}).textContent || '건설일용근로자 표준 근로계약서').replace(/\s+/g, ' ').trim();
+    var dsub = String((root.querySelector('.dsub') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+    var footP = String((root.querySelector('p') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+
+    var y = PAD;
+    var titleY = y + 18; y += 26;
+    var dsubY = y + 13; y += dsub ? 18 : 2;
+    y += 8;
+
+    /* 표 레이아웃 계산 */
+    var tables = [], tbls = root.querySelectorAll('table');
+    Array.prototype.forEach.call(tbls, function(tbl){
+      var tr0 = tbl.rows[0]; if (!tr0) return;
+      var tr0Rect = tr0.getBoundingClientRect(), w0 = tr0Rect.width || 1;
+      var fr = [];
+      Array.prototype.forEach.call(tr0.cells, function(td){ fr.push(Math.max(0.05, td.getBoundingClientRect().width / w0)); });
+      if (fr.length !== 4 || w0 < 500){ fr = [0.24, 0.26, 0.24, 0.26]; }
+      var colX = [PAD];
+      for (var i = 0; i < fr.length; i++) colX.push(colX[i] + fr[i] * innerW);
+      var rows = [], ti = 0;
+      for (ti = 0; ti < tbl.rows.length; ti++){
+        var tr = tbl.rows[ti], cells = [], ci = 0, rowH = 0;
+        for (var k = 0; k < tr.cells.length; k++){
+          var td = tr.cells[k], span = td.colSpan || 1;
+          var x = colX[Math.min(ci, fr.length)], w = colX[Math.min(ci + span, fr.length)] - x;
+          ci += span;
+          var isTh = td.tagName === 'TH';
+          var txt = cellPlainText(td);
+          var sigImg = td.querySelector('.sigview img');
+          var sigCap = td.querySelector('.sigview-at');
+          var sig = null;
+          if (sigImg && sigImg.naturalWidth > 0){
+            var maxW = Math.min(150, w - CPX * 2);
+            var sc = Math.min(maxW / sigImg.naturalWidth, 46 / sigImg.naturalHeight, 1);
+            sig = { img: sigImg, dw: Math.max(1, sigImg.naturalWidth * sc), dh: Math.max(1, sigImg.naturalHeight * sc), cap: sigCap ? sigCap.textContent : '' };
+          }
+          setF(mcx, FS, isTh ? 700 : 400);
+          var lines = fcWrap(mcx, txt, Math.max(20, w - CPX * 2));
+          var hCell = lines.length * LH + CPY * 2 + (sig ? sig.dh + 16 : 0);
+          if (hCell > rowH) rowH = hCell;
+          cells.push({ x: x, w: w, isTh: isTh, lines: lines, sig: sig });
+        }
+        rows.push({ cells: cells, h: rowH });
+      }
+      var th = 0; rows.forEach(function(r){ th += r.h; });
+      tables.push({ rows: rows, y: y, h: th });
+      y += th + 8;
+    });
+
+    /* 꼬리 문단 */
+    setF(mcx, 11.5, 400);
+    var pLines = footP ? fcWrap(mcx, footP, innerW) : [];
+    var pY = y + 12, pH = pLines.length ? 12 + pLines.length * 16 : 0;
+    y += pH + PAD;
+    var H = Math.ceil(y);
+
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
+    var ctx = cv.getContext('2d');
+    ctx.scale(SC, SC);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#D0D5DD'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+
+    /* 제목·부제 */
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+    setF(ctx, 17, 700); ctx.fillStyle = '#111111'; ctx.fillText(title, W / 2, titleY);
+    if (dsub){ setF(ctx, 11.5, 400); ctx.fillStyle = '#475467'; ctx.fillText(dsub, W / 2, dsubY); }
+    ctx.textAlign = 'left';
+
+    /* 표 그리기 */
+    tables.forEach(function(tb){
+      var ry = tb.y;
+      tb.rows.forEach(function(rw){
+        rw.cells.forEach(function(c){
+          if (c.isTh){ ctx.fillStyle = '#F2F4F7'; ctx.fillRect(c.x, ry, c.w, rw.h); }
+          ctx.strokeStyle = '#D0D5DD'; ctx.lineWidth = 1; ctx.strokeRect(c.x + 0.5, ry + 0.5, c.w - 1, rw.h - 1);
+          setF(ctx, FS, c.isTh ? 700 : 400); ctx.fillStyle = c.isTh ? '#344054' : '#111111';
+          for (var li = 0; li < c.lines.length; li++){
+            ctx.fillText(c.lines[li], c.x + CPX, ry + CPY + (li + 1) * LH - 5);
+          }
+          if (c.sig){
+            var sy = ry + CPY + c.lines.length * LH + 2;
+            try { ctx.drawImage(c.sig.img, c.x + CPX, sy, c.sig.dw, c.sig.dh); } catch (e) {}
+            ctx.fillStyle = '#98A2B3'; ctx.fillRect(c.x + CPX, sy + c.sig.dh, c.sig.dw, 1);
+            if (c.sig.cap){ setF(ctx, 10, 400); ctx.fillStyle = '#475467'; ctx.fillText(c.sig.cap, c.x + CPX, sy + c.sig.dh + 12); }
+          }
+        });
+        ry += rw.h;
+      });
+    });
+
+    /* 꼬리 문단 */
+    if (pLines.length){
+      setF(ctx, 11.5, 400); ctx.fillStyle = '#344054';
+      for (var pi = 0; pi < pLines.length; pi++){ ctx.fillText(pLines[pi], PAD, pY + 10 + pi * 16); }
+    }
+    return cv;
+  } catch (e) { return null; }
+}
+/* 계약서 원본 캔버스 — html2canvas 우선, 실패·미로드 시 자체 Canvas 폴백 */
+function renderContractCanvas(){
+  return new Promise(function(resolve){
+    var el = document.querySelector('#modal-root #doc-contract');
+    if (!el){ resolve(null); return; }
+    var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    /* 좁은 폰 화면(모달 폭 560 미만)에서는 4열 표를 그대로 뜨면 글자가 잘리고 숫자 사이가 벌어져
+       가독성이 떨어지므로, 같은 계약서 내용을 780px 문서판(scale 2)으로 그리는 자체 Canvas 렌더를 쓴다. */
+    if (el.offsetWidth > 0 && el.offsetWidth < 560){ resolve(fallbackContractCanvas()); return; }
+    Promise.resolve(fontsReady).then(function(){ return loadH2C(); }).then(function(h2c){
+      if (!h2c){ resolve(fallbackContractCanvas()); return; }
+      var mEl = el.closest ? el.closest('.modal') : null;
+      var mw = mEl ? mEl.offsetWidth : 0;
+      var ew = el.offsetWidth, eh = el.offsetHeight;
+      if (!(ew > 0 && eh > 0)){ resolve(fallbackContractCanvas()); return; }
+      var opts = {
+        scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+        width: ew, height: eh,
+        windowWidth: Math.max((document.documentElement && document.documentElement.clientWidth) || 0, mw),
+        windowHeight: Math.max(window.innerHeight || 0, eh + 240),
+        scrollX: 0, scrollY: 0,
+        onclone: function(doc){
+          var c = doc.querySelector('#doc-contract'); if (!c) return;
+          /* 모달 조상의 스크롤·고정 레이어를 풀어야 계약서 전문 높이(스크롤 아래 포함)가 잘리지 않는다 */
+          var node = c;
+          while (node && node.nodeType === 1){
+            if (node.classList && node.classList.contains('modal')){
+              if (mw > 0) node.style.width = mw + 'px';
+              node.style.maxWidth = 'none'; node.style.maxHeight = 'none'; node.style.height = 'auto';
+              node.style.overflow = 'visible'; node.style.position = 'static'; node.style.boxShadow = 'none'; node.style.borderRadius = '0';
+            }
+            if (node.classList && node.classList.contains('modal-ov')){
+              node.style.position = 'static'; node.style.display = 'block'; node.style.padding = '0'; node.style.background = 'transparent'; node.style.overflow = 'visible';
+            }
+            if (node.classList && node.classList.contains('modal-bd')){ node.style.overflow = 'visible'; }
+            if (node === doc.body){ node.style.overflow = 'visible'; node.style.height = 'auto'; }
+            node = node.parentNode;
+          }
+        }
+      };
+      var p;
+      try { p = h2c(el, opts); } catch (e) { resolve(fallbackContractCanvas()); return; }
+      Promise.resolve(p).then(function(canvas){
+        if (canvas && canvas.width > 0 && canvas.height > 0) resolve(canvas);
+        else resolve(fallbackContractCanvas());
+      }, function(){ resolve(fallbackContractCanvas()); });
+    });
+  });
+}
+function canvasToPngBlob(canvas){
+  return new Promise(function(resolve){
+    if (canvas && canvas.toBlob){
+      try { canvas.toBlob(function(b){ resolve(b || null); }, 'image/png'); return; } catch (e) {}
+    }
+    try {
+      var du = canvas.toDataURL('image/png'), bin = atob(du.split(',')[1]), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      resolve(new Blob([arr], { type: 'image/png' }));
+    } catch (e) { resolve(null); }
+  });
+}
+function contractPngName(w, site){
+  function cl(s){ return String(s == null ? '' : s).replace(/\([^)]*\)/g, '').replace(/[\\\/:*?"<>|\s]+/g, '').slice(0, 24); }
+  var d = String(TODAY || '').replace(/[^0-9]/g, '') || '00000000';
+  return '근로계약서_' + (cl(site && site.name) || '현장') + '_' + (cl(w && w.name) || '근로자') + '_' + d + '.png';
+}
+function buildContractImage(w, site){
+  return renderContractCanvas().then(function(cv){
+    if (!cv) return null;
+    return canvasToPngBlob(cv).then(function(blob){
+      if (!blob) return null;
+      var name = contractPngName(w, site), file;
+      try { file = new File([blob], name, { type: 'image/png' }); }
+      catch (e) { file = blob; try { file.name = name; } catch (e2) {} }
+      return { blob: blob, file: file, name: name };
+    });
+  });
+}
+function downloadPngBlob(blob, name){
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.style.display = 'none'; a.rel = 'noopener';
+  document.body.appendChild(a);
+  try { a.click(); } catch (e) {}
+  setTimeout(function(){ if (a.parentNode) a.parentNode.removeChild(a); try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+}
+function setDistImgBusy(on, which){
+  var sh = $('btn-dist-img-share'), sv = $('btn-dist-img-save');
+  [sh, sv].forEach(function(b){ if (b) b.disabled = !!on; });
+  if (!sh || !sv) return;
+  if (on){
+    if (!sh.dataset.label) sh.dataset.label = sh.textContent;
+    if (!sv.dataset.label) sv.dataset.label = sv.textContent;
+    (which === 'share' ? sh : sv).textContent = '이미지 만드는 중…';
+  } else {
+    if (sh.dataset.label) sh.textContent = sh.dataset.label;
+    if (sv.dataset.label) sv.textContent = sv.dataset.label;
+  }
+}
+ACT.distImgSave = function(){
+  if (viewOnly()) return;
+  var m = S.modal; if (!m || m.type !== 'contractDoc') return;
+  var w = store.workers[m.wid]; if (!w) return;
+  if (DISTIMG.busy) return;
+  var site = store.sites[m.sid] || curSite(), wid = m.wid;
+  DISTIMG.busy = true; setDistImgBusy(true, 'save');
+  buildContractImage(w, site).then(function(res){
+    DISTIMG.busy = false; setDistImgBusy(false);
+    if (!res){ toast('계약서 이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.', 'bad'); return; }
+    downloadPngBlob(res.blob, res.name);
+    markDist(wid, '이미지 저장(PNG)');
+    toast('근로계약서 원본 이미지(PNG)를 저장했습니다 — ' + res.name + ' (' + Math.round(res.blob.size / 1024) + 'KB)', 'ok');
+  }, function(){ DISTIMG.busy = false; setDistImgBusy(false); toast('계약서 이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.', 'bad'); });
+};
+ACT.distImgShare = function(){
+  if (viewOnly()) return;
+  var m = S.modal; if (!m || m.type !== 'contractDoc') return;
+  var w = store.workers[m.wid]; if (!w) return;
+  if (DISTIMG.busy) return;
+  var site = store.sites[m.sid] || curSite(), wid = m.wid;
+  DISTIMG.busy = true; setDistImgBusy(true, 'share');
+  buildContractImage(w, site).then(function(res){
+    DISTIMG.busy = false; setDistImgBusy(false);
+    if (!res){ toast('계약서 이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.', 'bad'); return; }
+    var file = res.file;
+    function fallbackSave(msg){
+      downloadPngBlob(res.blob, res.name);
+      markDist(wid, '이미지 저장(PNG)');
+      toast(msg, 'bad');
+    }
+    var canFileShare = false;
+    try { canFileShare = !!(navigator.share && navigator.canShare && canShareFileOk(file)); } catch (e) { canFileShare = false; }
+    if (canFileShare){
+      navigator.share({
+        files: [file],
+        title: '근로계약서 · ' + w.name,
+        text: '근로계약서 원본 이미지입니다. ' + ((site && site.name) ? site.name + ' · ' : '') + w.name + ' (' + w.job + ')'
+      }).then(function(){
+        markDist(wid, '이미지 공유');
+        toast('이미지 공유 완료 — 실제 전달 여부는 공유한 앱에서 확인하세요.', 'ok');
+      }, function(err){
+        if (err && err.name === 'AbortError'){ toast('공유를 취소했습니다.', 'bad'); return; }
+        fallbackSave('이 기기에서는 이미지 공유를 열지 못해 PNG로 저장했습니다.');
+      });
+    } else {
+      fallbackSave('이 기기는 이미지 직접 공유를 지원하지 않아 PNG로 저장했습니다.');
+    }
+  }, function(){ DISTIMG.busy = false; setDistImgBusy(false); toast('계약서 이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.', 'bad'); });
+};
+function canShareFileOk(file){ try { return !!navigator.canShare({ files: [file] }); } catch (e) { return false; } }
 
 ACT.leaseDoc = function(el){ S.leaseDoc = S.leaseDoc === el.dataset.id ? null : el.dataset.id; render(); };
 ACT.openRegWorker = function(){
