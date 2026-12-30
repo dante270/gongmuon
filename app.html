@@ -301,6 +301,27 @@ body.modal-open{overflow:hidden}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:800}
 .mcalc{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
+/* ===== 근로자 등록 · 건설일용근로자 표준근로계약서 폼 (v4.10) ===== */
+.modal.wide{width:min(820px,100%)}
+.cform{display:flex;flex-direction:column;gap:14px;min-width:0}
+.csec{border:1px solid var(--line);border-radius:14px;padding:12px 12px 13px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#fff}
+.csec-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.csec-h i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--or);color:#fff;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.csec-h b{font-size:15px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.csec-h span{font-size:11.5px;color:var(--sub);font-weight:600;flex:1 1 100%;line-height:1.45}
+.csec label.mcol{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:800;min-width:0}
+.paycalc{border:1px solid var(--tint2);background:var(--warm);border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:8px;font-variant-numeric:tabular-nums;min-width:0}
+.paycalc .pc-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;line-height:1.4}
+.paycalc .pc-h b{font-size:13px;color:var(--ort);font-weight:800}
+.paycalc .pc-h span{font-size:11.5px;color:var(--sub);font-weight:600}
+.pc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pc-grid>div{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.pc-grid span{font-size:11px;color:var(--sub);font-weight:800}
+.pc-grid b{font-size:15px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.pc-grid em{font-size:10.5px;color:var(--sub);font-weight:600;font-style:normal;line-height:1.4;word-break:keep-all}
+.clause{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:11px;padding:8px 11px;line-height:1.5;min-width:0}
+.clause b{font-size:12.5px;color:var(--ink);font-weight:800}
+.clause span{font-size:12px;color:var(--sub);font-weight:600;word-break:keep-all}
 /* ===== 영수증 자동입력 ===== */
 .stepbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .stepbar span{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:800;background:var(--line);color:var(--sub)}
@@ -392,7 +413,7 @@ body.modal-open{overflow:hidden}
 .doc h3{margin:0 0 3px;text-align:center;font-size:17px;letter-spacing:-0.02em;color:#111}
 .doc .dsub{text-align:center;color:#475467;font-size:11.5px;margin-bottom:10px}
 .doc table{width:100%;border-collapse:collapse;font-size:12.5px}
-.doc th,.doc td{border:1px solid #D0D5DD;padding:6px 8px;white-space:normal;color:#111;vertical-align:middle;text-align:left}
+.doc th,.doc td{border:1px solid #D0D5DD;padding:6px 8px;white-space:normal;word-break:keep-all;color:#111;vertical-align:middle;text-align:left}
 .doc th{background:#F2F4F7;color:#344054;font-weight:700;width:24%}
 .doc th.n,.doc td.n{text-align:right;font-variant-numeric:tabular-nums}
 .doc tr.tot td,.doc tr.tot th{background:#EEF2FF;font-weight:800}
@@ -705,6 +726,11 @@ footer{margin-top:8px;background:#fff;border-top:1px solid var(--line)}
   .modal .doc table{font-size:11.5px}
   .modal .doc th,.modal .doc td{padding:5px 6px}
   .modal .doc th{width:21%}
+  .csec{padding:10px 10px 11px;gap:9px}
+  .csec-h b{font-size:14px}
+  .pc-grid{grid-template-columns:1fr}
+  .modal .modal-bd{padding:12px 12px}
+  #csec-owner .mgrid{grid-template-columns:1fr}
   .namefind .dbicon{width:44px;min-width:44px;min-height:44px}
   .pend-actions{margin-left:0;width:100%;justify-content:flex-start}
   .flowsteps{grid-template-columns:1fr}
@@ -1094,6 +1120,19 @@ button.wmain:hover,
    ============================================================ */
 var KEY = 'gongmuon.demo.v3', SEED_VER = 'v4.7';
 var MIN_WAGE = { year: 2026, hourly: 10320, daily8: 82560 };
+/* 사업주(갑) 기본 정보 — 건설일용근로자 표준근로계약서 상단 자동 입력 (시연용 예시 값, 모달에서 수정 시 store.company에 반영) */
+var DEFAULT_COMPANY = { name: '○○건설(주) (예시)', bizNo: '000-00-00000 (예시)', ceo: '홍길동 (예시)', addr: '부산광역시 ○○구 ○○로 00 (예시)', phone: '051-000-0000 (예시)' };
+/* 시연 seed 근로자 예시 주소 (근로자(을) 자동 입력용) */
+var WORKER_ADDR = {
+  '박정우': '부산광역시 해운대구 ○○로 12 (예시)', '이현수': '부산광역시 동래구 ○○로 34 (예시)', '김도윤': '부산광역시 사상구 ○○로 56 (예시)',
+  '정민재': '부산광역시 북구 ○○로 78 (예시)', '한상민': '부산광역시 금정구 ○○로 90 (예시)', '김민수': '부산광역시 연제구 ○○로 21 (예시)',
+  '서동현': '부산광역시 수영구 ○○로 43 (예시)', '노태준': '부산광역시 남구 ○○로 65 (예시)', '홍기철': '부산광역시 기장군 ○○로 87 (예시)',
+  '바트에르덴': '부산광역시 강서구 ○○로 19 (예시)', '조현석': '부산광역시 부산진구 ○○로 31 (예시)', '최서준': '경남 창녕군 ○○읍 ○○로 15 (예시)',
+  '강태호': '경남 창녕군 ○○읍 ○○로 27 (예시)', '응우옌반남': '경남 창녕군 ○○읍 ○○로 39 (예시)', '윤재석': '경남 밀양시 ○○면 ○○로 51 (예시)',
+  '장복남': '경남 창녕군 ○○면 ○○로 63 (예시)', '임경수': '경남 양산시 ○○동 ○○로 75 (예시)'
+};
+/* 근로조건 기본값 — 근로기준법 제17조 · 고용노동부 건설일용근로자 표준근로계약서 */
+var DEFAULT_TERMS = { workStart: '08:00', workEnd: '17:00', breakStart: '12:00', breakEnd: '13:00', workdays: '월~금 (현장 공정에 따라 조정)', holiday: '일요일 (주 15시간 이상 개근 시)', payMethod: '근로자 본인 명의 예금계좌 입금', payDay: '매월 10일 (전월분)' };
 var FEE = 0.1;
 var TODAY = ymd(new Date());
 
@@ -1234,7 +1273,7 @@ function makeSeed(){
   var workers = {}, i = 0;
   Object.keys(W).forEach(function(id){
     var a = W[id]; i++;
-    workers[id] = { name: a[0], job: a[1], payType: a[2], org: a[3], wage: a[4], birth: a[5], foreign: !!a[6], site: a[7], active: true, phone: '010-0000-' + (1000 + i), joinedAt: D30 };
+    workers[id] = { name: a[0], job: a[1], payType: a[2], org: a[3], wage: a[4], birth: a[5], foreign: !!a[6], site: a[7], active: true, phone: '010-0000-' + (1000 + i), addr: WORKER_ADDR[a[0]] || '', joinedAt: D30 };
   });
 
   // 장비: 일대(daily) / 월대(monthly · monthRate)
@@ -1399,7 +1438,7 @@ function makeSeed(){
     cg2: { id: 'cg2', site: 's2', date: D10, title: '외부 계단 난간 추가 설치', reason: '발주처 지시', estAmt: 1500000, agreedAmt: 1500000, status: '합의', memo: '구두 합의 완료 · 계약 변경은 오프라인 처리', by: '이준호 소장' }
   };
 
-  return { __seed: SEED_VER, today: TODAY, managers: managers, sites: sites, workers: workers, equip: equip, rentals: rentals, att: att,
+  return { __seed: SEED_VER, today: TODAY, company: Object.assign({}, DEFAULT_COMPANY), managers: managers, sites: sites, workers: workers, equip: equip, rentals: rentals, att: att,
     expenses: expenses, safety: safety, subk: subk, sign: sign, chg: chg, receipts: receipts, drafts: {} };
 }
 
@@ -1410,6 +1449,11 @@ try {
   if (raw) { var o = JSON.parse(raw); if (o && o.__seed === SEED_VER) store = o; }
 } catch (e) { canSave = false; }
 if (!store) { store = makeSeed(); save(); }
+/* 기존 localStorage 시연 데이터 호환 — 사업주 정보·근로자 예시 주소 보강 */
+if (store){
+  if (!store.company) store.company = Object.assign({}, DEFAULT_COMPANY);
+  Object.keys(store.workers || {}).forEach(function(id){ var w0 = store.workers[id]; if (w0 && w0.addr == null) w0.addr = WORKER_ADDR[w0.name] || ''; });
+}
 function save(){
   if (viewOnly()) return;   /* 대표 · 보기 전용 — localStorage 변경 0 */
   if (!canSave) return;
@@ -1425,6 +1469,7 @@ var S = { role: '대표', viewAs: '', mgr: 'm1', site: 's1', tab: 'brief', modal
   expFilter: { month: 'all', pay: '', acct: '', q: '' }, dbSearch: { w: '', e: '', wOpen: false, eOpen: false } };
 function resetDbSearch(){ S.dbSearch = { w: '', e: '', wOpen: false, eOpen: false }; }
 if (!store.served) store.served = {};
+S.company = companyInfo();   /* 사업주(갑) 자동 입력 상태 — store.company와 같은 객체 */
 
 var IC = {
   daily: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z M9 12h6 M9 16h6"/></svg>',
@@ -1873,15 +1918,15 @@ function regWorkerDbResultsHTML(m){
   var curSid = S.site;
   var list = Object.keys(store.workers).map(function(id){ return { id: id, w: store.workers[id] }; })
     .filter(function(x){ return x.w && x.w.active !== false; })
-    .filter(function(x){ return matchTokens(q, [x.w.name, x.w.job, x.w.org, x.w.payType, x.w.phone || '']); })
+    .filter(function(x){ return matchTokens(q, [x.w.name, x.w.job, x.w.org, x.w.payType, x.w.phone || '', x.w.birth || '', x.w.addr || '']); })
     .sort(function(a, b){ var as = a.w.site === curSid ? 0 : 1, bs = b.w.site === curSid ? 0 : 1; return as - bs || (a.w.name < b.w.name ? -1 : (a.w.name > b.w.name ? 1 : 0)); });
   if (!list.length){
     return '<div class="empty" id="regwDbEmpty">' + (q ? '회사 DB에서 “' + esc(q) + '”와 맞는 근로자가 없습니다. 검색어를 바꾸거나, 입력한 이름 그대로 <b>신규 근로자</b>로 등록하세요.' : '회사 DB에 등록된 근로자가 없습니다. 입력한 이름 그대로 신규로 등록하세요.') + '</div>';
   }
-  var head = '<div class="regdb-h"><span><b>회사 DB 검색 결과 ' + list.length + '명</b> · ' + (q ? '“' + esc(q) + '”' : '전체') + ' — [선택] 시 성명·직종·지급유형·소속·일당·연락처 자동 채움</span></div>';
+  var head = '<div class="regdb-h"><span><b>회사 DB 검색 결과 ' + list.length + '명</b> · ' + (q ? '“' + esc(q) + '”' : '전체') + ' — [선택] 시 성명·생년월일·연락처·주소·직종·지급유형·소속·일당 자동 채움</span></div>';
   var rows = list.map(function(x){
     var w = x.w, inHere = w.site === curSid;
-    var meta = [w.job + ' · ' + won(w.wage) + '원', w.payType === '직영' ? '직영' : (w.payType + ' · ' + w.org), w.phone || ''].filter(Boolean).join(' · ');
+    var meta = [w.job + ' · ' + won(w.wage) + '원', w.payType === '직영' ? '직영' : (w.payType + ' · ' + w.org), w.phone || '', w.birth ? ('생년 ' + w.birth) : '', w.addr || ''].filter(Boolean).join(' · ');
     return '<div class="dbitem" data-wid="' + x.id + '"><div class="dbmain"><b>' + esc(w.name) + ' <span class="chip">' + esc(w.job) + '</span>' + (inHere ? ' <span class="chip ok">이 현장 명부</span>' : '') + '</b><span>' + esc(meta) + '</span><span class="dbfrom">소속 현장: ' + esc(siteShort(w.site)) + '</span></div><div class="dbact"><button type="button" class="btn pri sm" data-act="regWorkerDbPick" data-id="' + x.id + '">선택</button></div></div>';
   }).join('');
   return head + rows;
@@ -3056,34 +3101,117 @@ function docPreviewHTML(a, wid){
     '<div class="row noprint" style="margin-top:10px">' + (served ? '<span class="chip ok" id="served-chip">교부 완료 ✓ ' + TODAY + ' 17:10</span>' : (S.role === '대표' ? '<span class="chip">미교부 · 본사 처리</span>' : '<button type="button" class="btn pri sm" data-act="serveDoc" data-key="' + key + '">확인서·임금명세서 교부 완료 처리</button>')) +
     '<button type="button" class="btn sm" data-act="printDoc" data-print-target="doc-preview">인쇄 / PDF 미리보기</button><span class="ksub">근로기준법 §17② 교부 의무 · §48② 임금명세서 교부</span></div>';
 }
+function companyInfo(){
+  if (!store.company || typeof store.company !== 'object') store.company = Object.assign({}, DEFAULT_COMPANY);
+  var c = store.company;
+  Object.keys(DEFAULT_COMPANY).forEach(function(k){ if (c[k] == null) c[k] = DEFAULT_COMPANY[k]; });
+  return c;
+}
+function hhmmMin(s){ var mm = /^(\d{1,2}):(\d{2})$/.exec(String(s || '')); return mm ? (+mm[1]) * 60 + (+mm[2]) : null; }
+function fH(n){ return String(Math.round((n || 0) * 10) / 10); }
+function contractHours(m){
+  var a = hhmmMin(m.workStart), b = hhmmMin(m.workEnd), ba = hhmmMin(m.breakStart), bb = hhmmMin(m.breakEnd);
+  var total = (a != null && b != null && b > a) ? (b - a) / 60 : 8;
+  var br = (ba != null && bb != null && bb > ba && (a == null || ba >= a) && (b == null || bb <= b)) ? (bb - ba) / 60 : 0;
+  var work = total - br; if (!(work > 0)) work = 8;
+  return { total: total, br: br, work: work };
+}
+function contractHoursNote(m){
+  var h = contractHours(m);
+  return '소정근로시간 1일 <b>' + fH(h.work) + '시간</b> (' + esc(m.workStart) + '~' + esc(m.workEnd) + ', 휴게 ' + esc(m.breakStart) + '~' + esc(m.breakEnd) + ' ' + fH(h.br) + '시간 제외)';
+}
+function contractPayHTML(m){
+  var wage = +m.wage || 0;
+  if (!(wage > 0)) return '<span class="ksub">일당을 입력하면 통상시급 · 기본급 · 주휴수당 · 연장 기준이 자동 계산됩니다.</span>';
+  var h = contractHours(m), dh = h.work || 8;
+  var hourly = Math.round(wage / dh), weekly = Math.round(hourly * 8), ot = Math.round(hourly * 1.5), ot2 = Math.round(hourly * 2);
+  return '<div class="pc-h"><b>임금 자동 계산</b><span>' + MIN_WAGE.year + '년 최저임금 ' + won(MIN_WAGE.hourly) + '원/시 · 8시간 ' + won(MIN_WAGE.daily8) + '원 기준</span></div>' +
+    '<div class="pc-grid">' +
+      '<div><span>통상시급</span><b>' + won(hourly) + '원/시</b><em>일급 ' + won(wage) + '원 ÷ 1일 소정근로 ' + fH(dh) + '시간</em></div>' +
+      '<div><span>기본급 (일급)</span><b>' + won(wage) + '원</b><em>1일 ' + fH(dh) + '시간 × 통상시급 ' + won(hourly) + '원</em></div>' +
+      '<div><span>주휴수당 (1일분)</span><b>' + won(weekly) + '원</b><em>1주 15시간 이상 개근 시 주휴일 1일분 = 통상시급 × 8시간 (§55)</em></div>' +
+      '<div><span>연장근로 (×1.5)</span><b>' + won(ot) + '원/시</b><em>야간 150% · 휴일 150% · 휴일 8시간 초과 200% (' + won(ot2) + '원/시) (§56)</em></div>' +
+    '</div>';
+}
+function defaultContract(w, site){
+  site = site || store.sites[w.site] || curSite();
+  var d = Object.assign({}, DEFAULT_TERMS);
+  d.startDate = TODAY;
+  d.endDate = (site && site.end) || '';
+  d.place = site ? (site.name + (site.addr ? ' (' + site.addr + ')' : '')) : '';
+  d.duty = w.job || '';
+  d.issued = !!store.sign[w.id];
+  d.issuedDate = '';
+  d.contractDate = TODAY;
+  return d;
+}
+function contractOf(w, site){
+  var d = defaultContract(w, site);
+  var c = (w && w.contract) || null;
+  if (c) Object.keys(c).forEach(function(k){ if (c[k] != null && c[k] !== '') d[k] = c[k]; });
+  return d;
+}
+function refreshRegwPay(m){ var box = $('regwPay'); if (box) box.innerHTML = contractPayHTML(m); }
+function refreshRegwHours(m){ var box = $('regwHours'); if (box) box.innerHTML = contractHoursNote(m); }
+function onRegWorkerField(m, f, el){
+  if (f === 'issued'){ m.issued = !!el.checked; return; }
+  if (f === 'job'){
+    var prev = String(m.job || '');
+    m.job = el.value;
+    if (!m.duty || m.duty === prev){ m.duty = el.value; var dEl = $('wDuty'); if (dEl) dEl.value = el.value; }
+    return;
+  }
+  if (f === 'payType'){
+    m.payType = el.value;
+    if (m.payType === '직영'){ m.org = ''; var oEl = $('wOrg'); if (oEl) oEl.value = ''; }
+    return;
+  }
+  m[f] = el.value;
+  if (f === 'wage'){
+    var n2 = $('mMinwage-w'); if (n2){ var ok2 = (+m.wage || 0) >= MIN_WAGE.daily8; n2.className = 'note ' + (ok2 ? 'ok' : 'bad'); n2.innerHTML = minWageNote(m.wage); var sb = $('btn-save-worker'); if (sb) sb.disabled = !ok2; }
+    refreshRegwPay(m);
+  }
+  if (f === 'workStart' || f === 'workEnd' || f === 'breakStart' || f === 'breakEnd'){ refreshRegwHours(m); refreshRegwPay(m); }
+}
 function contractDocHTML(w, site, inModal){
-  var hourly = Math.round(w.wage / 8), pct = f1(hourly / MIN_WAGE.hourly * 100);
-  var mm = monthOf(TODAY), mEnd = mm + '-' + pad(monthEnd(mm));
-  var phone = String(w.phone || '').trim();
-  return '<div id="doc-contract-wrap" style="margin-top:12px"><div class="doc" id="doc-contract"><h3>건설일용근로자 표준 근로계약서</h3><div class="dsub">근로기준법 제17조(근로조건의 명시) · ' + mlabel(mm) + '분 · ○○건설(주) (예시)</div>' +
+  var co = companyInfo();
+  site = site || store.sites[w.site] || curSite();
+  var c = contractOf(w, site);
+  var h = contractHours(c), dh = h.work || 8;
+  var hourly = Math.round(w.wage / dh), pct = f1(hourly / MIN_WAGE.hourly * 100);
+  var weekly = Math.round(hourly * 8), ot = Math.round(hourly * 1.5), ot2 = Math.round(hourly * 2);
+  var phone = String(w.phone || '').trim(), birth = String(w.birth || '').trim(), addr = String(w.addr || '').trim();
+  var paySrc = w.payType === '사무소' || w.payType === '업체' ? (w.payType + ' · ' + (w.org || '')) : '직영';
+  var periodTxt = (c.startDate || TODAY) + ' ~ ' + (c.endDate ? c.endDate : '공사 종료 시까지') + (c.endDate ? ' (기간의 정함이 있는 근로계약 · 일 단위 갱신' + (site && site.end === c.endDate ? ' · 현장 준공일' : '') + ')' : ' (현장 공사 종료 시까지 · 일 단위 갱신)');
+  var issuedTxt = c.issued ? ('교부 완료 (교부일 ' + (c.issuedDate || c.contractDate || TODAY) + ')') : '미교부 — 서명·교부 후 확인';
+  var cdate = c.contractDate || TODAY;
+  return '<div id="doc-contract-wrap" style="margin-top:12px"><div class="doc" id="doc-contract"><h3>건설일용근로자 표준 근로계약서</h3><div class="dsub">근로기준법 제17조(근로조건의 명시) · ' + esc(co.name) + '</div>' +
     '<table>' +
-    '<tr><th>근로자</th><td>' + esc(w.name) + ' (' + esc(w.payType) + ' · ' + esc(w.job) + ')' + (phone ? ' · ' + esc(phone) : '') + '</td><th>사업주</th><td>○○건설(주) (예시)</td></tr>' +
-    '<tr><th>사업주 상호</th><td>○○건설(주) (예시)</td><th>대표자</th><td>○○○ (서명 또는 인)</td></tr>' +
-    '<tr><th>사업주 주소</th><td>○○시 ○○구 ○○로 ○○ (예시)</td><th>사업주 연락처</th><td>051-000-0000 (예시)</td></tr>' +
-    '<tr><th>계약기간</th><td colspan="3">근로개시일 ' + mm + '-01 · 계약기간 ' + mm + '-01 ~ ' + mEnd + ' (기간의 정함이 있는 근로계약 · 일 단위 갱신)</td></tr>' +
-    '<tr><th>취업의 장소</th><td colspan="3">' + esc(site.name) + ' 현장 (' + esc(site.addr || '주소 미입력') + ')</td></tr>' +
-    '<tr><th>종사할 업무 내용</th><td>' + esc(w.job) + ' — 현장 작업 배정에 따른 직종·공종</td><th>공수 기준</th><td>1.0 기본 · 연장 1.5 · 야간 2.0</td></tr>' +
-    '<tr><th>소정근로시간</th><td>1일 8시간 (08:00~17:00) · 1주 40시간(토요일 작업은 연장근로)</td><th>휴게시간</th><td>12:00~13:00 (1시간, §54)</td></tr>' +
-    '<tr><th>근로일·주휴일</th><td colspan="3">근로일: 월~토 (현장 작업 일정에 따름) · 주휴일: 일요일(해당자에 한함 — 1주간 소정근로일을 모두 근로한 경우 주당 1일 유급, §55) · 4주 평균 1주 15시간 미만은 §55·§60 미적용(§18③)</td></tr>' +
+    '<tr><th>사업주 상호</th><td>' + esc(co.name) + '</td><th>사업자등록번호</th><td>' + esc(co.bizNo) + '</td></tr>' +
+    '<tr><th>사업주 대표자</th><td>' + esc(co.ceo) + ' (서명 또는 인)</td><th>사업주 연락처</th><td>' + esc(co.phone) + '</td></tr>' +
+    '<tr><th>사업주 주소</th><td colspan="3">' + esc(co.addr) + '</td></tr>' +
+    '<tr><th>근로자 성명</th><td>' + esc(w.name) + ' (서명 또는 인)</td><th>생년월일</th><td>' + (birth ? esc(birth) : '—') + '</td></tr>' +
+    '<tr><th>근로자 연락처</th><td>' + (phone ? esc(phone) : '—') + '</td><th>직종 · 지급유형</th><td>' + esc(w.job) + ' · ' + esc(paySrc) + '</td></tr>' +
+    '<tr><th>근로자 주소</th><td colspan="3">' + (addr ? esc(addr) : '—') + '</td></tr>' +
+    '<tr><th>계약기간</th><td colspan="3">근로개시일 ' + esc(c.startDate || TODAY) + ' · 계약기간 ' + esc(periodTxt) + '</td></tr>' +
+    '<tr><th>취업의 장소</th><td colspan="3">' + esc(c.place || (site.name + ' (' + (site.addr || '주소 미입력') + ')')) + '</td></tr>' +
+    '<tr><th>종사할 업무 내용</th><td>' + esc(c.duty || w.job) + ' — 현장 작업 배정에 따른 직종·공종</td><th>공수 기준</th><td>1.0 기본 · 연장 1.5 · 야간 2.0</td></tr>' +
+    '<tr><th>소정근로시간</th><td>1일 ' + fH(dh) + '시간 (' + esc(c.workStart) + '~' + esc(c.workEnd) + ')</td><th>휴게시간</th><td>' + esc(c.breakStart) + '~' + esc(c.breakEnd) + ' (' + fH(h.br) + '시간, §54)</td></tr>' +
+    '<tr><th>근로일·주휴일</th><td colspan="3">근로일: ' + esc(c.workdays) + ' · 주휴일: ' + esc(c.holiday) + ' · 4주 평균 1주 15시간 미만은 §55·§60 미적용(§18③)</td></tr>' +
     '<tr><th>임금 (일급)</th><td colspan="3"><b>' + esc(w.job) + ' ' + won(w.wage) + '원</b> · 통상시급 ' + won(hourly) + '원 (' + MIN_WAGE.year + '년 최저임금 ' + won(MIN_WAGE.hourly) + '원/시의 ' + pct + '%)</td></tr>' +
-    '<tr><th>임금 구성항목</th><td colspan="3">기본급(일급 ' + won(w.wage) + '원 = 1일 8시간 × 통상시급 ' + won(hourly) + '원) · 제수당: 연장·야간·휴일 가산(§56) · 주휴수당 별도(1주 15시간 이상 개근 시, §55)</td></tr>' +
-    '<tr><th>계산·지급방법</th><td colspan="3">계산: 일급 × 공수(1.0공수 = 1일 8시간) · 지급방법: 근로자 명의 예금계좌 입금(또는 본인에게 직접 지급)</td></tr>' +
-    '<tr><th>임금 지급일</th><td colspan="3">매월 10일 (전월분, 휴일이면 전날 지급) · 임금명세서(§48) 서면/전자 교부 · 4대보험·소득세는 법정 요율로 원천징수</td></tr>' +
+    '<tr><th>임금 구성항목</th><td colspan="3">기본급(일급 ' + won(w.wage) + '원 = 1일 ' + fH(dh) + '시간 × 통상시급 ' + won(hourly) + '원) · 제수당: 연장·야간·휴일 가산(§56: 연장 150% ' + won(ot) + '원/시 · 휴일 8시간 초과 200% ' + won(ot2) + '원/시) · 주휴수당 별도(1주 15시간 이상 개근 시 1일분 ' + won(weekly) + '원, §55)</td></tr>' +
+    '<tr><th>계산·지급방법</th><td colspan="3">계산: 일급 × 공수(1.0공수 = 1일 ' + fH(dh) + '시간) · 지급방법: ' + esc(c.payMethod) + '</td></tr>' +
+    '<tr><th>임금 지급일</th><td colspan="3">' + esc(c.payDay) + ', 휴일이면 전날 지급 · 임금명세서(§48) 서면/전자 교부 · 4대보험·소득세는 법정 요율로 원천징수</td></tr>' +
     '<tr><th>제4조 (직종별 단가표)</th><td colspan="3">현장 작업 배정에 따라 타 직종 업무를 수행한 날에는 사전 고지된 직종별 단가표에 따라 당일 일당을 적용한다. (별첨 직종별 단가표 · 당일 변경은 「당일 단가 변경 확인서」로 확인)</td></tr>' +
     '<tr><th>가산·휴일</th><td colspan="3">연장 150% · 야간(22:00~06:00) 150% · 휴일 150%(8시간 초과 200%) — §56, 상시 5인 미만 사업장은 가산 제외</td></tr>' +
     '<tr><th>연차유급휴가</th><td colspan="3">근로기준법 제60조에 따라 부여 — 1년간 80% 이상 출근 시 15일 · 1년 미만은 1개월 개근 시 1일 · 일용근로자도 계속근로(고용관계 존속) 시 부여</td></tr>' +
     '<tr><th>사회보험</th><td colspan="3">4대보험(고용·산재·국민연금·건강보험) 가입 원칙 · 일용근로자 월 8일 이상 출역(또는 월 노무비 220만 원 이상) 시 국민연금·건강보험 직장가입</td></tr>' +
-    '<tr><th>계약서 사본 교부</th><td colspan="3">사업주는 근로계약 체결과 동시에 본 계약서 사본 1부를 근로자의 교부 요구와 관계없이 근로자에게 교부함(근로기준법 제17조 제2항) · 교부 확인: 근로자 서명 ____________ · 교부일 ' + mm + '-01 (예시)</td></tr>' +
+    '<tr><th>계약서 사본 교부</th><td colspan="3">사업주는 근로계약 체결과 동시에 본 계약서 사본 1부를 근로자의 교부 요구와 관계없이 근로자에게 교부함(근로기준법 제17조 제2항) · 교부 확인: ' + issuedTxt + ' · 근로자 서명 ____________</td></tr>' +
     '<tr><th>그 밖의 사항</th><td colspan="3">이 계약에 정함이 없는 사항은 근로기준법 등 근로관계법령에 따름 · 사업주와 근로자는 근로계약을 성실히 이행함</td></tr>' +
     '</table>' +
-    '<table style="margin-top:8px"><tr><th>사업주 (사용자)</th><td>○○건설(주) 대표 ○○○ <b>(서명 또는 인)</b></td><th>근로자</th><td><b>' + esc(w.name) + ' (서명 또는 인)</b></td></tr>' +
-    '<tr><th>계약일</th><td>' + mm + '-01 (예시)</td><th>계약서 사본 교부 확인</th><td>근로자에게 사본 1부 교부 완료 (교부일 ' + mm + '-01)</td></tr></table>' +
-    '<p>위 근로조건을 확인하고 근로계약을 체결하며, 법에서 정한 근로계약서(근로기준법 제17조) 사본 1부를 교부받았습니다. · 근로자 (서명) ' + esc(w.name) + ' · 사업주 (서명 또는 인) ○○건설(주) 대표 ○○○</p></div>' +
+    '<table style="margin-top:8px"><tr><th>사업주 (사용자)</th><td>' + esc(co.name) + ' 대표 ' + esc(co.ceo) + ' <b>(서명 또는 인)</b></td><th>근로자</th><td><b>' + esc(w.name) + ' (서명 또는 인)</b></td></tr>' +
+    '<tr><th>계약일</th><td>' + esc(cdate) + '</td><th>계약서 사본 교부 확인</th><td>' + issuedTxt + '</td></tr></table>' +
+    '<p>위 근로조건을 확인하고 근로계약을 체결하며, 법에서 정한 근로계약서(근로기준법 제17조) 사본 1부를 교부받았습니다. · 근로자 (서명) ' + esc(w.name) + ' · 사업주 (서명 또는 인) ' + esc(co.name) + ' 대표 ' + esc(co.ceo) + '</p></div>' +
     (inModal ? '' : '<div class="row noprint" style="margin-top:10px"><button type="button" class="btn sm" data-act="printDoc" data-print-target="doc-contract-wrap">계약서 인쇄 / PDF 미리보기</button><span class="ksub">등록 → 근로계약서(근로기준법 제17조) 자동 연결 · 시연 예시</span></div>') + '</div>';
 }
 function contractCardHTML(sid, site){
@@ -3808,8 +3936,8 @@ function viewExecHome(){
    모달
    ============================================================ */
 function closeModal(){ S.modal = null; renderModal(); }
-function modalShell(title, sub, body, foot){
-  return '<div class="modal-ov" data-act="modalBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title.replace(/<[^>]+>/g, '')) + '">' +
+function modalShell(title, sub, body, foot, cls){
+  return '<div class="modal-ov" data-act="modalBackdrop"><div class="modal' + (cls ? ' ' + cls : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title.replace(/<[^>]+>/g, '')) + '">' +
     '<div class="modal-hd"><div><div class="ksub">' + (sub || '') + '</div><h2>' + title + '</h2></div><button type="button" class="btn sm" data-act="closeModal">닫기</button></div>' +
     '<div class="modal-bd">' + body + '</div><div class="modal-ft">' + foot + '</div></div></div>';
 }
@@ -3981,27 +4109,58 @@ function renderModal(){
       '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="doReturnAtt" id="btn-do-returnatt">수정 요청 보내기</button>');
   } else if (m.type === 'regWorker'){
     var regwDbOpen = !!m.dbOpen;
-    html = modalShell('노무자 등록 · 근로계약', '등록 → 출역 명부 → 근로계약서(근로기준법 제17조)',
-      '<div class="mgrid"><div class="mlab"><label for="wName">성명</label><div class="namefind"><input class="minp" type="text" id="wName" value="' + esc(m.name) + '" data-field="name" placeholder="예: 김하루"><button type="button" class="btn sm dbicon" id="btn-regw-db" data-act="regWorkerDbToggle" aria-label="회사 DB 검색" title="DB 검색" aria-expanded="' + (regwDbOpen ? 'true' : 'false') + '" aria-controls="regw-dbpanel">🔍</button></div></div><label>직종<input class="minp" type="text" id="wJob" value="' + esc(m.job) + '" data-field="job" placeholder="예: 형틀목공"></label></div>' +
-      '<div class="mgrid"><label>지급유형<select class="minp" id="wPay" data-field="payType">' + ['직영', '사무소', '업체'].map(function(p){ return '<option' + (m.payType === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></label><label>소속 (직영이면 비움)<input class="minp" type="text" id="wOrg" value="' + esc(m.org) + '" data-field="org" placeholder="예: A인력"></label></div>' +
-      '<div class="mgrid"><label>일당 (원)<input class="minp" type="number" id="wWage" inputmode="numeric" step="1000" min="0" value="' + (m.wage === '' ? '' : m.wage) + '" data-field="wage" placeholder="예: 250000"></label><label>연락처 (선택)<input class="minp" type="text" id="wPhone" value="' + esc(m.phone) + '" data-field="phone" placeholder="010-0000-0000"></label></div>' +
-      (regwDbOpen ? '<div class="regdb" id="regw-dbpanel">' +
-        '<div class="regdb-h"><span><b>회사 DB 근로자 검색</b> · 성명·직종·소속·연락처로 검색 — 선택하면 성명·직종·지급유형·소속·일당·연락처가 자동으로 채워집니다</span></div>' +
-        '<div class="dbsearch"><input type="search" id="regwDbQ" data-field="dbQ" value="' + esc(m.dbQ || '') + '" placeholder="성명·직종·소속·연락처 검색 (예: 박정우 · 형틀목공 · A인력)" aria-label="회사 DB 근로자 검색" autocomplete="off"><button type="button" class="btn sm" data-act="regWorkerDbClear" id="btn-regw-db-clear"' + ((m.dbQ || '') ? '' : ' hidden') + '>지우기</button><button type="button" class="btn sm" data-act="regWorkerDbClose" id="btn-regw-db-close">접기</button></div>' +
-        '<div class="regdb-list" id="regwDbRes">' + regWorkerDbResultsHTML(m) + '</div>' +
-      '</div>' : '') +
-      (m.dbPicked ? '<div class="note ok" id="regwPicked">회사 DB에서 <b>' + esc(m.dbPicked) + '</b> 정보를 불러왔습니다. 바뀐 항목만 수정하고 등록하세요.</div>' : '') +
-      '<div class="note ' + ((+m.wage || 0) >= MIN_WAGE.daily8 ? 'ok' : 'bad') + '" id="mMinwage-w">' + minWageNote(m.wage) + '</div>' +
-      '<div class="ksub" id="regw-notice">등록하면 <b>' + esc(siteName(S.site)) + '</b> 출역 명부에 올라가고, <b>법에서 정한 근로계약서(근로기준법 제17조)</b> 미리보기가 바로 열립니다.</div>',
-      '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="saveRegWorker" id="btn-save-worker"' + (!((+m.wage || 0) >= MIN_WAGE.daily8) ? ' disabled' : '') + '>등록하고 근로계약서 보기</button>');
+    var rwCo = '회사 정보가 자동 입력됩니다 · 수정하고 저장하면 회사 정보(사업주)에 반영되어 다음 계약부터 자동 입력됩니다';
+    html = modalShell('근로자 등록 · 건설일용근로자 표준근로계약서', '근로기준법 제17조(근로조건의 명시) · 등록 → 출역 명부 → 계약서 교부',
+      '<div class="cform">' +
+      '<div class="csec" id="csec-owner">' +
+        '<div class="csec-h"><i>1</i><b>사업주 (갑)</b><span>' + rwCo + '</span></div>' +
+        '<div class="mgrid"><label>상호<input class="minp" type="text" id="cName" value="' + esc(m.cName) + '" data-field="cName" placeholder="예: ○○건설(주)"></label><label>사업자등록번호<input class="minp" type="text" id="cBizNo" value="' + esc(m.cBizNo) + '" data-field="cBizNo" placeholder="000-00-00000"></label></div>' +
+        '<div class="mgrid"><label>대표자<input class="minp" type="text" id="cCeo" value="' + esc(m.cCeo) + '" data-field="cCeo" placeholder="대표자 성명"></label><label>전화번호<input class="minp" type="text" id="cPhone" value="' + esc(m.cPhone) + '" data-field="cPhone" placeholder="051-000-0000"></label></div>' +
+        '<label class="mcol">사업장 주소<input class="minp" type="text" id="cAddr" value="' + esc(m.cAddr) + '" data-field="cAddr" placeholder="사업장 주소"></label>' +
+      '</div>' +
+      '<div class="csec" id="csec-worker">' +
+        '<div class="csec-h"><i>2</i><b>근로자 (을)</b><span>성명 옆 🔍 로 회사 DB를 불러오면 보유 정보(성명·생년월일·연락처·주소·직종·지급유형·소속·일당)가 자동 입력됩니다</span></div>' +
+        '<div class="mgrid"><div class="mlab"><label for="wName">성명</label><div class="namefind"><input class="minp" type="text" id="wName" value="' + esc(m.name) + '" data-field="name" placeholder="예: 김하루"><button type="button" class="btn sm dbicon" id="btn-regw-db" data-act="regWorkerDbToggle" aria-label="회사 DB 검색" title="DB 검색" aria-expanded="' + (regwDbOpen ? 'true' : 'false') + '" aria-controls="regw-dbpanel">🔍</button></div></div><label>생년월일<input class="minp" type="date" id="wBirth" value="' + esc(m.birth) + '" data-field="birth"></label></div>' +
+        '<div class="mgrid"><label>연락처<input class="minp" type="text" id="wPhone" value="' + esc(m.phone) + '" data-field="phone" placeholder="010-0000-0000"></label><label>직종<input class="minp" type="text" id="wJob" value="' + esc(m.job) + '" data-field="job" placeholder="예: 형틀목공"></label></div>' +
+        '<label class="mcol">주소<input class="minp" type="text" id="wAddr" value="' + esc(m.addr) + '" data-field="addr" placeholder="예: 부산광역시 ○○구 ○○로 00"></label>' +
+        '<div class="mgrid"><label>지급유형<select class="minp" id="wPay" data-field="payType">' + ['직영', '사무소', '업체'].map(function(p){ return '<option' + (m.payType === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></label><label>소속 (직영이면 비움)<input class="minp" type="text" id="wOrg" value="' + esc(m.org) + '" data-field="org" placeholder="예: A인력"></label></div>' +
+        '<label class="mcol">일당 (원)<input class="minp" type="number" id="wWage" inputmode="numeric" step="1000" min="0" value="' + (m.wage === '' || m.wage == null ? '' : m.wage) + '" data-field="wage" placeholder="예: 250000"></label>' +
+        (regwDbOpen ? '<div class="regdb" id="regw-dbpanel">' +
+          '<div class="regdb-h"><span><b>회사 DB 근로자 검색</b> · 성명·직종·소속·연락처·생년월일·주소로 검색 — 선택하면 성명·생년월일·연락처·주소·직종·지급유형·소속·일당이 자동으로 채워집니다</span></div>' +
+          '<div class="dbsearch"><input type="search" id="regwDbQ" data-field="dbQ" value="' + esc(m.dbQ || '') + '" placeholder="성명·직종·소속·연락처 검색 (예: 박정우 · 형틀목공 · A인력)" aria-label="회사 DB 근로자 검색" autocomplete="off"><button type="button" class="btn sm" data-act="regWorkerDbClear" id="btn-regw-db-clear"' + ((m.dbQ || '') ? '' : ' hidden') + '>지우기</button><button type="button" class="btn sm" data-act="regWorkerDbClose" id="btn-regw-db-close">접기</button></div>' +
+          '<div class="regdb-list" id="regwDbRes">' + regWorkerDbResultsHTML(m) + '</div>' +
+        '</div>' : '') +
+        (m.dbPicked ? '<div class="note ok" id="regwPicked">회사 DB에서 <b>' + esc(m.dbPicked) + '</b> 정보를 불러왔습니다. 바뀐 항목만 수정하고 저장하세요.</div>' : '') +
+        '<div class="note ' + ((+m.wage || 0) >= MIN_WAGE.daily8 ? 'ok' : 'bad') + '" id="mMinwage-w">' + minWageNote(m.wage) + '</div>' +
+      '</div>' +
+      '<div class="csec" id="csec-terms">' +
+        '<div class="csec-h"><i>3</i><b>근로조건 (근로기준법 제17조 · 건설일용근로자 표준근로계약서)</b><span>저장하면 입력한 사업주·근로자·근로조건 값 그대로 계약서 전문이 열립니다</span></div>' +
+        '<div class="mgrid"><label>근로개시일<input class="minp" type="date" id="wStartDate" value="' + esc(m.startDate) + '" data-field="startDate"></label><label>계약 종료일 (기본: 현장 준공일)<input class="minp" type="date" id="wEndDate" value="' + esc(m.endDate) + '" data-field="endDate"></label></div>' +
+        '<div class="ksub" id="regwPeriod">계약기간: <b>' + esc(m.startDate) + ' ~ ' + (m.endDate ? esc(m.endDate) : '공사 종료 시까지') + '</b> · 종료일을 비우면 「현장 공사 종료 시까지」로 기재됩니다.</div>' +
+        '<label class="mcol">취업의 장소 (현재 현장명·주소 자동 입력)<input class="minp" type="text" id="wPlace" value="' + esc(m.place) + '" data-field="place"></label>' +
+        '<label class="mcol">종사할 업무 내용 (직종·공종 자동 연동 · 수정 가능)<input class="minp" type="text" id="wDuty" value="' + esc(m.duty) + '" data-field="duty" placeholder="예: 형틀목공 — 현장 작업 배정에 따른 직종·공종"></label>' +
+        '<div class="mgrid"><label>소정근로 시작<input class="minp" type="time" id="wWorkStart" value="' + esc(m.workStart) + '" data-field="workStart"></label><label>소정근로 종료<input class="minp" type="time" id="wWorkEnd" value="' + esc(m.workEnd) + '" data-field="workEnd"></label><label>휴게 시작<input class="minp" type="time" id="wBreakStart" value="' + esc(m.breakStart) + '" data-field="breakStart"></label><label>휴게 종료<input class="minp" type="time" id="wBreakEnd" value="' + esc(m.breakEnd) + '" data-field="breakEnd"></label></div>' +
+        '<div class="ksub" id="regwHours">' + contractHoursNote(m) + '</div>' +
+        '<div class="mgrid"><label>근로일<input class="minp" type="text" id="wWorkdays" value="' + esc(m.workdays) + '" data-field="workdays"></label><label>주휴일<input class="minp" type="text" id="wHoliday" value="' + esc(m.holiday) + '" data-field="holiday"></label></div>' +
+        '<div class="paycalc" id="regwPay">' + contractPayHTML(m) + '</div>' +
+        '<div class="mgrid"><label>지급방법<input class="minp" type="text" id="wPayMethod" value="' + esc(m.payMethod) + '" data-field="payMethod"></label><label>지급일<input class="minp" type="text" id="wPayDay" value="' + esc(m.payDay) + '" data-field="payDay"></label></div>' +
+        '<div class="clause"><b>임금명세서 (근로기준법 §48)</b><span>임금을 지급할 때 임금의 산정 기준시간·임금 구성항목·공제 내역을 적은 임금명세서를 서면 또는 전자적으로 교부합니다.</span></div>' +
+        '<div class="clause"><b>연차유급휴가 (근로기준법 제60조)</b><span>1년간 80% 이상 출근 시 15일 · 1년 미만은 1개월 개근 시 1일 · 일용근로자도 계속근로(고용관계 존속) 시 부여</span></div>' +
+        '<div class="clause"><b>사회보험</b><span>4대보험(고용·산재·국민연금·건강보험) 가입 원칙 · 일용근로자 월 8일 이상 출역(또는 월 노무비 220만 원 이상) 시 국민연금·건강보험 직장가입</span></div>' +
+        '<div class="clause"><b>가산·휴일 (근로기준법 §56)</b><span>연장 150% · 야간(22:00~06:00) 150% · 휴일 150%(8시간 초과 200%) — 상시 5인 미만 사업장은 가산 제외</span></div>' +
+        '<label class="dbw-chk"><input type="checkbox" id="wIssued" data-field="issued"' + (m.issued ? ' checked' : '') + '><span>근로계약 체결과 동시에 이 계약서 사본 1부를 근로자에게 교부했습니다 — <b>계약서 교부 확인 (근로기준법 제17조 제2항)</b></span></label>' +
+      '</div>' +
+      '</div>',
+      '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="saveRegWorker" id="btn-save-worker"' + (!((+m.wage || 0) >= MIN_WAGE.daily8) ? ' disabled' : '') + '>저장하고 근로계약서 보기</button>', 'wide');
   } else if (m.type === 'contractDoc'){
     var cdw = store.workers[m.wid];
     if (cdw){
       var cdsite = store.sites[m.sid] || curSite();
       html = modalShell('근로계약서 <span class="chip ok">근로기준법 제17조</span>', esc(cdw.name) + ' · ' + esc(cdw.job) + ' · ' + esc(cdsite.name),
-        '<div class="contract-modal">' + contractDocHTML(cdw, cdsite, true) + '</div>',
-        '<button type="button" class="btn" data-act="closeModal" id="btn-contract-close">닫기</button><button type="button" class="btn pri" data-act="printDoc" data-print-target="doc-contract-wrap" id="btn-contract-print">인쇄 / PDF</button>');
+        '<div class="contract-modal">' + contractDocHTML(Object.assign({ id: m.wid }, cdw), cdsite, true) + '</div>',
+        '<button type="button" class="btn" data-act="closeModal" id="btn-contract-close">닫기</button><button type="button" class="btn pri" data-act="printDoc" data-print-target="doc-contract-wrap" id="btn-contract-print">인쇄 / PDF</button>', 'wide');
     }
+
   } else if (m.type === 'regEquip'){
     var mon = m.monthly === '1';
     html = modalShell('장비 등록 · 임대차계약', '일대 또는 월대 계약 조건 · 계약 단가 → 건설기계 임대차 표준계약서',
@@ -4919,7 +5078,17 @@ ACT.contractWorker = function(el){
 };
 ACT.toggleContract = function(){ S.contractOpen = !S.contractOpen; render(); };
 ACT.leaseDoc = function(el){ S.leaseDoc = S.leaseDoc === el.dataset.id ? null : el.dataset.id; render(); };
-ACT.openRegWorker = function(){ if (!canHq()){ toast('계약 등록·수정은 본사 권한입니다.', 'bad'); return; } S.modal = { type: 'regWorker', name: '', job: '', payType: '직영', org: '', wage: '', phone: '', dbOpen: false, dbQ: '', dbPicked: '' }; renderModal(); };
+ACT.openRegWorker = function(){
+  if (!canHq()){ toast('계약 등록·수정은 본사 권한입니다.', 'bad'); return; }
+  var co = companyInfo(), site = curSite();
+  S.modal = { type: 'regWorker', dbId: '', dbOpen: false, dbQ: '', dbPicked: '',
+    cName: co.name, cBizNo: co.bizNo, cCeo: co.ceo, cAddr: co.addr, cPhone: co.phone,
+    name: '', birth: '', phone: '', addr: '', job: '', payType: '직영', org: '', wage: '',
+    startDate: TODAY, endDate: site.end || '', place: site.name + (site.addr ? ' (' + site.addr + ')' : ''), duty: '',
+    workStart: DEFAULT_TERMS.workStart, workEnd: DEFAULT_TERMS.workEnd, breakStart: DEFAULT_TERMS.breakStart, breakEnd: DEFAULT_TERMS.breakEnd,
+    workdays: DEFAULT_TERMS.workdays, holiday: DEFAULT_TERMS.holiday, payMethod: DEFAULT_TERMS.payMethod, payDay: DEFAULT_TERMS.payDay, issued: false };
+  renderModal();
+};
 ACT.regWorkerDbToggle = function(){
   var m = S.modal; if (!m || m.type !== 'regWorker') return;
   m.dbOpen = !m.dbOpen;
@@ -4943,24 +5112,42 @@ ACT.regWorkerDbClear = function(){
 ACT.regWorkerDbPick = function(el){
   var m = S.modal; if (!m || m.type !== 'regWorker') return;
   var w = store.workers[el.dataset.id]; if (!w) return;
-  m.name = w.name || ''; m.job = w.job || ''; m.payType = w.payType || '직영';
+  m.dbId = el.dataset.id;
+  m.name = w.name || ''; m.birth = w.birth || ''; m.job = w.job || ''; m.payType = w.payType || '직영';
   m.org = m.payType === '직영' ? '' : (w.org || '');
-  m.wage = w.wage != null ? String(w.wage) : ''; m.phone = w.phone || '';
+  m.wage = w.wage != null ? String(w.wage) : ''; m.phone = w.phone || ''; m.addr = w.addr || '';
+  m.duty = w.job || '';
+  if (w.contract && w.site === S.site){
+    ['startDate', 'endDate', 'place', 'duty', 'workStart', 'workEnd', 'breakStart', 'breakEnd', 'workdays', 'holiday', 'payMethod', 'payDay'].forEach(function(k){ if (w.contract[k] != null && w.contract[k] !== '') m[k] = w.contract[k]; });
+    m.issued = !!w.contract.issued;
+  }
   m.dbOpen = false; m.dbQ = ''; m.dbPicked = w.name || '';
   renderModal();
-  toast(w.name + ' — 회사 DB에서 성명·직종·지급유형·소속·일당·연락처를 불러왔습니다.', 'ok');
+  toast(w.name + ' — 회사 DB에서 성명·생년월일·연락처·주소·직종·지급유형·소속·일당을 불러왔습니다.', 'ok');
 };
 ACT.saveRegWorker = function(){
-  var m = S.modal;
+  var m = S.modal; if (!m || m.type !== 'regWorker') return;
   if (!m.name.trim() || !m.job.trim()){ toast('성명과 직종을 입력해 주세요.', 'bad'); return; }
   if (!((+m.wage || 0) >= MIN_WAGE.daily8)){ toast('최저임금 미달 일당은 등록할 수 없습니다.', 'bad'); return; }
-  var id = 'w' + uid('');
+  if (!m.cName.trim() || !m.cBizNo.trim() || !m.cCeo.trim() || !m.cAddr.trim() || !m.cPhone.trim()){ toast('사업주(갑) 정보 — 상호·사업자등록번호·대표자·사업장 주소·전화번호를 입력해 주세요.', 'bad'); return; }
+  if (!m.startDate){ toast('근로개시일을 입력해 주세요.', 'bad'); return; }
+  if (m.endDate && m.endDate < m.startDate){ toast('계약 종료일은 근로개시일보다 뒤여야 합니다.', 'bad'); return; }
+  if (!String(m.place || '').trim()){ toast('취업의 장소를 입력해 주세요.', 'bad'); return; }
+  store.company = { name: m.cName.trim(), bizNo: m.cBizNo.trim(), ceo: m.cCeo.trim(), addr: m.cAddr.trim(), phone: m.cPhone.trim() };
+  S.company = store.company;
   var pt = m.payType || '직영';
-  store.workers[id] = { name: m.name.trim(), job: m.job.trim(), payType: pt, org: pt === '직영' ? '직영' : (m.org.trim() || pt), wage: +m.wage, birth: '', foreign: false, site: S.site, active: true, phone: m.phone.trim(), joinedAt: TODAY };
-  store.sign[id] = 0;
+  var existing = (m.dbId && store.workers[m.dbId] && store.workers[m.dbId].site === S.site) ? store.workers[m.dbId] : null;
+  var id = existing ? m.dbId : 'w' + uid('');
+  var contract = { startDate: m.startDate, endDate: m.endDate || '', place: String(m.place || '').trim(), duty: String(m.duty || m.job).trim(),
+    workStart: m.workStart, workEnd: m.workEnd, breakStart: m.breakStart, breakEnd: m.breakEnd,
+    workdays: String(m.workdays || '').trim(), holiday: String(m.holiday || '').trim(), payMethod: String(m.payMethod || '').trim(), payDay: String(m.payDay || '').trim(),
+    issued: !!m.issued, issuedDate: m.issued ? TODAY : '', contractDate: TODAY, updatedAt: TODAY };
+  var base = existing || { foreign: false, site: S.site, active: true, joinedAt: TODAY };
+  store.workers[id] = Object.assign({}, base, { name: m.name.trim(), job: m.job.trim(), payType: pt, org: pt === '직영' ? '직영' : (String(m.org || '').trim() || pt), wage: +m.wage, birth: String(m.birth || '').trim(), addr: String(m.addr || '').trim(), phone: String(m.phone || '').trim(), contract: contract });
+  if (!existing) store.sign[id] = 0;
   save(); render();
   S.modal = { type: 'contractDoc', wid: id, sid: S.site }; renderModal();
-  toast(m.name.trim() + ' 등록 완료 — 근로계약서(근로기준법 제17조)를 확인하세요.', 'ok');
+  toast(m.name.trim() + (existing ? ' 근로계약 갱신 — ' : ' 등록 완료 — ') + '근로계약서(근로기준법 제17조)를 확인하세요.', 'ok');
 };
 ACT.openRegEquip = function(){ if (!canHq()){ toast('계약 등록·수정은 본사 권한입니다.', 'bad'); return; } S.modal = { type: 'regEquip', monthly: '0', kind: '', spec: '', vendor: '', rate: '', cond: '' }; renderModal(); };
 ACT.saveRegEquip = function(){
@@ -5241,6 +5428,7 @@ function onField(el){
       if (f.indexOf('plan_') === 0){ m.items = m.items || {}; m.items[f.slice(5)] = el.value; refreshSafetyPlanModal(); return; }
       return;
     }
+    if (m.type === 'regWorker'){ onRegWorkerField(m, f, el); return; }
     if (f === 'confirm'){ m.confirm = !!el.checked; if (m.type === 'dbWorker') refreshDbwModal(); else if (m.type === 'dbEquip') refreshDbeModal(); return; }
     if (m.type === 'dbWorker'){
       if (f === 'payType'){ m.payType = el.value; if (m.payType === '직영') m.org = '직영'; else if (!m.org || m.org === '직영') m.org = (m.basePayType !== '직영' && m.baseOrg) ? m.baseOrg : ''; }
@@ -5257,7 +5445,6 @@ function onField(el){
     if (m.type === 'claimDecision' && f === 'amount'){ refreshClaimCalc('cdCalc', store.subk[m.kid], m.amount); var kd2 = store.subk[m.kid], cd2 = ((kd2 && kd2.claims) || []).filter(function(x){ return x.no === m.no; })[0]; var dEl = $('cdDiff'); if (dEl && cd2){ var dfv = (Math.round(Number(String(m.amount).replace(/[^\d]/g, '')) || 0)) - (+cd2.reviewAmt || +cd2.req); dEl.value = (dfv > 0 ? '+' : '') + won(dfv) + '원'; } }
     if (m.type === 'wage') refreshWageModal();
     if (m.type === 'extra' && (f === 'wage')){ var n = $('mMinwage-x'); if (n){ var ok = (+m.wage || 0) >= MIN_WAGE.daily8; n.className = 'note ' + (ok ? 'ok' : 'bad'); n.innerHTML = minWageNote(m.wage); } }
-    if (m.type === 'regWorker' && f === 'wage'){ var n2 = $('mMinwage-w'); if (n2){ var ok2 = (+m.wage || 0) >= MIN_WAGE.daily8; n2.className = 'note ' + (ok2 ? 'ok' : 'bad'); n2.innerHTML = minWageNote(m.wage); var sb = $('btn-save-worker'); if (sb) sb.disabled = !ok2; } }
     if (m.type === 'sitePeriod' && (f === 'start' || f === 'end' || f === 'doneDate')){ var sph = $('spPeriodHint'); if (sph){ sph.className = 'note or'; sph.innerHTML = periodHintHTML(m.start, m.end, m.phase, m.doneDate); } }
     if (m.type === 'subPay' && f === 'amount'){ var swh = $('spHint'); var swk = store.subk[m.kid]; if (swh && swk){ swh.innerHTML = subPayHintHTML(claimStats(swk).unpaid, m.amount); } }
   }
