@@ -1039,28 +1039,17 @@ function makeSeed(){
     k9: { id: 'k9', site: 's2', vname: '미래창호인테리어 (예시)', trade: '창호·내외장 마감 공사', start: '2027-02-15', end: '2027-06-20', amount: 460000000, memo: '', changes: [], claims: [], pays: [], by: '본사' }
   };
 
-  // 거래명세서 자동추출 결과 — 본사 확인 + 대표 최종 결재 대기 (실행예산 단가 초과 2건)
+  // 거래명세서 자동추출 결과 — 본사 확인·정산 대기 (자재비 반영)
   var receipts = {};
   (function(){
-    var rb = SAMPLES.rebar, total = 0, overN = 0, overSum = 0, items = [];
+    var rb = SAMPLES.rebar, total = 0, items = [];
     rb.items.forEach(function(it){
-      var amt = it.qty * it.price, bAmt = it.budget * it.qty, d = amt - bAmt;
-      if (d > 0){ overN++; overSum += d; }
-      items.push({ name: it.name, spec: it.spec, qty: it.qty, unit: it.unit, price: it.price, budget: it.budget }); total += amt;
+      items.push({ name: it.name, spec: it.spec, qty: it.qty, unit: it.unit, price: it.price }); total += it.qty * it.price;
     });
     receipts.rc1 = { id: 'rc1', site: 's1', date: D2, kind: 'mat', label: '자재비', sampleId: 'rebar_seed', supplier: rb.supplier, docNo: rb.docNo,
-      total: total, vat: Math.round(total * 0.1), grand: Math.round(total * 1.1), over: overN > 0, overN: overN, overSum: overSum,
+      total: total, vat: Math.round(total * 0.1), grand: Math.round(total * 1.1),
       items: items, status: 'pending', by: '본사', at: D2 + 'T10:20:00.000Z' };
   })();
-
-  // 품목별 참고 단가 (자재 — 철근·레미콘 등 참고용)
-  var unitBudget = {
-    ub1: { name: '철근 D13', spec: 'SD400', unit: '톤', price: 920000, cat: '자재비' },
-    ub2: { name: '철근 D10', spec: 'SD400', unit: '톤', price: 1050000, cat: '자재비' },
-    ub3: { name: '결속선', spec: '20박스', unit: '박스', price: 42000, cat: '자재비' },
-    ub4: { name: '레미콘 25-240', spec: '48㎥', unit: '㎥', price: 96000, cat: '자재비' },
-    ub5: { name: '펌프카 32m', spec: '1대', unit: '대', price: 1800000, cat: '자재비' }
-  };
   // 월별 근로계약서 서명 여부 (1=서명, 0=미서명)
   var sign = { w1: 1, w2: 1, w3: 1, w4: 1, w8: 1, w9: 1, w10: 1, w14: 1, w16: 1, w21: 1, w27: 0, w5: 1, w6: 1, w7: 1, w11: 1, w12: 1, w13: 0 };
 
@@ -1071,7 +1060,7 @@ function makeSeed(){
   };
 
   return { __seed: SEED_VER, today: TODAY, managers: managers, sites: sites, workers: workers, equip: equip, rentals: rentals, att: att,
-    expenses: expenses, safety: safety, subk: subk, sign: sign, chg: chg, receipts: receipts, drafts: {}, unitBudget: unitBudget };
+    expenses: expenses, safety: safety, subk: subk, sign: sign, chg: chg, receipts: receipts, drafts: {} };
 }
 
 /* ---------- 저장소 (localStorage) ---------- */
@@ -1107,10 +1096,7 @@ var IC = {
 var ROLE_TABS = {
   '대표': [
     ['brief', '경영 현황', '현황', IC.brief],
-    ['money', '원가·기성', '원가', IC.money],
-    ['safety', '안전관리비', '안전비', IC.safety],
-    ['docs', '서류', '서류', IC.docs],
-    ['contracts', '계약', '계약', IC.docs]
+    ['money', '원가·기성', '원가', IC.money]
   ],
   '본사': [
     ['confirm', '확인·마감', '확인', IC.check],
@@ -1175,17 +1161,6 @@ function sampleSafetyRecord(x){
   var isSite = x.cat === '안전시설비';
   return { id: 'sr' + uid(''), date: TODAY, who: isSite ? '' : '현장 작업자', place: isSite ? '현장 설치 구역' : '', item: x.name, memo: '시연 예시 기록', photo: { url: sampleShot(isSite ? '설치 전후 사진' : '지급·착용 사진', '#EEF2FF'), name: (isSite ? '설치전후' : '지급착용') + '_샘플.jpg' } };
 }
-function budgetOf(it){ var ks = Object.keys(store.unitBudget || {}); for (var i = 0; i < ks.length; i++){ var u = store.unitBudget[ks[i]]; if (u.name === it.name) return +u.price || 0; } return +it.budget || 0; }
-function receiptCompare(r){
-  if (!r || r.kind === 'sub' || !r.items || !r.items.length) return { over: !!(r && r.over), overN: (r && r.overN) || 0, overSum: (r && r.overSum) || 0, rows: [] };
-  var overN = 0, overSum = 0;
-  var rows = r.items.map(function(it){
-    var b = budgetOf(it), amt = it.qty * it.price, bAmt = b * it.qty, d = amt - bAmt;
-    if (d > 0){ overN++; overSum += d; }
-    return { it: it, budget: b, amt: amt, diff: d, rate: bAmt ? d / bAmt * 100 : 0, over: d > 0 };
-  });
-  return { over: overN > 0, overN: overN, overSum: overSum, rows: rows };
-}
 function dday(dateStr){ if (!dateStr) return null; return Math.round((pd(dateStr) - pd(TODAY)) / 86400000); }
 function ddayTxt(dateStr){ var d = dday(dateStr); if (d == null) return ''; return d === 0 ? 'D-DAY' : (d > 0 ? 'D-' + d : 'D+' + Math.abs(d)); }
 function ddayCls(dateStr){ var d = dday(dateStr); if (d == null) return 'ddchip'; return d < 0 ? 'ddchip' : (d <= 14 ? 'ddchip' : 'ddchip ok'); }
@@ -1215,7 +1190,7 @@ function tabMenuItems(k){
   }
   if (k === 'receipt'){
     if (S.role === '소장') return [['sec-exp-add', '경비 등록', 1], ['sec-exp-my', '내가 올린 경비', 2]].map(jumpMenuItem);
-    return [['sec-std', '자재 품목별 참고 단가', 1], ['sec-exp-pend', '소장 경비 확인 · 정산', 2], ['sec-ocr', '영수증 · 거래명세서 자동입력', 3], ['sec-exp-recent', '최근 경비 · 영수증', 4]].map(jumpMenuItem);
+    return [['sec-exp-pend', '소장 경비 확인 · 정산', 1], ['sec-ocr', '영수증 · 거래명세서 자동입력', 2], ['sec-exp-recent', '최근 경비 · 영수증', 3]].map(jumpMenuItem);
   }
   if (k === 'confirm') return [['conf-pending', '확인 대기', 1], ['conf-alerts', '안전관리비 증빙 누락', 2], ['conf-done', '끝난 것 · 확정', 3]].map(jumpMenuItem);
   if (k === 'daily'){
@@ -1334,7 +1309,7 @@ function budgetCalc(sid){
     var t = attTotals(a); add.labor += t.labor; add.equip += t.eq; add.sub += t.vendor;
   });
   Object.keys(store.expenses).forEach(function(k){ var x = store.expenses[k]; if (x.site === sid && x.status === 'confirmed') add.exp += (x.settleAmt != null ? +x.settleAmt : +x.amount) || 0; });
-  Object.keys(store.receipts).forEach(function(k){ var r = store.receipts[k]; if (r.site === sid && (r.status === 'pending' || r.status === 'approved')) add[r.kind] += (+r.total || 0); });
+  Object.keys(store.receipts).forEach(function(k){ var r = store.receipts[k]; if (r.site !== sid) return; if (r.status === 'pending') add[r.kind] += (+r.total || 0); else if (r.status === 'approved') add[r.kind] += (r.settleAmt != null ? +r.settleAmt : +r.total) || 0; });
   Object.keys(store.subk).forEach(function(k){ var sk = store.subk[k]; if (sk.site !== sid) return; (sk.claims || []).forEach(function(c){ if (c.st === '확정') add.sub += (+c.conf || 0); }); });
   var defs = [['labor', '노무비'], ['mat', '자재비'], ['equip', '장비비'], ['exp', '경비'], ['sub', '외주비']];
   var rows = defs.map(function(df){
@@ -1380,7 +1355,6 @@ function pendCount(){ return pendingList(null, false).length; }
 function finalApprovals(){
   var out = [];
   Object.keys(store.subk).forEach(function(kid){ var k = store.subk[kid]; (k.claims || []).forEach(function(c){ if (c.st === '상신') out.push({ type: 'claim', id: kid + '|' + c.no, site: k.site, date: c.reviewAt || c.date, k: Object.assign({ id: kid }, k), c: c }); }); });
-  Object.keys(store.receipts).forEach(function(id){ var r = store.receipts[id]; if (r.status === 'pending' && receiptCompare(r).over) out.push({ type: 'receipt', id: id, site: r.site, date: r.date, r: r }); });
   out.sort(function(x, y){ return x.date < y.date ? 1 : (x.date > y.date ? -1 : 0); });
   return out;
 }
@@ -1699,39 +1673,30 @@ function reflectedSample(sampleId){
   return out;
 }
 function aiResultHTML(s){
-  if (!s) return '<div class="empty">샘플 사진을 고르면<br>여기에 추출 결과가 나옵니다.<br><span style="font-weight:600">품목 · 수량 · 금액 · 공급처 + 실행예산 단가 대조</span></div>';
+  if (!s) return '<div class="empty">샘플 사진을 고르면<br>여기에 추출 결과가 나옵니다.<br><span style="font-weight:600">품목 · 수량 · 금액 · 공급처 추출</span></div>';
   var ref = reflectedSample(s.id);
   if (s.type === 'contract'){
-    var diff = s.amount - s.budget, rate = diff / s.budget * 100, over = diff > 0;
     return '<section class="card" id="ai-result"><div class="sectionhead"><h2 style="margin:0">② 추출 결과 — 외주계약서</h2><span class="chip ok">추출 완료 · 계약서 1건</span></div>' +
       '<div class="kvgrid"><div><span>수급인</span><b>' + esc(s.supplier) + '</b></div><div><span>계약번호</span><b>' + esc(s.docNo) + '</b></div><div><span>계약일</span><b>' + esc(s.date) + '</b></div><div><span>계약금액</span><b>' + won(s.amount) + '원</b></div>' +
       s.fields.slice(0, 4).map(function(f){ return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' +
-      '<div class="note ' + (over ? 'bad' : 'ok') + '" style="margin-top:10px">' + (over ? '실행예산 단가 초과 — ' + esc(s.bname) + ' 실행예산 ' + won(s.budget) + '원 · 계약금액 ' + won(s.amount) + '원 → <b>+' + won(diff) + '원 (+' + f1(rate) + '%)</b>' : '실행예산 이내 — ' + esc(s.bname) + ' 실행예산 ' + won(s.budget) + '원 이내') + '</div>' +
       (ref ? '<div class="note ok" style="margin-top:8px">실행예산에 반영했습니다 — ' + esc(s.add.label) + ' 집행 누계 +' + won(s.amount) + '원 · 확인 탭에서 본사 승인을 기다립니다.</div>' : '') +
       '<div class="row" style="margin-top:10px"><button type="button" class="btn pri" data-act="reflect"' + (ref ? ' disabled' : '') + '>' + (ref ? '반영 완료 ✓' : '실행예산에 반영하고 승인 요청') + '</button><button type="button" class="btn" data-act="rescan">다시 찍기</button></div></section>';
   }
   var total = s.items.reduce(function(a, it){ return a + it.qty * it.price; }, 0), vat = Math.round(total * 0.1);
-  var overs = [], overSum = 0;
   var itemsHTML = s.items.map(function(it){
-    var bb = budgetOf(it), amt = it.qty * it.price, bAmt = bb * it.qty, d = amt - bAmt, r = bAmt ? d / bAmt * 100 : 0, over = d > 0;
-    if (over){ overs.push(it); overSum += d; }
-    return '<li class="aitem ' + (over ? 'over' : '') + '"><span class="an">' + esc(it.name) + '<small>' + esc(it.spec) + '</small></span><span class="chip ' + (over ? 'bad' : 'ok') + '">' + (over ? '실행예산 초과 +' + f1(r) + '%' : '예산 이내 ' + f1(r) + '%') + '</span>' +
-      '<span class="aq">' + it.qty + it.unit + ' × ' + won(it.price) + '원 = <b>' + won(amt) + '원</b></span><span class="ab">실행예산 단가 ' + won(bb) + '원/' + it.unit + ' · ' + (over ? '<b>+' + won(d) + '원</b>' : won(d) + '원') + '</span></li>';
+    var amt = it.qty * it.price;
+    return '<li class="aitem"><span class="an">' + esc(it.name) + '<small>' + esc(it.spec) + '</small></span>' +
+      '<span class="aq">' + it.qty + it.unit + ' × ' + won(it.price) + '원 = <b>' + won(amt) + '원</b></span></li>';
   }).join('');
   return '<section class="card" id="ai-result"><div class="sectionhead"><h2 style="margin:0">② 추출 결과 — ' + esc(s.kind) + '</h2><span class="chip ok">추출 완료 · ' + s.items.length + '품목</span></div>' +
     '<div class="kvgrid"><div><span>공급처</span><b>' + esc(s.supplier) + '</b></div><div><span>문서번호</span><b>' + esc(s.docNo) + '</b></div><div><span>작성일</span><b>' + esc(s.date) + '</b></div><div><span>공급받는자</span><b>' + esc(s.buyer) + '</b></div></div>' +
     '<ul class="aitems">' + itemsHTML + '</ul>' +
     '<div class="totbox"><div><span>공급가액</span><b>' + won(total) + '원</b></div><div><span>부가세 (10%)</span><b>' + won(vat) + '원</b></div><div class="hi"><span>합계</span><b>' + won(total + vat) + '원</b></div></div>' +
-    (overs.length ? '<div class="note bad" style="margin-top:10px">실행예산 단가 초과 ' + overs.length + '건 · 총 +' + won(overSum) + '원 — 대표 최종 결재가 필요합니다.<br>' + overs.map(function(it){ return esc(it.name) + ' +' + won(it.price - budgetOf(it)) + '원/' + it.unit; }).join(' · ') + '</div>' : '<div class="note ok" style="margin-top:10px">실행예산 단가 이내 — 초과 0건. 그대로 반영해도 됩니다.</div>') +
+    '<div class="note ok" style="margin-top:10px">추출한 품목·금액을 확인한 뒤 <b>[실행예산에 반영하고 승인 요청]</b>을 누르면 본사 「확인·마감」에서 <b>[정산 승인] · [금액 조정 · 사유 메모] · [수정 요청]</b>으로 처리합니다.</div>' +
     (ref ? '<div class="note ok" style="margin-top:8px">실행예산에 반영했습니다 — ' + esc(s.add.label) + ' 집행 누계 +' + won(total) + '원 · 확인 탭에서 본사 승인을 기다립니다.</div>' : '') +
     '<div class="row" style="margin-top:10px"><button type="button" class="btn pri" data-act="reflect"' + (ref ? ' disabled' : '') + '>' + (ref ? '반영 완료 ✓' : '실행예산에 반영하고 승인 요청') + '</button><button type="button" class="btn" data-act="rescan">다시 찍기</button></div></section>';
 }
 function viewReceipt(){ return S.role === '소장' ? viewReceiptSojang() : viewReceiptHq(); }
-function receiptCompareHTML(r){
-  var c = receiptCompare(r);
-  if (c.over) return '<div class="cmp over"><b>실행예산 단가 초과 ' + c.overN + '건 · +' + won(c.overSum) + '원</b><span>본사 실행예산 단가표 대비 — 대표 최종 결재 대상</span></div>';
-  return '<div class="cmp ok"><b>실행예산 단가 이내 · 초과 0건</b><span>본사 실행예산 단가표 대비</span></div>';
-}
 function expStatusChip(st){ return st === 'confirmed' ? '<span class="chip ok">정산 승인</span>' : st === 'rejected' ? '<span class="chip bad">수정 요청</span>' : '<span class="chip warn">본사 확인 대기</span>'; }
 function expStatusText(st){ return st === 'confirmed' ? '정산 승인' : st === 'rejected' ? '수정 요청' : '확인 대기'; }
 
@@ -1768,34 +1733,30 @@ function viewReceiptSojang(){
 function viewReceiptHq(){
   var sid = S.site, site = curSite();
   var readOnlyExec = S.role === '대표';
-  var head = '<div><h1>경비·영수증</h1><div class="sub">소장이 올린 경비를 확인해 <b>[정산 승인]</b>, <b>[금액 조정 · 사유 메모]</b>, <b>[수정 요청]</b>으로 처리합니다. 경비는 인원·상황에 따라 금액이 달라 일률 기준을 두지 않고, <b>실행예산 경비 집행률</b>로만 참고합니다. 자재(거래명세서·영수증)는 품목별 참고 단가로 대조합니다.</div><div class="ksub" style="margin-top:2px">이번 현장: <b style="color:var(--ink)">' + esc(site.name) + '</b></div></div>';
-  var chips = jumpChips([['sec-std', '자재 품목별 참고 단가', 1], ['sec-exp-pend', '소장 경비 확인 · 정산', 2], ['sec-ocr', '영수증·거래명세서 자동입력', 3], ['sec-exp-recent', '최근 경비·영수증', 4]]);
-  var ub = Object.keys(store.unitBudget || {}).map(function(k){ var u = store.unitBudget[k]; return '<tr><td><b>' + esc(u.name) + '</b></td><td>' + esc(u.spec) + '</td><td>' + esc(u.unit) + '</td><td class="n"><b>' + won(u.price) + '원</b></td><td>' + esc(u.cat) + '</td></tr>'; }).join('');
-  var stdSec = '<section class="card" id="sec-std">' + secHead(1, '자재 품목별 참고 단가', '철근·레미콘 등 자재 거래명세서·영수증을 대조하는 참고 단가입니다 (경비는 총 예산 집행률로 참고)', '<span class="chip or">참고 단가</span>') +
-    '<div class="scroll"><table class="tbl ctable" id="unit-budget-table"><thead><tr><th>품목</th><th>규격</th><th>단위</th><th class="n">참고 단가</th><th>구분</th></tr></thead><tbody>' + ub + '</tbody></table></div>' +
-    '<div class="ksub" style="margin-top:8px">경비 구분별 획일 기준액·초과 경보는 두지 않습니다 — 경비는 실행예산 대비표의 <b>경비 예산 집행률</b>로만 참고합니다. 실행예산(총액) 편성은 <b>기성·외주·추가공사</b> 탭의 [실행예산 편성·수정]에서 합니다.</div></section>';
+  var head = '<div><h1>경비·영수증</h1><div class="sub">소장이 올린 경비와 거래명세서·영수증 자동추출 건을 확인해 <b>[정산 승인]</b>, <b>[금액 조정 · 사유 메모]</b>, <b>[수정 요청]</b>으로 처리합니다. 경비는 <b>실행예산 경비 집행률</b>로만 참고합니다.</div><div class="ksub" style="margin-top:2px">이번 현장: <b style="color:var(--ink)">' + esc(site.name) + '</b></div></div>';
+  var chips = jumpChips([['sec-exp-pend', '소장 경비 확인 · 정산', 1], ['sec-ocr', '영수증·거래명세서 자동입력', 2], ['sec-exp-recent', '최근 경비·영수증', 3]]);
   var pend = pendingList(sid, false).filter(function(it){ return it.type === 'exp' || it.type === 'receipt'; });
-  var pendHTML = pend.length ? pend.map(function(it){ return pendingCardHTML(it, false); }).join('') : '<div class="empty">대조를 기다리는 경비·거래명세서가 없습니다 — 소장이 경비를 올리거나 아래에서 거래명세서를 자동입력하면 여기에 쌓입니다.</div>';
-  var pendSec = '<div class="secheadbar" id="sec-exp-pend">' + secHead(2, '소장 경비 확인 · 정산', '[정산 승인] · [금액 조정 · 사유 메모] 승인 · [수정 요청]', '<span class="ksub">' + pend.length + '건 대기</span>') + '</div><div class="pendlist" id="exp-pend-list">' + pendHTML + '</div>';
+  var pendHTML = pend.length ? pend.map(function(it){ return pendingCardHTML(it, false); }).join('') : '<div class="empty">확인을 기다리는 경비·거래명세서가 없습니다 — 소장이 경비를 올리거나 아래에서 거래명세서를 자동입력하면 여기에 쌓입니다.</div>';
+  var pendSec = '<div class="secheadbar" id="sec-exp-pend">' + secHead(1, '소장 경비 확인 · 정산', '[정산 승인] · [금액 조정 · 사유 메모] 승인 · [수정 요청]', '<span class="ksub">' + pend.length + '건 대기</span>') + '</div><div class="pendlist" id="exp-pend-list">' + pendHTML + '</div>';
   var rc = S.receipt, s = rc.sampleId ? SAMPLES[rc.sampleId] : null;
-  var stepsTxt = ['사진 보정 · 기울기 교정', '글자 인식 (OCR)', '품목·수량·금액 표 정리', '실행예산 단가 대조'];
+  var stepsTxt = ['사진 보정 · 기울기 교정', '글자 인식 (OCR)', '품목·수량·금액 표 정리', '반영 금액 확인'];
   var pickHTML = '<div class="samples">' + Object.keys(SAMPLES).map(function(id){
       var x = SAMPLES[id];
       return '<button type="button" class="sample" data-act="pickSample" data-id="' + id + '" aria-pressed="' + (rc.sampleId === id && !rc.uploaded) + '"><span class="sthumb"><span class="stpaper"><i class="t"></i><i></i><i></i><i></i><i style="width:70%"></i></span></span><span class="sname">' + esc(x.title) + '</span><span class="skind">' + esc(x.kind) + ' · ' + esc(x.short) + '</span></button>';
     }).join('') + '</div>' + (rc.uploaded ? '<div class="ksub" style="margin-top:8px">업로드한 사진: <b style="color:var(--ink)">' + esc(rc.fileName) + '</b> — 시연용으로 샘플(거래명세서) 추출 결과를 보여드립니다.</div>' : '');
-  var ocrSec = '<section class="card" id="sec-ocr">' + secHead(3, '영수증·거래명세서 자동입력', '사진 한 장 → 품목·금액 추출 → 실행예산 단가표와 자동 대조 → 반영 요청', '<label class="btn sm filebtn">내 사진 올리기<input type="file" accept="image/*" data-change="recPhoto"></label>') + pickHTML + '</section>';
+  var ocrSec = '<section class="card" id="sec-ocr">' + secHead(2, '영수증·거래명세서 자동입력', '사진 한 장 → 품목·금액 추출 → 실행예산에 반영 요청 → 본사 확인·정산 승인', '<label class="btn sm filebtn">내 사진 올리기<input type="file" accept="image/*" data-change="recPhoto"></label>') + pickHTML + '</section>';
   var split = '';
   if (s){
     var shotInner = rc.uploaded ? '<img src="' + rc.uploaded + '" alt="올린 사진"><span class="cam">' + esc(rc.fileName || '업로드') + '</span>' : paperHTML(s) + '<span class="cam">' + TODAY + ' 촬영</span>';
     split = '<div class="split"><section class="card" id="ai-photo"><div class="sectionhead"><h2 style="margin:0">' + (rc.uploaded ? '올린 사진' : '샘플 사진') + '</h2><span class="chip or">' + (rc.result ? '분석 완료' : '읽는 중…') + '</span></div><div style="margin-top:8px">' +
       '<div class="shot ' + (rc.scanning ? 'scanning' : '') + '" id="ai-shot">' + shotInner + '</div>' +
       '<ol class="steps" id="ai-steps">' + stepsTxt.map(function(t, i){ return '<li data-step="' + i + '" class="' + (rc.result ? 'done' : '') + '">' + t + '</li>'; }).join('') + '</ol></div></section>' +
-      '<div id="ai-result-area">' + (rc.result ? aiResultHTML(s) : '<section class="card"><div class="empty">사진을 읽고 있습니다…<br><span style="font-weight:600">품목·수량·금액·공급처 추출 → 실행예산 단가 대조</span></div></section>') + '</div></div>';
+      '<div id="ai-result-area">' + (rc.result ? aiResultHTML(s) : '<section class="card"><div class="empty">사진을 읽고 있습니다…<br><span style="font-weight:600">품목·수량·금액·공급처 추출</span></div></section>') + '</div></div>';
   } else {
-    split = '<div class="split"><section class="card"><div class="empty">위에서 샘플 사진을 고르면<br>읽는 과정과 <b>실행예산 단가 대조 결과</b>가 여기에 나옵니다.</div></section></div>';
+    split = '<div class="split"><section class="card"><div class="empty">위에서 샘플 사진을 고르면<br>읽는 과정과 <b>추출 결과</b>가 여기에 나옵니다.</div></section></div>';
   }
   var flist = expFiltered();
-  var recentSec = '<section class="card" id="sec-exp-recent">' + secHead(4, '최근 경비·영수증 (기간·결제수단·검색)', '과거 영수증을 필터 검색하고 세무 제출용 CSV · 증빙 일괄 인쇄까지', '<span class="ksub" id="exp-filter-count">' + flist.length + '건 · ' + won(flist.reduce(function(s, x){ return s + (+x.amount || 0); }, 0)) + '원</span>') +
+  var recentSec = '<section class="card" id="sec-exp-recent">' + secHead(3, '최근 경비·영수증 (기간·결제수단·검색)', '과거 영수증을 필터 검색하고 세무 제출용 CSV · 증빙 일괄 인쇄까지', '<span class="ksub" id="exp-filter-count">' + flist.length + '건 · ' + won(flist.reduce(function(s, x){ return s + (+x.amount || 0); }, 0)) + '원</span>') +
     expFilterBarHTML() +
     '<div id="exp-filter-list">' + expFilterTableHTML(flist) + '</div>' +
     '<div class="row" style="margin-top:10px"><button type="button" class="btn pri sm" data-act="expCsv" id="btn-exp-csv">세무 제출용 CSV 내보내기</button><button type="button" class="btn sm" data-act="printDoc" data-print-target="exp-tax-doc" id="btn-exp-print">영수증 증빙 일괄 인쇄 / PDF</button><span class="ksub">위 필터에 맞는 내역만 CSV·인쇄에 반영됩니다. 거래명세서 자동입력 건은 위 「영수증·거래명세서 자동입력」에서 확인합니다.</span></div>' +
@@ -1803,7 +1764,7 @@ function viewReceiptHq(){
     '<div class="mlbl" style="margin:14px 0 4px">세무 제출용 증빙 철 미리보기 (위 필터 적용)</div>' +
     '<div id="exp-tax-doc-wrap">' + expDocHTML(flist) + '</div>' +
     '</section>';
-  return head + chips + stdSec + pendSec + ocrSec + split + recentSec;
+  return head + chips + pendSec + ocrSec + split + recentSec;
 }
 function expFiltered(){
   var sid = S.site, f = S.expFilter || { month: 'all', pay: '', q: '' };
@@ -2501,19 +2462,15 @@ function pendingCardHTML(it, finalMode){
       '<details><summary><span class="more">영수증 보기</span></summary><div class="detailbox">' + (x.rec ? '<img src="' + x.rec.url + '" alt="' + esc(x.rec.name) + '" style="max-width:100%;max-height:200px;border-radius:10px">' : '<span class="ksub">영수증 사진 없음</span>') + '<div class="ksub">' + esc(x.rec ? x.rec.name : '') + '</div></div></details>' + actsE + '</section>';
   }
   if (it.type === 'receipt'){
-    var r = it.r, cc = receiptCompare(r);
+    var r = it.r;
+    var refLbl = r.label || (r.kind === 'sub' ? '외주비' : '자재비');
     var items = (r.items || []).map(function(i2){
-      var b = budgetOf(i2), d = i2.qty * (i2.price - b);
-      return '<tr><td>' + esc(i2.name) + '</td><td>' + esc(i2.spec) + '</td><td class="n">' + i2.qty + esc(i2.unit) + '</td><td class="n">' + won(i2.price) + '</td><td class="n">' + won(b) + '</td><td class="n"><b' + (d > 0 ? ' style="color:var(--bad)"' : '') + '>' + (d > 0 ? '+' : '') + won(d) + '</b></td></tr>';
+      return '<tr><td>' + esc(i2.name) + '</td><td>' + esc(i2.spec) + '</td><td class="n">' + i2.qty + esc(i2.unit) + '</td><td class="n">' + won(i2.price) + '</td><td class="n"><b>' + won(i2.qty * i2.price) + '</b></td></tr>';
     }).join('');
-    var actsR = '';
-    if (finalMode){ actsR = cc.over ? '<div class="pend-actions"><button type="button" class="btn sm" data-act="rejectReceipt" data-id="' + it.id + '">반려</button><button type="button" class="btn pri sm" data-act="approveReceipt" data-id="' + it.id + '" data-ev="approverc-' + it.id + '">승인 (최종 결재)</button></div>' : ''; }
-    else if (cc.over) actsR = '<div class="pend-actions"><span class="chip bad">실행예산 단가 초과 · 대표 최종 결재 대기</span><button type="button" class="btn sm" data-act="rejectReceipt" data-id="' + it.id + '">반려</button></div>';
-    else actsR = '<div class="pend-actions"><button type="button" class="btn sm" data-act="rejectReceipt" data-id="' + it.id + '">반려</button><button type="button" class="btn pri sm" data-act="approveReceipt" data-id="' + it.id + '" data-ev="approverc-' + it.id + '">승인</button></div>';
-    return '<section class="pend hot" data-pend="receipt:' + it.id + '"><div class="pend-top"><span class="pend-title">' + (r.kind === 'sub' ? '외주계약서' : '거래명세서') + ' 자동추출 · ' + esc(r.supplier) + '</span><span class="chip warn">확인 대기</span>' +
-      (cc.over ? '<span class="chip bad">실행예산 단가 초과 ' + cc.overN + '건 +' + won(cc.overSum) + '원</span>' : '<span class="chip ok">예산 단가 이내</span>') + '<span class="ksub">' + esc(siteName(r.site)) + ' · ' + dlabel(r.date) + '</span></div>' +
-      '<div class="pend-nums"><span>합계 <b>' + won(r.grand) + '원</b></span><span>공급가액 ' + won(r.total) + '원</span><span>반영 ' + esc(r.label || '') + '</span></div>' + receiptCompareHTML(r) +
-      (items ? '<details><summary><span class="more">품목별 단가 대조 보기</span></summary><div class="detailbox"><div class="scroll"><table class="tbl ctable"><thead><tr><th>품목</th><th>규격</th><th class="n">수량</th><th class="n">단가</th><th class="n">실행예산 단가</th><th class="n">차액</th></tr></thead><tbody>' + items + '</tbody></table></div></div></details>' : '') + actsR + '</section>';
+    var actsR = finalMode ? '' : '<div class="pend-actions"><button type="button" class="btn sm" data-act="openReceiptReject" data-id="' + it.id + '" data-ev="reqrc-' + it.id + '">수정 요청</button><button type="button" class="btn sm" data-act="openReceiptAdjust" data-id="' + it.id + '" data-ev="adjrc-' + it.id + '">금액 조정 · 사유 메모</button><button type="button" class="btn pri sm" data-act="settleReceipt" data-id="' + it.id + '" data-ev="confirmrc-' + it.id + '">정산 승인(' + esc(refLbl) + ' 반영)</button></div>';
+    return '<section class="pend hot" data-pend="receipt:' + it.id + '"><div class="pend-top"><span class="pend-title">' + (r.kind === 'sub' ? '외주계약서' : '거래명세서') + ' 자동추출 · ' + esc(r.supplier) + '</span><span class="chip warn">확인 대기</span><span class="chip or">' + esc(refLbl) + ' 반영</span><span class="ksub">' + esc(siteName(r.site)) + ' · ' + dlabel(r.date) + '</span></div>' +
+      '<div class="pend-nums"><span>합계 <b>' + won(r.grand) + '원</b></span><span>공급가액 ' + won(r.total) + '원</span><span>반영 ' + esc(refLbl) + '</span><span class="ksub">금액이 다르면 정산 인정 금액 조정·사유 메모 후 승인</span></div>' +
+      (items ? '<details><summary><span class="more">품목 내역 보기</span></summary><div class="detailbox"><div class="scroll"><table class="tbl ctable"><thead><tr><th>품목</th><th>규격</th><th class="n">수량</th><th class="n">단가</th><th class="n">금액</th></tr></thead><tbody>' + items + '</tbody></table></div></div></details>' : '') + actsR + '</section>';
   }
   if (it.type === 'claim'){
     return claimFlowCard(it.k, it.c);
@@ -2539,9 +2496,11 @@ function doneRowHTML(it){
       '<div class="rl-body">' + (x.rec ? '<img src="' + x.rec.url + '" alt="' + esc(x.rec.name) + '" style="max-width:100%;max-height:200px;border-radius:10px">' : '<span class="ksub">영수증 사진 없음</span>') + '<div class="ksub">' + esc(x.pay || '') + ' · ' + esc(x.by || '') + (x.checkedBy ? ' · 처리 ' + esc(x.checkedBy) + (x.checkedAt ? ' ' + md(x.checkedAt) : '') : '') + (x.settleMemo ? ' · 사유: ' + esc(x.settleMemo) : '') + (x.reqMemo ? ' · 수정 요청: ' + esc(x.reqMemo) : '') + '</div></div></details>';
   }
   if (it.type === 'receipt'){
-    var r = it.r, rj = r.status === 'rejected', rc = receiptCompare(r);
-    return '<details class="rowline" data-done="receipt:' + it.id + '"><summary><span class="chip ' + (rj ? 'bad' : 'ok') + '">' + (rj ? '반려' : '승인') + '</span><span class="rl-date">' + dlabel(r.date) + '</span><span class="rl-main">' + (r.kind === 'sub' ? '외주계약서' : '거래명세서') + ' · ' + esc(r.supplier) + '</span><span class="rl-num">' + esc(siteName(r.site)) + ' · <b>' + won(r.grand) + '원</b></span><span class="rl-chev"></span></summary>' +
-      '<div class="rl-body"><div class="ksub">공급가액 ' + won(r.total) + '원 · 부가세 ' + won(r.vat) + '원 · 반영 ' + esc(r.label || '') + (rc.over ? ' · 실행예산 초과 +' + won(rc.overSum) + '원' : ' · 예산 단가 이내') + '</div></div></details>';
+    var r = it.r, rj = r.status === 'rejected';
+    var adjR = !rj && r.settleAmt != null && +r.settleAmt !== +r.total;
+    var shownR = rj ? r.total : (r.settleAmt != null ? +r.settleAmt : +r.total || 0);
+    return '<details class="rowline" data-done="receipt:' + it.id + '"><summary><span class="chip ' + (rj ? 'bad' : 'ok') + '">' + (rj ? '수정 요청' : (adjR ? '조정 승인' : '정산 승인')) + '</span><span class="rl-date">' + dlabel(r.date) + '</span><span class="rl-main">' + (r.kind === 'sub' ? '외주계약서' : '거래명세서') + ' · ' + esc(r.supplier) + '</span><span class="rl-num">' + esc(siteName(r.site)) + ' · ' + esc(r.label || '') + ' · <b>' + won(shownR) + '원</b>' + (adjR ? ' <span class="ksub">(지출 ' + won(r.total) + '원)</span>' : '') + '</span><span class="rl-chev"></span></summary>' +
+      '<div class="rl-body"><div class="ksub">공급가액 ' + won(r.total) + '원 · 부가세 ' + won(r.vat) + '원 · 합계 ' + won(r.grand) + '원 · 반영 ' + esc(r.label || '') + (r.checkedBy ? ' · 처리 ' + esc(r.checkedBy) + (r.checkedAt ? ' ' + md(r.checkedAt) : '') : '') + (r.settleMemo ? ' · 사유: ' + esc(r.settleMemo) : '') + (r.reqMemo ? ' · 수정 요청: ' + esc(r.reqMemo) : '') + '</div></div></details>';
   }
   if (it.type === 'claim'){
     var k = it.k, c = it.c, rrj = c.st === '반려';
@@ -2627,8 +2586,8 @@ function viewExecHome(){
       '<div class="row"><button type="button" class="btn sm" data-act="execSite" data-v="' + r.id + '">원가·기성 자세히 보기</button>' + (r.overs.length ? '<span class="ksub">' + r.overs.map(function(o){ return o.name + ' +' + won(o.diff); }).join(' · ') + '</span>' : '') + '</div></div>';
   }).join('');
   var sumSec = '<section class="card" id="sec-exec-sum">' + secHead(1, '전 현장 요약', '도급 대비 원가 · 예상 이익 · 외주 잔액 · 미지급금', '<span class="ksub">현장을 누르면 원가·기성 탭으로</span>') + '<div class="execgrid">' + cards + '</div></section>';
-  var approveHTML = fa.length ? fa.map(function(it){ return pendingCardHTML(it, true); }).join('') : '<div class="empty">최종 승인을 기다리는 건이 없습니다 — 외주 기성 상신이나 예산 초과 건이 올라오면 여기에 카드로 쌓입니다.</div>';
-  var approveSec = '<div class="secheadbar" id="sec-exec-approve">' + secHead(2, '최종 승인이 필요한 건 ' + fa.length + '건', '외주 기성 지급 승인 · 단가/예산 초과 최종 결재만 표시합니다', '<span class="chip ' + (fa.length ? 'warn' : 'ok') + '">' + (fa.length ? '결재 대기 ' + fa.length + '건' : '대기 없음') + '</span>') + '</div>' +
+  var approveHTML = fa.length ? fa.map(function(it){ return pendingCardHTML(it, true); }).join('') : '<div class="empty">최종 승인을 기다리는 건이 없습니다 — 외주 기성 상신이 올라오면 여기에 카드로 쌓입니다.</div>';
+  var approveSec = '<div class="secheadbar" id="sec-exec-approve">' + secHead(2, '최종 승인이 필요한 건 ' + fa.length + '건', '외주 기성 지급 승인 최종 결재만 표시합니다', '<span class="chip ' + (fa.length ? 'warn' : 'ok') + '">' + (fa.length ? '결재 대기 ' + fa.length + '건' : '대기 없음') + '</span>') + '</div>' +
     '<div class="pendlist" id="fin-approvals">' + approveHTML + '</div>';
   var overRows = '';
   ex.rows.forEach(function(r){ r.overs.forEach(function(o){
@@ -2721,19 +2680,16 @@ function budField(m, f, el){
 function budgetSampleCSV(){
   var a = +curSite().amount || 0;
   return '구분,항목,금액,단위\n' +
-    '예산,노무비,' + Math.round(a * 0.22) + ',\n예산,자재비,' + Math.round(a * 0.31) + ',\n예산,장비비,' + Math.round(a * 0.06) + ',\n예산,경비,' + Math.round(a * 0.03) + ',\n예산,외주비,' + Math.round(a * 0.31) + ',\n' +
-    '단가,철근 D13,920000,톤\n단가,철근 D10,1050000,톤\n단가,결속선,42000,박스\n단가,레미콘 25-240,96000,㎥\n단가,펌프카 32m,1800000,대\n';
+    '예산,노무비,' + Math.round(a * 0.22) + ',\n예산,자재비,' + Math.round(a * 0.31) + ',\n예산,장비비,' + Math.round(a * 0.06) + ',\n예산,경비,' + Math.round(a * 0.03) + ',\n예산,외주비,' + Math.round(a * 0.31) + ',\n';
 }
 var BUD_KEYS = { '노무비': 'labor', '자재비': 'mat', '장비비': 'equip', '경비': 'exp', '외주비': 'sub' };
 function applyBudgetCsv(m){
-  var lines = String(m.csv || '').split(/\r?\n/); var nB = 0, nU = 0;
-  var byName = {}; Object.keys(store.unitBudget || {}).forEach(function(k){ byName[store.unitBudget[k].name] = k; });
+  var lines = String(m.csv || '').split(/\r?\n/); var nB = 0;
   lines.forEach(function(ln){
     var c = ln.split(',').map(function(x){ return x.trim(); }); if (c.length < 3) return;
     if (c[0] === '예산' && BUD_KEYS[c[1]]){ var v = Math.round(Number(String(c[2]).replace(/[^\d]/g, '')) || 0); if (v > 0){ m.budget[BUD_KEYS[c[1]]] = v; nB++; } }
-    else if (c[0] === '단가'){ var price = Math.round(Number(String(c[2]).replace(/[^\d]/g, '')) || 0); var kid = byName[c[1]]; if (kid && price > 0){ m.unit[kid] = price; nU++; } }
   });
-  return { b: nB, u: nU };
+  return { b: nB };
 }
 function renderModal(){
   var root = $('modal-root'), m = S.modal;
@@ -2853,6 +2809,7 @@ function renderModal(){
         '<input type="text" inputmode="numeric" autocomplete="off" data-field="b_' + x[0] + '" id="bud_' + x[0] + '" value="' + (amt ? won(amt) : '') + '" aria-label="' + x[1] + ' 금액 원"></div>';
     }).join('');
     html = modalShell('실행예산 편성·수정', esc(curB.name) + ' · 도급 ' + won(curB.amount) + '원',
+      '<div class="mlbl">① 실행예산 편성 — 도급 대비 % · 금액</div>' +
       '<div class="budtop"><div class="budcontract"><span>도급금액</span><b>' + won(bs0.contract) + '원</b></div>' +
         '<label class="budtarget"><span>목표 실행률 (%)</span><input type="text" inputmode="decimal" autocomplete="off" id="budRate" data-field="budRate" value="' + (bs0.contract ? Math.round(bs0.rate * 10) / 10 : 0) + '" aria-label="목표 실행률 %"></label>' +
         '<div class="budpresets">' + [80, 85, 90, 93].map(function(pr){ return '<button type="button" class="btn sm" data-act="budPreset" data-v="' + pr + '" aria-pressed="' + (bs0.contract > 0 && Math.abs(bs0.rate - pr) < 0.05) + '">' + pr + '%</button>'; }).join('') + '</div></div>' +
@@ -2860,14 +2817,10 @@ function renderModal(){
       '<div class="budmain"><div class="budhead"><span>항목</span><span>도급 대비 %</span><span>금액 (원)</span></div>' +
         '<div class="budrows">' + rowsB + '</div>' +
         '<div class="budsum" id="budSum">' + budSumCellsHTML(bs0) + '</div></div>' +
-      '<div class="mlbl">② 주요 품목 실행단가 (원) — 영수증·거래명세서 <b>단가 초과 경보</b> 기준</div>' +
-      '<div class="budgrid">' + Object.keys(store.unitBudget || {}).map(function(uid2){ var u = store.unitBudget[uid2];
-        return '<label><span>' + esc(u.name) + ' <span class="ksub">(' + esc(u.unit) + ')</span></span><input type="number" inputmode="numeric" step="1000" min="0" data-field="u_' + uid2 + '" id="ubud_' + uid2 + '" value="' + (Number(String(m.unit[uid2] == null ? '' : m.unit[uid2]).replace(/[^\d]/g, '')) || 0) + '"></label>';
-      }).join('') + '</div>' +
-      '<div class="mlbl">③ 샘플 내역서(CSV) 불러오기</div>' +
+      '<div class="mlbl">② 샘플 내역서(CSV) 불러오기</div>' +
       '<textarea class="budcsv" id="budCsv" data-field="csv" aria-label="내역서 CSV">' + esc(m.csv || '') + '</textarea>' +
-      '<div class="row"><button type="button" class="btn sm" data-act="budSample" id="btn-bud-sample">샘플 내역서(CSV) 채우기</button><button type="button" class="btn sm" data-act="budApply" id="btn-bud-apply">내역서 반영</button><span class="ksub">예산 → ① / 단가 → ②에 반영됩니다</span></div>' +
-      '<div class="note or">저장하면 <b>실행예산 대비표</b>와 <b>영수증·거래명세서 단가 초과 경보</b> 기준이 즉시 바뀝니다.</div>',
+      '<div class="row"><button type="button" class="btn sm" data-act="budSample" id="btn-bud-sample">샘플 내역서(CSV) 채우기</button><button type="button" class="btn sm" data-act="budApply" id="btn-bud-apply">내역서 반영</button><span class="ksub">내역서의 예산 행이 ① 항목별 금액에 반영됩니다</span></div>' +
+      '<div class="note or">저장하면 <b>실행예산 대비표</b>와 <b>예상 이익·이익률</b>이 즉시 바뀝니다.</div>',
       '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="saveBudget" id="btn-save-budget">실행예산 저장</button>');
   } else if (m.type === 'expAdjust'){
     var eax = store.expenses[m.id];
@@ -2886,6 +2839,25 @@ function renderModal(){
       '<div class="mfield"><div class="mlbl">수정 요청 사유</div><input class="minp" type="text" id="erMemo" value="' + esc(m.memo || '') + '" data-field="memo" placeholder="예: 영수증 금액과 사용처가 달라 확인이 필요합니다"></div>' +
       '<div class="note or">반려(불인정)가 아니라 <b>현장에서 다시 올려 달라는 수정 요청</b>입니다.</div>',
       '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="saveExpReject" id="btn-save-exp-reject">수정 요청 보내기</button>');
+    }
+  } else if (m.type === 'receiptAdjust'){
+    var rac = store.receipts[m.id];
+    if (!rac){ html = ''; } else {
+    var rlbl = rac.label || (rac.kind === 'sub' ? '외주비' : '자재비');
+    html = modalShell(esc(rac.supplier) + ' 금액 조정 · 사유 메모 후 승인', (rac.kind === 'sub' ? '외주계약서' : '거래명세서') + ' · ' + esc(rac.docNo || '') + ' · ' + dlabel(rac.date),
+      '<div class="mbase">공급가액 <b>' + won(rac.total) + '원</b> · 합계 <b>' + won(rac.grand) + '원</b><span class="ksub">' + esc(rlbl) + ' 반영 · 품목 ' + ((rac.items || []).length) + '건</span></div>' +
+      '<div class="mgrid"><label>정산 인정 금액 (원, 공급가액 기준)<input class="minp" type="number" id="raAmt" inputmode="numeric" step="10000" min="0" value="' + (+m.amount || 0) + '" data-field="amount"></label><label>공급가액<input class="minp" type="text" value="' + won(rac.total) + '원" disabled></label></div>' +
+      '<div class="mfield"><div class="mlbl">조정 · 승인 사유 메모</div><input class="minp" type="text" id="raMemo" value="' + esc(m.memo || '') + '" data-field="memo" placeholder="예: 반납 품목 차감 · 일부 수량 미납 확인"></div>' +
+      '<div class="note or">저장하면 <b>조정 승인</b>으로 처리되고 입력한 인정 금액·사유 메모가 완료 내역에 남습니다. 실행예산 <b>' + esc(rlbl) + '</b> 집행에는 인정 금액(공급가액)이 반영됩니다.</div>',
+      '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="saveReceiptAdjust" id="btn-save-receipt-adjust">금액 조정 · 사유 메모로 승인</button>');
+    }
+  } else if (m.type === 'receiptReject'){
+    var rrc = store.receipts[m.id];
+    if (!rrc){ html = ''; } else {
+    html = modalShell('거래명세서 수정 요청', esc(rrc.supplier) + ' · ' + won(rrc.total) + '원(공급가액) · ' + dlabel(rrc.date),
+      '<div class="mfield"><div class="mlbl">수정 요청 사유</div><input class="minp" type="text" id="rrMemo" value="' + esc(m.memo || '') + '" data-field="memo" placeholder="예: 품목·수량이 실제 납품과 달라 거래명세서를 다시 올려 주세요"></div>' +
+      '<div class="note or">반려(불인정)가 아니라 <b>명세서를 수정해 다시 올려 달라는 수정 요청</b>입니다. 실행예산 반영이 취소됩니다.</div>',
+      '<button type="button" class="btn" data-act="closeModal">취소</button><button type="button" class="btn pri" data-act="saveReceiptReject" id="btn-save-receipt-reject">수정 요청 보내기</button>');
     }
   } else if (m.type === 'claimReview'){
     var kr = store.subk[m.kid], kc = ((kr && kr.claims) || []).filter(function(x){ return x.no === m.no; })[0];
@@ -3209,15 +3181,14 @@ ACT.reflect = function(){
   if (reflectedSample(s.id)) return;
   var rec;
   if (s.type === 'contract'){
-    rec = { id: uid('rc'), site: S.site, date: TODAY, kind: 'sub', label: s.add.label, sampleId: s.id, supplier: s.supplier, docNo: s.docNo, total: s.amount, vat: Math.round(s.amount * 0.1), grand: Math.round(s.amount * 1.1), over: s.amount > s.budget, overN: s.amount > s.budget ? 1 : 0, overSum: Math.max(0, s.amount - s.budget), items: [], status: 'pending', by: who() };
+    rec = { id: uid('rc'), site: S.site, date: TODAY, kind: 'sub', label: s.add.label, sampleId: s.id, supplier: s.supplier, docNo: s.docNo, total: s.amount, vat: Math.round(s.amount * 0.1), grand: Math.round(s.amount * 1.1), items: [], status: 'pending', by: who() };
   } else {
     var total = s.items.reduce(function(a, it){ return a + it.qty * it.price; }, 0);
-    var items = s.items.map(function(it){ return { name: it.name, spec: it.spec, qty: it.qty, unit: it.unit, price: it.price, budget: budgetOf(it) }; });
-    rec = { id: uid('rc'), site: S.site, date: TODAY, kind: s.add.kind, label: s.add.label, sampleId: s.id, supplier: s.supplier, docNo: s.docNo, total: total, vat: Math.round(total * 0.1), grand: Math.round(total * 1.1), over: false, overN: 0, overSum: 0, items: items, status: 'pending', by: who() };
-    var cc = receiptCompare(rec); rec.over = cc.over; rec.overN = cc.overN; rec.overSum = cc.overSum;
+    var items = s.items.map(function(it){ return { name: it.name, spec: it.spec, qty: it.qty, unit: it.unit, price: it.price }; });
+    rec = { id: uid('rc'), site: S.site, date: TODAY, kind: s.add.kind, label: s.add.label, sampleId: s.id, supplier: s.supplier, docNo: s.docNo, total: total, vat: Math.round(total * 0.1), grand: Math.round(total * 1.1), items: items, status: 'pending', by: who() };
   }
   store.receipts[rec.id] = rec; save(); render();
-  toast(rec.over ? '실행예산 단가 초과 — 반영 요청을 올렸습니다 (대표 최종 결재 대상).' : '실행예산에 반영하고 본사 승인 요청을 올렸습니다.', 'ok');
+  toast('실행예산에 반영하고 본사 승인 요청을 올렸습니다.', 'ok');
 };
 ACT.addExpense = function(){
   if (S.role !== '소장') return;
@@ -3449,16 +3420,15 @@ ACT.doRejectClaim = function(){
 /* --- 실행예산 편성·수정 / 원도급계약서 자동 세팅 --- */
 ACT.openBudget = function(){
   if (!canPlan()){ toast('실행예산 편성은 본사·대표 권한입니다.', 'bad'); return; }
-  var site = curSite(), budget = {}, unit = {};
+  var site = curSite(), budget = {};
   ['labor', 'mat', 'equip', 'exp', 'sub'].forEach(function(k){ budget[k] = (site.budget[k] || {}).budget || 0; });
-  Object.keys(store.unitBudget || {}).forEach(function(kid){ unit[kid] = store.unitBudget[kid].price; });
-  S.modal = { type: 'budgetEdit', budget: budget, unit: unit, csv: '' };
+  S.modal = { type: 'budgetEdit', budget: budget, csv: '' };
   renderModal();
 };
 ACT.budSample = function(){
   var m = S.modal; if (!m || m.type !== 'budgetEdit') return;
   m.csv = budgetSampleCSV(); var r = applyBudgetCsv(m);
-  renderModal(); toast('샘플 내역서를 불러왔습니다 — 예산 ' + r.b + '건 · 단가 ' + r.u + '건 반영. [실행예산 저장]을 누르세요.', 'ok');
+  renderModal(); toast('샘플 내역서를 불러왔습니다 — 예산 ' + r.b + '건 반영. [실행예산 저장]을 누르세요.', 'ok');
 };
 ACT.budPreset = function(el){
   var m = S.modal; if (!m || m.type !== 'budgetEdit') return;
@@ -3467,14 +3437,13 @@ ACT.budPreset = function(el){
 ACT.budApply = function(){
   var m = S.modal; if (!m || m.type !== 'budgetEdit') return;
   var r = applyBudgetCsv(m); renderModal();
-  toast('내역서 반영 — 예산 ' + r.b + '건 · 단가 ' + r.u + '건.', r.b || r.u ? 'ok' : 'bad');
+  toast('내역서 반영 — 예산 ' + r.b + '건.', r.b ? 'ok' : 'bad');
 };
 ACT.saveBudget = function(){
   var m = S.modal; if (!m || m.type !== 'budgetEdit') return;
   var site = curSite();
   ['labor', 'mat', 'equip', 'exp', 'sub'].forEach(function(k){ site.budget[k] = site.budget[k] || { budget: 0, base: 0 }; site.budget[k].budget = Math.round(Number(String(m.budget[k]).replace(/[^\d]/g, '')) || 0); });
-  Object.keys(store.unitBudget || {}).forEach(function(kid){ var v = Math.round(Number(String(m.unit[kid]).replace(/[^\d]/g, '')) || 0); if (v > 0) store.unitBudget[kid].price = v; });
-  S.modal = null; save(); render(); toast('실행예산 · 품목 단가를 저장했습니다 — 대비표와 단가 초과 경보에 즉시 반영됩니다.', 'ok');
+  S.modal = null; save(); render(); toast('실행예산을 저장했습니다 — 대비표와 예상 이익·이익률에 즉시 반영됩니다.', 'ok');
 };
 ACT.openPrime = function(){
   if (!canPlan()){ toast('현장·원도급계약 등록은 본사·대표 권한입니다.', 'bad'); return; }
@@ -3487,7 +3456,7 @@ ACT.savePrime = function(){
   store.sites[id] = { name: p.name, owner: p.owner, amount: pl.amt, start: p.start, end: p.end, addr: p.addr, managers: [S.mgr || Object.keys(store.managers)[0]], progress: 0, prevProgress: 0, equipList: [], safetyBudget: pl.safety,
     budget: { labor: { budget: pl.budget.labor, base: 0 }, mat: { budget: pl.budget.mat, base: 0 }, equip: { budget: pl.budget.equip, base: 0 }, exp: { budget: pl.budget.exp, base: 0 }, sub: { budget: pl.budget.sub, base: 0 } },
     keyDates: pl.keys, primeContract: { doc: p.doc, name: p.name, owner: p.owner, amount: pl.amt, contractDate: p.contractDate, start: p.start, end: p.end, addr: p.addr, method: p.method, registeredAt: TODAY } };
-  S.modal = null; S.site = id; S.tab = 'contracts'; S.contractsSheet = 'site'; save(); render(); scrollTop();
+  S.modal = null; S.site = id; S.tab = tabExists('contracts') ? 'contracts' : 'money'; S.contractsSheet = 'site'; save(); render(); scrollTop();
   toast('원도급계약서 등록 — 현장·법정기한·안전관리비·실행예산 자동 세팅 완료', 'ok');
 };
 
@@ -3634,10 +3603,46 @@ ACT.saveExpReject = function(){
 };
 ACT.confirmExp = function(el){ ACT.settleExp(el); };
 ACT.rejectExp = function(el){ var x = store.expenses[el.dataset.id]; if (!x) return; x.status = 'rejected'; x.checkedBy = who(); x.checkedAt = TODAY; save(); render(); toast('수정 요청을 보냈습니다.', 'ok'); };
-ACT.approveReceipt = function(el){ var r = store.receipts[el.dataset.id]; if (!r) return; r.status = 'approved'; save(); render(); toast('영수증 반영을 승인했습니다.', 'ok'); };
+ACT.approveReceipt = function(el){ ACT.settleReceipt(el); };
+ACT.settleReceipt = function(el){
+  if (S.role === '소장') return;
+  var r = store.receipts[el.dataset.id]; if (!r) return;
+  r.status = 'approved'; r.settleAmt = +r.total || 0; r.checkedBy = who(); r.checkedAt = TODAY;
+  var lbl = r.label || (r.kind === 'sub' ? '외주비' : '자재비');
+  save(); render(); toast('정산 승인 — ' + won(r.settleAmt) + '원을 ' + lbl + '에 반영했습니다.', 'ok');
+};
+ACT.openReceiptAdjust = function(el){
+  if (S.role === '소장') return;
+  var r = store.receipts[el.dataset.id]; if (!r) return;
+  S.modal = { type: 'receiptAdjust', id: r.id, amount: +r.total || 0, memo: r.settleMemo || '' };
+  renderModal();
+};
+ACT.saveReceiptAdjust = function(){
+  var m = S.modal; if (!m || m.type !== 'receiptAdjust') return;
+  var r = store.receipts[m.id]; if (!r) return;
+  var amt = Math.round(Number(String(m.amount).replace(/[^\d]/g, '')) || 0);
+  if (!(amt > 0)){ toast('정산 인정 금액을 입력해 주세요.', 'bad'); return; }
+  if (amt > (+r.total || 0)){ toast('정산 인정 금액은 공급가액(' + won(r.total) + '원) 이하로 입력해 주세요.', 'bad'); return; }
+  var memo = String(m.memo || '').trim();
+  if (!memo){ toast('조정 · 승인 사유 메모를 입력해 주세요.', 'bad'); return; }
+  r.status = 'approved'; r.settleAmt = amt; r.settleMemo = memo; r.checkedBy = who(); r.checkedAt = TODAY;
+  S.modal = null; save(); render(); toast('정산 승인 — ' + won(amt) + '원 인정 · 사유 메모를 남겼습니다.', 'ok');
+};
+ACT.openReceiptReject = function(el){
+  if (S.role === '소장') return;
+  var r = store.receipts[el.dataset.id]; if (!r) return;
+  S.modal = { type: 'receiptReject', id: r.id, memo: '' };
+  renderModal();
+};
+ACT.saveReceiptReject = function(){
+  var m = S.modal; if (!m || m.type !== 'receiptReject') return;
+  var r = store.receipts[m.id]; if (!r) return;
+  r.status = 'rejected'; r.reqMemo = String(m.memo || '').trim() || '거래명세서 확인 후 다시 올려 주세요.'; r.checkedBy = who(); r.checkedAt = TODAY;
+  S.modal = null; save(); render(); toast('수정 요청을 보냈습니다 — 현장에서 다시 올려 주세요.', 'ok');
+};
 ACT.rejectReceipt = function(el){
   var r = store.receipts[el.dataset.id]; if (!r) return;
-  r.status = 'rejected'; save(); render(); toast('영수증 반영을 반려했습니다 — 실행예산 반영이 취소됩니다.', 'ok');
+  r.status = 'rejected'; r.checkedBy = who(); r.checkedAt = TODAY; save(); render(); toast('수정 요청을 보냈습니다 — 현장에서 다시 올려 주세요.', 'ok');
 };
 
 /* --- 필드 입력 --- */
@@ -3661,9 +3666,6 @@ function onField(el){
     if (f === 'qty'){ m.qty = Number(String(el.value).replace(/[^\d.]/g, '')) || 1; return; }
     if (m.type === 'budgetEdit' && (f.indexOf('b_') === 0 || f.indexOf('p_') === 0 || f === 'budRate')){ budField(m, f, el); return; }
     m[f] = el.value;
-    if (m.type === 'budgetEdit'){
-      if (f.indexOf('u_') === 0){ m.unit[f.slice(2)] = el.value; return; }
-    }
     if (m.type === 'claimDecision' && f === 'amount'){ var kd2 = store.subk[m.kid], cd2 = ((kd2 && kd2.claims) || []).filter(function(x){ return x.no === m.no; })[0]; var dEl = $('cdDiff'); if (dEl && cd2){ var dfv = (Math.round(Number(String(m.amount).replace(/[^\d]/g, '')) || 0)) - (+cd2.reviewAmt || +cd2.req); dEl.value = (dfv > 0 ? '+' : '') + won(dfv) + '원'; } }
     if (m.type === 'wage') refreshWageModal();
     if (m.type === 'extra' && (f === 'wage')){ var n = $('mMinwage-x'); if (n){ var ok = (+m.wage || 0) >= MIN_WAGE.daily8; n.className = 'note ' + (ok ? 'ok' : 'bad'); n.innerHTML = minWageNote(m.wage); } }
