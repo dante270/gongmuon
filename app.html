@@ -3297,7 +3297,7 @@ function markDist(wid, method){
   save();
   var el = $('distStatus'); if (el) el.innerHTML = distStatusHTML(wid);
 }
-function showCopyFallback(txt){
+function showCopyFallback(txt, wid){
   var sec = $('distsec');
   if (!sec){ toast('복사가 막혔습니다.', 'bad'); return; }
   var box = $('distCopyBox');
@@ -3305,6 +3305,7 @@ function showCopyFallback(txt){
   box.innerHTML = '<textarea id="distCopyText" class="dist-ta" rows="8" readonly aria-label="배포 문구"></textarea>';
   var ta = $('distCopyText'); ta.value = txt;
   try { ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); } catch (e) {}
+  markDist(wid, '문구 복사(수동 선택)');
   toast('복사가 막혀 문구를 선택해 두었습니다 — 길게 눌러 복사하세요.', 'bad');
 }
 /* ---------- Canvas 서명 패드 (포인터 이벤트: 마우스 + 터치) ---------- */
@@ -5334,7 +5335,7 @@ ACT.sigSave = function(){
 };
 function copyDistText(txt, wid, okMsg){
   var done = function(ok){
-    if (!ok){ showCopyFallback(txt); return; }
+    if (!ok){ showCopyFallback(txt, wid); return; }
     markDist(wid, '문구 복사');
     toast(okMsg || '복사됨 — 카카오톡·문자 앱에 붙여 넣으세요.', 'ok');
   };
