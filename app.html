@@ -1550,9 +1550,10 @@ var ROLE_TABS = {
     ['money', '원가·기성', '원가', IC.money]
   ],
   '본사': [
+    /* v4.15: 확인·마감을 본사 첫 번째 탭으로 이동 */
+    ['confirm', '확인·마감', '확인', IC.check],
     ['contracts', '계약', '계약', IC.docs],
     ['docs', '서류', '서류', IC.docs],
-    ['confirm', '확인·마감', '확인', IC.check],
     ['daily', '현장일보', '일보', IC.daily],
     ['receipt', '경비·영수증', '영수증', IC.auto],
     ['safety', '안전관리비', '안전비', IC.safety],
@@ -4954,7 +4955,7 @@ ACT.execMode = function(el){
   if ((S.viewAs || '') === as) return;
   S.viewAs = as; S.modal = null; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; S.dailyError = ''; resetDbSearch();
   clearScanTimers(); S.receipt = { sampleId: null, scanning: false, result: false, uploaded: null, fileName: '' };
-  if (as === '본사'){ S.tab = 'contracts'; }
+  if (as === '본사'){ S.tab = 'confirm'; }   /* v4.15: 본사 첫 탭(확인·마감)으로 진입 */
   else if (as === '소장'){ S.tab = 'daily'; S.mgr = mgrOfSite(S.site) || Object.keys(store.managers)[0] || S.mgr; S.site = siteOfMgr(S.mgr) || S.site; }
   else { S.tab = 'brief'; }
   render(); scrollTop();
