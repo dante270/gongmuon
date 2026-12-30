@@ -303,6 +303,31 @@ body.modal-open{overflow:hidden}
 .mcalc{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
 /* ===== 근로자 등록 · 건설일용근로자 표준근로계약서 폼 (v4.10) ===== */
 .modal.wide{width:min(820px,100%)}
+/* ===== v4.11: 스마트폰 전자 서명·날인(Canvas 패드) · 배포(카카오톡·문자·공유) ===== */
+.sigstatus{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sigsec,.distsec{border:1px solid var(--line);border-radius:14px;padding:12px;background:#F8FAFC;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sigsec-h,.distsec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.sigsec-h b,.distsec-h b{font-size:14.5px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.sigsec-h span,.distsec-h span{font-size:11.5px;color:var(--sub);font-weight:600;flex:1 1 100%;line-height:1.45}
+.sigpads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sigpad-wrap{background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.sigpad-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;line-height:1.3}
+.sigpad-l b{font-size:13px;color:var(--ink);font-weight:800}
+.sigpad-l span{font-size:11px;color:var(--sub);font-weight:600}
+.sigpad{display:block;width:100%;height:118px;border:1.5px dashed #98A2B3;border-radius:10px;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.sigpad.has-ink{border-style:solid;border-color:var(--or);background:var(--warm)}
+.sigpad-btns{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sigview{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;vertical-align:middle;margin-left:4px}
+.sigview img{display:block;max-width:148px;max-height:52px;height:auto;border-bottom:1px solid #98A2B3}
+.sigview-at{font-size:10.5px;color:#475467;white-space:nowrap}
+.sigat{margin-top:2px;font-size:10.5px;white-space:nowrap}
+.distbtns{display:flex;flex-wrap:wrap;gap:8px}
+.distbtns .btn{flex:1 1 150px}
+.diststat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.distfallback{display:flex;flex-direction:column;gap:4px}
+.dist-ta{width:100%;font-size:12.5px;line-height:1.5;border:1px solid var(--line2);border-radius:10px;padding:8px;background:#fff;color:var(--ink);font-family:inherit}
+@media(max-width:640px){.sigpads{grid-template-columns:1fr}}
+@media print{.sigstatus,.sigsec,.distsec{display:none!important}}
 .cform{display:flex;flex-direction:column;gap:14px;min-width:0}
 .csec{border:1px solid var(--line);border-radius:14px;padding:12px 12px 13px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#fff}
 .csec-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
@@ -1439,7 +1464,7 @@ function makeSeed(){
   };
 
   return { __seed: SEED_VER, today: TODAY, company: Object.assign({}, DEFAULT_COMPANY), managers: managers, sites: sites, workers: workers, equip: equip, rentals: rentals, att: att,
-    expenses: expenses, safety: safety, subk: subk, sign: sign, chg: chg, receipts: receipts, drafts: {} };
+    expenses: expenses, safety: safety, subk: subk, sign: sign, chg: chg, receipts: receipts, drafts: {}, sig: {}, dist: {} };
 }
 
 /* ---------- 저장소 (localStorage) ---------- */
@@ -1452,6 +1477,8 @@ if (!store) { store = makeSeed(); save(); }
 /* 기존 localStorage 시연 데이터 호환 — 사업주 정보·근로자 예시 주소 보강 */
 if (store){
   if (!store.company) store.company = Object.assign({}, DEFAULT_COMPANY);
+  if (!store.sig) store.sig = {};    /* v4.11 전자 서명·날인 이미지(dataURL)·일시 */
+  if (!store.dist) store.dist = {};  /* v4.11 배포(카톡·문자·공유) 이력 */
   Object.keys(store.workers || {}).forEach(function(id){ var w0 = store.workers[id]; if (w0 && w0.addr == null) w0.addr = WORKER_ADDR[w0.name] || ''; });
 }
 function save(){
@@ -1533,7 +1560,8 @@ var WRITE_ACTS = {
   confirmAtt:1, returnAtt:1, doReturnAtt:1, settleExp:1, openExpAdjust:1, saveExpAdjust:1,
   openExpReject:1, saveExpReject:1, confirmExp:1, rejectExp:1, approveReceipt:1,
   settleReceipt:1, openReceiptAdjust:1, saveReceiptAdjust:1, openReceiptReject:1,
-  saveReceiptReject:1, rejectReceipt:1
+  saveReceiptReject:1, rejectReceipt:1,
+  sigSave:1, sigClear:1, distCopy:1, distSms:1, distShare:1
 };
 /* 보기 전용에서도 켜 둬도 되는 조회용 필터 입력칸 */
 var VIEW_ONLY_FIELDS = { expfMonth:1, expfPay:1, expfAcct:1, expfQ:1, lgSite:1, lgFrom:1, lgTo:1, lbSite:1, lbMonth:1 };
@@ -3173,6 +3201,191 @@ function onRegWorkerField(m, f, el){
   }
   if (f === 'workStart' || f === 'workEnd' || f === 'breakStart' || f === 'breakEnd'){ refreshRegwHours(m); refreshRegwPay(m); }
 }
+/* ============================================================
+   v4.11 — 스마트폰 전자 서명·날인(Canvas 서명 패드) · 배포(카카오톡·문자·공유)
+   · 서명 이미지(dataURL)·일시, 배포 이력은 시연 데이터(localStorage)에만 저장한다.
+   · 대표 보기 전용(viewOnly)에서는 패드·저장·배포 버튼을 만들지 않고 열람만 한다.
+   ============================================================ */
+function sigStore(){ if (!store.sig) store.sig = {}; return store.sig; }
+function distStore(){ if (!store.dist) store.dist = {}; return store.dist; }
+function nowStamp(){
+  var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function sigOf(wid){ return (store.sig && store.sig[wid]) || null; }
+function sigAt(wid){ var s = sigOf(wid); return (s && s.at) || ''; }
+function sigCellHTML(wid, who, label){
+  var s = sigOf(wid), part = s && s[who];
+  if (!part || !part.img) return '';
+  return '<div class="sigview"><img src="' + part.img + '" alt="' + esc(label) + ' 서명 이미지"><span class="sigview-at">서명·날인 ' + esc(part.at || s.at || '') + '</span></div>';
+}
+function sigStatusHTML(w){
+  var wid = w.id, s = sigOf(wid), signed = !!(store.sign && store.sign[wid]);
+  if (signed){
+    var parts = [];
+    if (s && s.owner && s.owner.img) parts.push('사업주(갑)');
+    if (s && s.worker && s.worker.img) parts.push('근로자(을)');
+    return '<span class="chip ok" id="sigStatusChip">서명·날인 완료</span><span class="ksub" id="sigStatusAt">' + (sigAt(wid) ? esc(sigAt(wid)) + ' 저장' + (parts.length ? ' · ' + parts.join(' · ') + ' 서명 이미지' : '') : '서명 일시 미기록 (기존 시연 데이터)' + (viewOnly() ? '' : ' — 서명 패드에서 다시 서명하면 일시·서명 이미지가 기록됩니다')) + '</span>';
+  }
+  return '<span class="chip warn" id="sigStatusChip">미서명</span><span class="ksub" id="sigStatusAt">' + (viewOnly() ? '아직 서명·날인이 저장되지 않았습니다.' : '아래 서명 패드에서 사업주(갑)·근로자(을) 서명·날인을 받아 [서명·날인 저장]을 누르세요.') + '</span>';
+}
+function sigPadsHTML(w){
+  var wid = w.id, co = companyInfo(), s = sigOf(wid) || {};
+  function pad(who, label, sub){
+    var has = !!(s[who] && s[who].img);
+    return '<div class="sigpad-wrap"><div class="sigpad-l"><b>' + label + '</b><span>' + esc(sub) + '</span></div>' +
+      '<canvas class="sigpad" id="sigPad-' + who + '" data-sig="' + who + '" aria-label="' + esc(label) + ' 서명 패드"></canvas>' +
+      '<div class="sigpad-btns"><button type="button" class="btn sm" data-act="sigClear" data-sig="' + who + '" id="btn-sig-clear-' + who + '">지우기</button>' +
+      '<span class="ksub" id="sigPadNote-' + who + '">' + (has ? '저장된 서명 불러옴 · 다시 그리면 덮어씁니다' : '손가락 또는 마우스로 서명') + '</span></div></div>';
+  }
+  return '<div class="sigsec noprint" id="sigsec">' +
+    '<div class="sigsec-h"><b>스마트폰 전자 서명·날인</b><span>계약서 서명란에 사업주(갑)·근로자(을)가 직접 서명합니다. 터치 또는 마우스로 이름을 쓰고 [서명·날인 저장]을 누르세요. (시연 데이터 · 이 브라우저에만 저장)</span></div>' +
+    '<div class="sigpads">' + pad('owner', '사업주 (갑)', co.name + ' 대표 ' + co.ceo) + pad('worker', '근로자 (을)', w.name) + '</div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn pri" data-act="sigSave" id="btn-sig-save">서명·날인 저장</button><span class="ksub" id="sigSaveNote">저장하면 계약서 서명란에 서명 이미지가 들어가고 상태가 「서명·날인 완료」로 바뀝니다.</span></div>' +
+    '</div>';
+}
+function distText(w, site){
+  var c = contractOf(w, site), h = contractHours(c), dh = h.work || 8;
+  var signed = !!(store.sign && store.sign[w.id]);
+  var L = [];
+  L.push('[공무온] 근로계약 체결 안내');
+  L.push('회사: ' + companyInfo().name);
+  L.push('현장: ' + ((site && site.name) || ''));
+  L.push('근로자: ' + w.name + ' (' + w.job + ')');
+  L.push('계약기간: ' + (c.startDate || TODAY) + ' ~ ' + (c.endDate || '공사 종료 시까지'));
+  L.push('소정근로시간: 1일 ' + fH(dh) + '시간 (' + c.workStart + '~' + c.workEnd + ', 휴게 ' + c.breakStart + '~' + c.breakEnd + ')');
+  L.push('일당: ' + won(w.wage) + '원');
+  L.push('서명·날인: ' + (signed ? ('완료' + (sigAt(w.id) ? ' (' + sigAt(w.id) + ')' : '')) : '미완료'));
+  L.push('근로계약서 사본 1부는 근로기준법 제17조 제2항에 따라 교부합니다.');
+  return L.join('\n');
+}
+function distStatusHTML(wid){
+  var d = distStore()[wid];
+  if (!d || !d.at) return '<span class="ksub" id="distHist">아직 배포한 기록이 없습니다 — 버튼을 누르면 일시와 방식이 여기에 남습니다.</span>';
+  var h = (d.hist || []).slice(-5).reverse().map(function(x){ return esc(x.method) + ' · ' + esc(x.at); }).join(' / ');
+  return '<span class="chip ok" id="distChip">배포 기록</span><span class="ksub" id="distHist">최근: ' + esc(d.method) + ' · ' + esc(d.at) + (h ? ' · 이력: ' + h : '') + '</span>';
+}
+function distHTML(w, site){
+  var tel = String(w.phone || '').replace(/[^\d+]/g, '');
+  var smsBtn = tel
+    ? '<a class="btn sm" data-act="distSms" id="btn-dist-sms" href="' + esc(smsHref(w, site)) + '">문자 보내기</a>'
+    : '<button type="button" class="btn sm" data-act="distSms" id="btn-dist-sms">문자 보내기</button>';
+  return '<div class="distsec noprint" id="distsec">' +
+    '<div class="distsec-h"><b>배포 (카카오톡 · 문자 · 공유)</b><span>배포 문구에는 회사명·현장명·성명·직종·계약기간·소정근로시간·일당·서명 상태만 담습니다. 생년월일·주민번호·상세주소·계좌번호는 넣지 않습니다.</span></div>' +
+    '<div class="distbtns">' +
+      '<button type="button" class="btn sm" data-act="distCopy" id="btn-dist-copy">카톡·문자 문구 복사</button>' +
+      smsBtn +
+      '<button type="button" class="btn sm" data-act="distShare" id="btn-dist-share">공유하기</button>' +
+    '</div>' +
+    '<div class="diststat" id="distStatus">' + distStatusHTML(w.id) + '</div>' +
+    '</div>';
+}
+function smsHref(w, site){
+  var tel = String(w.phone || '').replace(/[^\d+]/g, '');
+  if (!tel) return 'sms:';
+  return 'sms:' + tel + '?body=' + encodeURIComponent(distText(w, site));
+}
+function sigAreaHTML(w, site){ return viewOnly() ? '' : (sigPadsHTML(w) + distHTML(w, site)); }
+function markDist(wid, method){
+  if (viewOnly()) return;
+  var d = distStore(), rec = d[wid] || { hist: [] };
+  rec.hist = rec.hist || [];
+  rec.at = nowStamp(); rec.method = method;
+  rec.hist.push({ at: rec.at, method: method });
+  if (rec.hist.length > 10) rec.hist = rec.hist.slice(-10);
+  d[wid] = rec;
+  save();
+  var el = $('distStatus'); if (el) el.innerHTML = distStatusHTML(wid);
+}
+function showCopyFallback(txt){
+  var sec = $('distsec');
+  if (!sec){ toast('복사가 막혔습니다.', 'bad'); return; }
+  var box = $('distCopyBox');
+  if (!box){ box = document.createElement('div'); box.id = 'distCopyBox'; box.className = 'distfallback'; sec.appendChild(box); }
+  box.innerHTML = '<textarea id="distCopyText" class="dist-ta" rows="8" readonly aria-label="배포 문구"></textarea>';
+  var ta = $('distCopyText'); ta.value = txt;
+  try { ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); } catch (e) {}
+  toast('복사가 막혀 문구를 선택해 두었습니다 — 길게 눌러 복사하세요.', 'bad');
+}
+/* ---------- Canvas 서명 패드 (포인터 이벤트: 마우스 + 터치) ---------- */
+var SIGPADS = { owner: null, worker: null };
+function padInk(cv){
+  try {
+    var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    for (var i = 3; i < d.length; i += 4){ if (d[i] > 16) return true; }
+  } catch (e) { return true; }
+  return false;
+}
+function sigPadDataURL(cv){
+  try {
+    var w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    var minX = w, minY = h, maxX = -1, maxY = -1, x, y;
+    for (y = 0; y < h; y++){ for (x = 0; x < w; x++){ if (d[(y * w + x) * 4 + 3] > 16){ if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; } } }
+    if (maxX < 0) return null;
+    var pad = Math.round(Math.min(w, h) * 0.05);
+    minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad); maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+    var cw = maxX - minX + 1, ch = maxY - minY + 1, sc = Math.min(1, 360 / cw);
+    var out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(cw * sc)); out.height = Math.max(1, Math.round(ch * sc));
+    out.getContext('2d').drawImage(cv, minX, minY, cw, ch, 0, 0, out.width, out.height);
+    return out.toDataURL('image/png');
+  } catch (e) { return null; }
+}
+function initSigPads(){
+  SIGPADS.owner = null; SIGPADS.worker = null;
+  var m = S.modal; if (!m || m.type !== 'contractDoc' || viewOnly()) return;
+  ['owner', 'worker'].forEach(function(who){
+    var cv = $('sigPad-' + who); if (!cv) return;
+    var r = cv.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.max(1, Math.round(r.width * dpr));
+    cv.height = Math.max(1, Math.round(r.height * dpr));
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0B1220';
+    var rec = SIGPADS[who] = { cv: cv, ctx: ctx, dpr: dpr, dirty: false, w: r.width, h: r.height };
+    var wid = m.wid, s = sigOf(wid), part = s && s[who];
+    if (part && part.img){
+      var img = new Image();
+      img.onload = function(){
+        var cur = SIGPADS[who];
+        if (!cur || cur.cv !== cv || cur.dirty) return;
+        var ir = Math.min(r.width / img.width, r.height / img.height, 1);
+        var dw = img.width * ir, dh = img.height * ir;
+        ctx.drawImage(img, (r.width - dw) / 2, (r.height - dh) / 2, dw, dh);
+        cv.classList.add('has-ink');
+      };
+      img.src = part.img;
+    }
+    var drawing = false, last = null;
+    function pos(e){ var rr = cv.getBoundingClientRect(); return { x: e.clientX - rr.left, y: e.clientY - rr.top }; }
+    cv.addEventListener('pointerdown', function(e){
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      try { if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (err) {}
+      rec.dirty = true; drawing = true; last = pos(e);
+      cv.classList.add('has-ink');
+      rec.ctx.beginPath(); rec.ctx.moveTo(last.x, last.y); rec.ctx.lineTo(last.x + 0.01, last.y + 0.01); rec.ctx.stroke();
+      var n = $('sigPadNote-' + who); if (n) n.textContent = '서명 중…';
+    });
+    cv.addEventListener('pointermove', function(e){
+      if (!drawing) return;
+      e.preventDefault();
+      var p = pos(e);
+      rec.ctx.beginPath(); rec.ctx.moveTo(last.x, last.y); rec.ctx.lineTo(p.x, p.y); rec.ctx.stroke();
+      last = p;
+    });
+    function endPad(e){
+      if (!drawing) return; drawing = false;
+      try { if (cv.releasePointerCapture) cv.releasePointerCapture(e.pointerId); } catch (err) {}
+      var n = $('sigPadNote-' + who);
+      if (n) n.textContent = padInk(cv) ? '서명 입력됨 — [서명·날인 저장]을 누르세요' : '손가락 또는 마우스로 서명';
+    }
+    cv.addEventListener('pointerup', endPad);
+    cv.addEventListener('pointercancel', endPad);
+  });
+}
 function contractDocHTML(w, site, inModal){
   var co = companyInfo();
   site = site || store.sites[w.site] || curSite();
@@ -3185,7 +3398,7 @@ function contractDocHTML(w, site, inModal){
   var periodTxt = (c.startDate || TODAY) + ' ~ ' + (c.endDate ? c.endDate : '공사 종료 시까지') + (c.endDate ? ' (기간의 정함이 있는 근로계약 · 일 단위 갱신' + (site && site.end === c.endDate ? ' · 현장 준공일' : '') + ')' : ' (현장 공사 종료 시까지 · 일 단위 갱신)');
   var issuedTxt = c.issued ? ('교부 완료 (교부일 ' + (c.issuedDate || c.contractDate || TODAY) + ')') : '미교부 — 서명·교부 후 확인';
   var cdate = c.contractDate || TODAY;
-  return '<div id="doc-contract-wrap" style="margin-top:12px"><div class="doc" id="doc-contract"><h3>건설일용근로자 표준 근로계약서</h3><div class="dsub">근로기준법 제17조(근로조건의 명시) · ' + esc(co.name) + '</div>' +
+  return (inModal ? '<div class="sigstatus" id="sigStatus">' + sigStatusHTML(w) + '</div>' : '') + '<div id="doc-contract-wrap" style="margin-top:12px"><div class="doc" id="doc-contract"><h3>건설일용근로자 표준 근로계약서</h3><div class="dsub">근로기준법 제17조(근로조건의 명시) · ' + esc(co.name) + '</div>' +
     '<table>' +
     '<tr><th>사업주 상호</th><td>' + esc(co.name) + '</td><th>사업자등록번호</th><td>' + esc(co.bizNo) + '</td></tr>' +
     '<tr><th>사업주 대표자</th><td>' + esc(co.ceo) + ' (서명 또는 인)</td><th>사업주 연락처</th><td>' + esc(co.phone) + '</td></tr>' +
@@ -3209,7 +3422,7 @@ function contractDocHTML(w, site, inModal){
     '<tr><th>계약서 사본 교부</th><td colspan="3">사업주는 근로계약 체결과 동시에 본 계약서 사본 1부를 근로자의 교부 요구와 관계없이 근로자에게 교부함(근로기준법 제17조 제2항) · 교부 확인: ' + issuedTxt + ' · 근로자 서명 ____________</td></tr>' +
     '<tr><th>그 밖의 사항</th><td colspan="3">이 계약에 정함이 없는 사항은 근로기준법 등 근로관계법령에 따름 · 사업주와 근로자는 근로계약을 성실히 이행함</td></tr>' +
     '</table>' +
-    '<table style="margin-top:8px"><tr><th>사업주 (사용자)</th><td>' + esc(co.name) + ' 대표 ' + esc(co.ceo) + ' <b>(서명 또는 인)</b></td><th>근로자</th><td><b>' + esc(w.name) + ' (서명 또는 인)</b></td></tr>' +
+    '<table style="margin-top:8px"><tr><th>사업주 (사용자)</th><td>' + esc(co.name) + ' 대표 ' + esc(co.ceo) + ' <b>(서명 또는 인)</b>' + sigCellHTML(w.id, 'owner', '사업주') + '</td><th>근로자</th><td><b>' + esc(w.name) + ' (서명 또는 인)</b>' + sigCellHTML(w.id, 'worker', '근로자') + '</td></tr>' +
     '<tr><th>계약일</th><td>' + esc(cdate) + '</td><th>계약서 사본 교부 확인</th><td>' + issuedTxt + '</td></tr></table>' +
     '<p>위 근로조건을 확인하고 근로계약을 체결하며, 법에서 정한 근로계약서(근로기준법 제17조) 사본 1부를 교부받았습니다. · 근로자 (서명) ' + esc(w.name) + ' · 사업주 (서명 또는 인) ' + esc(co.name) + ' 대표 ' + esc(co.ceo) + '</p></div>' +
     (inModal ? '' : '<div class="row noprint" style="margin-top:10px"><button type="button" class="btn sm" data-act="printDoc" data-print-target="doc-contract-wrap">계약서 인쇄 / PDF 미리보기</button><span class="ksub">등록 → 근로계약서(근로기준법 제17조) 자동 연결 · 시연 예시</span></div>') + '</div>';
@@ -3629,7 +3842,7 @@ function laborSheetHTML(sid, site){
     var hourly = Math.round(w.wage / 8), okMin = w.wage >= MIN_WAGE.daily8;
     return '<tr><td><b>' + esc(w.name) + '</b>' + (w.foreign ? ' <span class="chip">외국인</span>' : '') + '</td><td>' + esc(w.job) + '</td><td>' + esc(w.payType) + (w.payType !== '직영' ? ' · ' + esc(w.org) : '') + '</td><td class="n">' + won(w.wage) + '</td>' +
       '<td><span class="chip ' + (okMin ? 'ok' : 'bad') + '">' + won(hourly) + '원/시' + (okMin ? '' : ' 미달') + '</span></td>' +
-      '<td>' + (store.sign[w.id] ? '<span class="chip ok">서명 완료</span>' : '<span class="chip warn">미서명</span>') + '</td>' +
+      '<td>' + (store.sign[w.id] ? '<span class="chip ok" data-sigchip="' + w.id + '">서명·날인 완료</span>' + (sigAt(w.id) ? '<div class="ksub sigat" data-sigat="' + w.id + '">' + esc(sigAt(w.id)) + '</div>' : '') : '<span class="chip warn">미서명</span>') + '</td>' +
       '<td><button type="button" class="btn sm" data-act="contractWorker" data-id="' + w.id + '" aria-label="' + esc(w.name) + ' 근로계약서 보기">계약서보기</button></td></tr>';
   }).join('');
   return '<section class="card regsec" id="reg-labor">' + secHead(1, '노무 등록 · 근로계약', '노무자를 등록하면 출역 명부에 바로 올라가고 월별 근로계약서(§17)·임금명세서(§48)로 이어집니다', '<span class="chip or">' + roster.length + '명 · 서명 ' + signed + '/' + roster.length + '</span>' + (canEdit ? '<button type="button" class="btn pri sm" data-act="openRegWorker" id="btn-add-worker">+ 근로자등록/계약</button>' : '')) +
@@ -4157,7 +4370,7 @@ function renderModal(){
     if (cdw){
       var cdsite = store.sites[m.sid] || curSite();
       html = modalShell('근로계약서 <span class="chip ok">근로기준법 제17조</span>', esc(cdw.name) + ' · ' + esc(cdw.job) + ' · ' + esc(cdsite.name),
-        '<div class="contract-modal">' + contractDocHTML(Object.assign({ id: m.wid }, cdw), cdsite, true) + '</div>',
+        '<div class="contract-modal">' + contractDocHTML(Object.assign({ id: m.wid }, cdw), cdsite, true) + sigAreaHTML(Object.assign({ id: m.wid }, cdw), cdsite) + '</div>',
         '<button type="button" class="btn" data-act="closeModal" id="btn-contract-close">닫기</button><button type="button" class="btn pri" data-act="printDoc" data-print-target="doc-contract-wrap" id="btn-contract-print">인쇄 / PDF</button>', 'wide');
     }
 
@@ -4420,6 +4633,7 @@ function renderModal(){
   }
   root.innerHTML = html;
   if (viewOnly()) viewOnlyClean(root);
+  initSigPads();   /* v4.11 전자 서명 패드 초기화(모달 contractDoc 한정) */
   document.body.classList.add('modal-open');
 }
 var WAGE_PRESETS = {
@@ -5077,6 +5291,91 @@ ACT.contractWorker = function(el){
   S.modal = { type: 'contractDoc', wid: id, sid: w.site || S.site }; renderModal();
 };
 ACT.toggleContract = function(){ S.contractOpen = !S.contractOpen; render(); };
+/* --- v4.11 전자 서명·날인 · 배포 --- */
+ACT.sigClear = function(el){
+  if (viewOnly()) return;
+  var who = (el && el.dataset) ? el.dataset.sig : '';
+  var cv = who ? $('sigPad-' + who) : null, rec = SIGPADS[who];
+  if (!cv || !rec) return;
+  rec.ctx.clearRect(0, 0, rec.w, rec.h);
+  rec.dirty = true;
+  cv.classList.remove('has-ink');
+  var n = $('sigPadNote-' + who); if (n) n.textContent = '지움 — 다시 서명하세요';
+  try { cv.focus(); } catch (e) {}
+};
+ACT.sigSave = function(){
+  if (viewOnly()) return;
+  var m = S.modal; if (!m || m.type !== 'contractDoc') return;
+  var wid = m.wid, w = store.workers[wid]; if (!w) return;
+  var sigs = sigStore(), cur = Object.assign({}, sigs[wid] || {});
+  var changed = 0, hasAny = false;
+  ['owner', 'worker'].forEach(function(who){
+    var cv = $('sigPad-' + who), rec = SIGPADS[who];
+    if (!cv || !rec || !rec.dirty) return;
+    var img = padInk(cv) ? sigPadDataURL(cv) : null;
+    if (img){ cur[who] = { img: img, at: nowStamp() }; changed++; }
+    else if (cur[who]){ delete cur[who]; changed++; }
+  });
+  ['owner', 'worker'].forEach(function(who){ if (cur[who] && cur[who].img) hasAny = true; });
+  if (!changed){
+    if (hasAny){ toast('새로 그린 서명이 없습니다 — 저장된 서명·날인을 그대로 유지합니다.', 'ok'); return; }
+    toast('서명 패드에 사업주(갑) 또는 근로자(을)의 서명을 먼저 그려 주세요.', 'bad'); return;
+  }
+  if (hasAny){
+    cur.at = nowStamp();
+    sigs[wid] = cur;
+    store.sign[wid] = 1;
+  } else {
+    delete sigs[wid];
+    store.sign[wid] = 0;
+  }
+  save(); render();   /* 목록 배지 내부(store.sign·sigAt)와 모달(서명 이미지·상태)을 함께 갱신 */
+  toast(hasAny ? '서명·날인 저장 완료 — 계약서 서명란에 서명 이미지가 표시되고 「서명·날인 완료」로 표시됩니다.' : '서명을 지웠습니다 — 상태가 「미서명」으로 바뀝니다.', hasAny ? 'ok' : undefined);
+};
+function copyDistText(txt, wid, okMsg){
+  var done = function(ok){
+    if (!ok){ showCopyFallback(txt); return; }
+    markDist(wid, '문구 복사');
+    toast(okMsg || '복사됨 — 카카오톡·문자 앱에 붙여 넣으세요.', 'ok');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); });
+  } else done(false);
+}
+ACT.distCopy = function(){
+  var m = S.modal; if (!m || m.type !== 'contractDoc') return;
+  var w = store.workers[m.wid]; if (!w) return;
+  var site = store.sites[m.sid] || curSite();
+  copyDistText(distText(w, site), m.wid, '');
+};
+/* [문자 보내기]는 <a href="sms:번호?body=..."> 앵커의 기본 동작으로 문자 앱을 연다(여기서는 이력·안내만) */
+ACT.distSms = function(){
+  if (viewOnly()) return;
+  var m = S.modal; if (!m || m.type !== 'contractDoc') return;
+  var w = store.workers[m.wid]; if (!w) return;
+  var tel = String(w.phone || '').replace(/[^\d+]/g, '');
+  if (!tel){ toast('근로자 연락처가 없어 문자 앱을 열 수 없습니다 — 근로자 정보에 연락처를 먼저 입력해 주세요.', 'bad'); return; }
+  markDist(m.wid, '문자 앱 열기');
+  toast('문자 앱 열림 — 문구가 채워진 채로 열립니다. 실제 전송은 문자 앱에서 확인하세요.', 'ok');
+};
+ACT.distShare = function(){
+  var m = S.modal; if (!m || m.type !== 'contractDoc') return;
+  var w = store.workers[m.wid]; if (!w) return;
+  var site = store.sites[m.sid] || curSite();
+  var txt = distText(w, site);
+  if (navigator.share){
+    navigator.share({ title: '근로계약 안내 · ' + w.name, text: txt }).then(function(){
+      markDist(m.wid, '공유 시트');
+      toast('공유 완료 — 실제 전달 여부는 공유한 앱에서 확인하세요.', 'ok');
+    }, function(err){
+      if (err && err.name === 'AbortError'){ toast('공유를 취소했습니다.', 'bad'); return; }
+      copyDistText(txt, m.wid, '공유 시트를 열지 못해 배포 문구를 복사했습니다.');
+    });
+  } else {
+    copyDistText(txt, m.wid, '이 브라우저는 공유 시트를 지원하지 않아 배포 문구를 복사했습니다 — 카카오톡·문자 앱에 붙여 넣으세요.');
+  }
+};
+
 ACT.leaseDoc = function(el){ S.leaseDoc = S.leaseDoc === el.dataset.id ? null : el.dataset.id; render(); };
 ACT.openRegWorker = function(){
   if (!canHq()){ toast('계약 등록·수정은 본사 권한입니다.', 'bad'); return; }
@@ -5466,7 +5765,7 @@ document.addEventListener('click', function(e){
   var act = t.dataset.act;
   /* 대표 · 보기 전용 — 쓰기 동작은 어떤 경로로든 실행하지 않는다 */
   if (viewOnly() && (WRITE_ACTS[act] || act === 'setSiteKind' || act === 'setSafetyManage' || act === 'setSitePhase')){ e.preventDefault(); toast('대표 · 보기 전용 화면입니다. 저장·확정·반려·지급·삭제는 할 수 없습니다.', 'bad'); return; }
-  if (ACT[act]){ if (!(act === 'modalBackdrop' && e.target !== t)) e.preventDefault(); ACT[act](t, e); }
+  if (ACT[act]){ if (!(act === 'modalBackdrop' && e.target !== t) && act !== 'distSms') e.preventDefault(); ACT[act](t, e); }
 });
 document.addEventListener('input', function(e){
   var el = e.target; if (el.dataset && el.dataset.field) onField(el);
