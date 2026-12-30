@@ -277,6 +277,8 @@ textarea.workline{min-height:104px;resize:vertical;line-height:1.55;font-family:
 .wgrp{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .wgrp input{flex:1 1 220px;min-height:46px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;font-size:15px;background:#fff}
 .submitbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 16px;box-shadow:var(--shadow)}
+.submitbar .btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:760px){.submitbar .btns{flex-direction:column;align-items:stretch}.submitbar .btns .btn{width:100%}}
 .sumbox{display:flex;flex-direction:column;line-height:1.35;gap:1px}
 .sumbox span{font-size:11.5px;color:var(--sub);font-weight:700}
 .sumbox b{font-size:15px;font-variant-numeric:tabular-nums}
@@ -1902,7 +1904,7 @@ function tabMenuItems(k){
     if (vRole() === '소장'){
       var draft = store.drafts[S.site]; var date = (draft && draft.date) || TODAY;
       var curAtt = store.att[attId(S.site, date)];
-      if (curAtt && (curAtt.status === 'entered' || curAtt.status === 'confirmed')){
+      if (!(draft && draft.editing) && curAtt && (curAtt.status === 'entered' || curAtt.status === 'confirmed' || curAtt.status === 'returned')){
         return [['sec-d-status', '오늘 일보 상태', 1], ['sec-d-result', '본사 확인 결과', 2]].map(jumpMenuItem);
       }
       return [['sec-d-photo', '오늘 현장 사진', 1], ['sec-d-roster', '출역 명부', 2], ['sec-d-work', '오늘 한 작업 · 제출', 3], ['sec-d-result', '본사 확인 결과', 4]].map(jumpMenuItem);
@@ -2456,6 +2458,22 @@ function dailyDoneHTML(sid, site){
     '<div class="pend-nums" style="margin-top:10px"><span>일보 <b>' + list.length + '일</b></span><span>연인원 <b>' + won(sums.people) + '명</b></span><span>노무비 누계 <b>' + won(sums.labor) + '원</b></span><span>장비 누계 <b>' + won(sums.eq) + '원</b></span></div></section>' +
     '<section class="card" id="sec-d-past">' + secHead(1, '과거 일보 열람 (읽기 전용)', '준공 전 제출된 일보 — 한 줄을 누르면 인원·장비·경비 상세', '<span class="ksub">' + list.length + '건</span>') + (rows || '<div class="empty">제출된 일보가 없습니다.</div>') + '</section>';
 }
+function attIsoTxt(iso){
+  if (!iso) return '';
+  var d = new Date(iso); if (isNaN(d.getTime())) return '';
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+/* v4.18: 일보 제출·수정 일시 요약 — '제출 12/31 09:12 · 수정 재제출 12/31 10:05 · 1회 수정' */
+function attStampTxt(a){
+  if (!a) return '';
+  var out = ['제출 ' + (attIsoTxt(a.at) || '—')];
+  if (a.editedAt){
+    out.push('수정 재제출 ' + (attIsoTxt(a.editedAt) || '—') + (a.editCount ? ' · ' + a.editCount + '회 수정' : ''));
+  } else if ((a.history || []).some(function(h){ return /재제출/.test(h.act || ''); })){
+    out.push('수정 재제출 이력 있음');
+  }
+  return out.join(' · ');
+}
 function dailyInputHTML(){
   var sid = S.site, site = curSite();
   if (siteDone(site)) return dailyDoneHTML(sid, site);
@@ -2463,22 +2481,33 @@ function dailyInputHTML(){
   var d = ensureDraft();
   var date = d.date || TODAY;
   var curAtt = store.att[attId(sid, date)];
-  if (date === TODAY && curAtt && (curAtt.status === 'entered' || curAtt.status === 'confirmed') && !editDraft){
+  if (date === TODAY && curAtt && !editDraft){
+    /* v4.18: 오늘 일보는 본사 확정 전(확인 대기·수정 요청)이면 제출했던 내용 그대로 열어 수정·재제출할 수 있다. 확정 후에는 잠금. */
     var t = attTotals(curAtt), ws = attWarnings(curAtt, attId(sid, date));
+    var stConf = curAtt.status === 'confirmed', stRet = curAtt.status === 'returned';
+    var stLbl = stConf ? '본사 확정 완료' : (stRet ? '본사 수정 요청' : '제출 완료 · 본사 확인 대기');
+    var stChip = stConf ? '<span class="chip ok">확정</span>' : (stRet ? '<span class="chip bad">수정 요청</span>' : '<span class="chip warn">확인 대기</span>');
+    var todayEditBtn = stConf ? '' : '<button type="button" class="btn pri sm" data-act="reedit" data-id="' + attId(sid, TODAY) + '" id="btn-today-reedit">오늘 일보 수정하기</button>';
+    var todayRetNote = stRet ? '<div class="note bad" id="daily-return-note" style="margin-top:8px">본사 수정 요청 — ' + esc(curAtt.returnMemo || '내용을 확인해 주세요') + '<div class="ksub" style="margin-top:3px;color:inherit">[오늘 일보 수정하기]로 내용을 고쳐 다시 제출하면 본사 확인 대기로 돌아갑니다.</div></div>' : '';
+    var todayLockNote = stConf
+      ? '<div class="note ok" id="daily-confirmed-note" style="margin-top:8px">확정 완료 · 본사 확인 후 수정 불가 — 본사가 확정한 일보는 수정·재제출할 수 없습니다.</div>'
+      : '<div class="ksub" style="margin-top:8px">본사가 확인하면 「확정」으로 바뀝니다 — 확정 전에는 [오늘 일보 수정하기]를 눌러 제출했던 내용 그대로 고쳐 다시 제출할 수 있습니다.</div>';
     return '<div><h1>현장일보 <span class="h1chip">1분 컷</span></h1><div class="daydate">' + dlabel(TODAY) + ' · ' + esc(site.name) + '</div></div>' +
-      '<section class="card" id="sec-d-status">' + secHead(1, '오늘 일보 — ' + (curAtt.status === 'confirmed' ? '본사 확정 완료' : '제출 완료 · 본사 확인 대기'), dlabel(TODAY) + ' 일보를 제출했습니다', '<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="chip ' + (curAtt.status === 'confirmed' ? 'ok' : 'warn') + '">' + (curAtt.status === 'confirmed' ? '확정' : '확인 대기') + '</span>' + (curAtt.status === 'entered' ? '<button type="button" class="btn pri sm" data-act="reedit" data-id="' + attId(sid, TODAY) + '" id="btn-today-reedit">수정하기</button>' : '') + '</span>') +
+      '<section class="card" id="sec-d-status">' + secHead(1, '오늘 일보 — ' + stLbl, dlabel(TODAY) + ' 일보를 제출했습니다', '<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">' + stChip + todayEditBtn + '</span>') +
+      todayRetNote +
       '<div class="pend-nums" style="margin-top:2px"><span>출역 <b>' + t.people + '명</b></span><span><b>' + f1(t.gongsu) + '공수</b></span><span>노무비 <b>' + won(t.labor) + '원</b></span><span>업체(외주) <b>' + won(t.vendor) + '원</b></span><span>장비 <b>' + t.eqN + '대 ' + won(t.eq) + '원</b></span></div>' +
+      '<div class="ksub" id="daily-stamp" style="margin-top:6px">' + esc(attStampTxt(curAtt)) + '</div>' +
       '<div style="margin-top:6px">' + wsChips(ws) + '</div>' +
       '<details style="margin-top:8px"><summary style="list-style:none;cursor:pointer"><span class="btn sm">제출한 내용 보기</span></summary><div class="detailbox">' + dayDetailHTML(curAtt) + '</div></details>' +
-      '<div class="ksub" style="margin-top:8px">본사가 확인하면 「확정」으로 바뀝니다 — 확정 전에는 [수정하기]로 고쳐 다시 제출할 수 있고, 수정 요청이 오면 아래 「본사 확인 결과」의 [다시 작성]으로 재제출합니다.</div></section>' + sojangStatusHTML(sid);
+      todayLockNote + '</section>' + sojangStatusHTML(sid);
   }
   var roster = rosterOf(sid);
   var yAtt = latestAttBefore(sid, TODAY);
   var yCount = yAtt ? Object.keys(yAtt.entries || {}).length : roster.length;
   var t = draftTotals(d);
   var ovs = draftOverrides(d);
-  var retNote = curAtt && curAtt.status === 'returned' ? '<div class="note bad">본사 수정 요청 — ' + esc(curAtt.returnMemo || '내용을 확인해 주세요') + '<div class="ksub" style="margin-top:3px;color:inherit">' + dlabel(date) + ' 일보를 다시 작성해 재제출합니다.</div></div>'
-    : (editDraft && curAtt ? '<div class="note or" id="daily-edit-note">본사 확인 전 일보 수정 — ' + dlabel(date) + ' 일보를 불러왔습니다. 고친 뒤 [현장일보 제출]을 누르면 본사 확인 대기로 다시 올라갑니다. <button type="button" class="btn sm" data-act="cancelReedit" id="btn-cancel-reedit" style="margin-left:6px">수정 취소</button></div>' : '');
+  var retNote = curAtt && curAtt.status === 'returned' ? '<div class="note bad" id="daily-return-note-edit">본사 수정 요청 — ' + esc(curAtt.returnMemo || '내용을 확인해 주세요') + '<div class="ksub" style="margin-top:3px;color:inherit">' + dlabel(date) + ' 일보를 수정해 다시 제출합니다. 고친 뒤 [수정 내용 다시 제출]을 누르면 본사 확인 대기로 다시 올라갑니다.</div></div>'
+    : (editDraft && curAtt ? '<div class="note or" id="daily-edit-note">일보 수정 — ' + dlabel(date) + ' 제출본을 그대로 불러왔습니다. 고친 뒤 [수정 내용 다시 제출]을 누르면 같은 일보에 덮어써 다시 올라갑니다.</div>' : '');
   var chips = jumpChips([['sec-d-photo', '사진', 1], ['sec-d-roster', '출역 명부', 2], ['sec-d-equip', '장비', 3], ['sec-d-work', '작업·제출', 4]]);
   return '<div><h1>현장일보 <span class="h1chip">1분 컷</span></h1><div class="daydate">' + dlabel(date) + ' · ' + esc(site.name) + '</div>' +
     '<div class="sub" style="margin-top:4px">사진을 찍고(1장 이상·여러 장 가능) <b>[어제 인원 그대로]</b> 한 번 — 빠진 사람만 체크를 풀고, 공수·당일 일당은 바꿀 사람만 눌러 고칩니다. 사진은 <b>사진대지</b>로 묶입니다.</div></div>' +
@@ -2516,7 +2545,9 @@ function dailyInputHTML(){
       '<b id="dSumMain">노무비 ' + won(t.labor) + '원 · 업체(외주) ' + won(t.vendor) + '원 · 장비 ' + won(t.eq) + '원</b>' +
       '<span id="dSumBreak" style="font-weight:600">직영 ' + won(t.direct) + '원 · 인력사무소 ' + won(t.officeGross) + '원 (지급 ' + won(t.officePay) + ' + 수수료 10% ' + won(t.officeFee) + ')' + (t.ovN ? ' · <b style="color:var(--warn)">당일 단가 변경 ' + t.ovN + '명</b>' : '') + '</span>' +
       '<span id="dChgBadge" class="chgbadge">' + chgBadgeInner(d) + '</span>' +
-    '</div><button type="button" class="btn pri big" data-act="submitDaily">현장일보 제출</button></div>' +
+    '</div><div class="btns">' + (editDraft
+      ? '<button type="button" class="btn pri big" data-act="submitDaily" id="btn-daily-resubmit">수정 내용 다시 제출</button><button type="button" class="btn big" data-act="cancelReedit" id="btn-cancel-reedit">취소</button>'
+      : '<button type="button" class="btn pri big" data-act="submitDaily" id="btn-daily-submit">현장일보 제출</button>') + '</div></div>' +
     '<div class="ksub">최저임금(2026년 ' + won(MIN_WAGE.hourly) + '원/시 · 8시간 ' + won(MIN_WAGE.daily8) + '원) 미달 일당은 저장되지 않습니다.</div>' +
     sojangStatusHTML(sid);
 }
@@ -2526,9 +2557,9 @@ function sojangStatusHTML(sid){
     var t = attTotals(a);
     var pill = a.status === 'confirmed' ? '<span class="chip ok">확정</span>' : a.status === 'entered' ? '<span class="chip warn">본사 확인 대기</span>' : '<span class="chip bad">수정 요청</span>';
     return '<div class="row between" style="border-top:1px dashed var(--line);padding:8px 0;gap:6px"><span>' + pill + ' <b>' + dlabel(a.date) + '</b> <span class="ksub">' + t.people + '명 · ' + f1(t.gongsu) + '공수 · 노무비 ' + won(t.labor) + '원</span></span>' +
-      (a.status === 'returned' ? '<button type="button" class="btn pri sm" data-act="reedit" data-id="' + attId(a.site, a.date) + '">다시 작성</button>' : (a.status === 'entered' ? '<button type="button" class="btn pri sm" data-act="reedit" data-id="' + attId(a.site, a.date) + '" data-reedit="entered">수정하기</button>' : '')) + '</div>';
+      (a.status === 'confirmed' ? '<span class="ksub">확정 완료 · 수정 불가</span>' : '<button type="button" class="btn pri sm" data-act="reedit" data-id="' + attId(a.site, a.date) + '" data-reedit="' + a.status + '">수정하기</button>') + '</div>';
   }).join('');
-  return '<section class="card" id="sec-d-result">' + secHead('↺', '본사 확인 결과', '최근 일보 5건 — 본사 확정 전에는 [수정하기], 수정 요청이 오면 [다시 작성]으로 재제출합니다', '<span class="ksub">' + list.length + '건</span>') + (rows || '<div class="ksub">아직 제출한 일보가 없습니다.</div>') + '</section>';
+  return '<section class="card" id="sec-d-result">' + secHead('↺', '본사 확인 결과', '최근 일보 5건 — 본사 확정 전에는 [수정하기]로 제출본을 그대로 고쳐 다시 제출, 확정 후에는 수정 불가', '<span class="ksub">' + list.length + '건</span>') + (rows || '<div class="ksub">아직 제출한 일보가 없습니다.</div>') + '</section>';
 }
 function normPhotos(arr, legacy){
   var out = [];
@@ -4188,7 +4219,7 @@ function doneRowHTML(it){
     var a = it.a, t = attTotals(a);
     if (a.status === 'returned'){
       return '<details class="rowline" data-done="att:' + it.id + '"><summary><span class="chip bad">수정 요청</span><span class="rl-date">' + dlabel(a.date) + '</span><span class="rl-main">' + esc(siteName(a.site)) + '</span><span class="rl-num">' + t.people + '명 · ' + f1(t.gongsu) + '공수 · 노무비 <b>' + won(t.labor) + '원</b></span>' +
-        (S.role === '소장' ? '<span class="btn sm" data-act="reedit" data-id="' + it.id + '" style="margin-left:6px">다시 작성</span>' : '') + '<span class="rl-chev"></span></summary>' +
+        (S.role === '소장' ? '<span class="btn sm" data-act="reedit" data-id="' + it.id + '" style="margin-left:6px">수정하기</span>' : '') + '<span class="rl-chev"></span></summary>' +
         '<div class="rl-body"><div class="note bad">본사 수정 요청 — ' + esc(a.returnMemo || '') + '</div>' + dayDetailHTML(a) + '</div></details>';
     }
     return '<details class="rowline" data-done="att:' + it.id + '"><summary><span class="chip ok">확정</span><span class="rl-date">' + dlabel(a.date) + '</span><span class="rl-main">' + esc(siteName(a.site)) + '</span><span class="rl-num">' + t.people + '명 · ' + f1(t.gongsu) + '공수 · 노무비 <b>' + won(t.labor) + '원</b> · 장비 <b>' + won(t.eq) + '원</b></span><span class="rl-chev"></span></summary>' +
@@ -5161,6 +5192,8 @@ ACT.submitDaily = function(){
   if (t.people < 1){ S.dailyError = '출역 인원이 0명입니다 — 출역 명부에서 체크해 주세요.'; render(); return; }
   if (t.belowMin > 0){ S.dailyError = '최저임금 미달 일당이 있어 제출할 수 없습니다.'; render(); return; }
   if (t.ovN > 0 && draftOverrides(d).some(function(e){ return !e.reason; })){ S.dailyError = '당일 단가가 바뀐 근로자는 변경 사유를 적어야 제출할 수 있습니다.'; render(); return; }
+  var id0 = attId(sid, date), prev0 = store.att[id0];
+  if (prev0 && prev0.status === 'confirmed'){ S.dailyError = '확정 완료 · 본사 확인 후 수정 불가 — 본사가 확정한 일보는 수정·재제출할 수 없습니다.'; render(); return; }
   S.dailyError = '';
   var id = attId(sid, date), prev = store.att[id];
   var entries = {};
@@ -5168,28 +5201,37 @@ ACT.submitDaily = function(){
   var equip = {};
   Object.keys(d.equip).forEach(function(k){ var st = d.equip[k]; if (!st || !st.on) return; var q = store.equip[k]; if (!q) return; equip[k + '_1'] = { eq: k, name: eqName(q), vendor: q.vendor, amount: Math.round(+st.amt || 0), base: perDay(q), monthly: !!q.monthly, hours: null, cond: st.cond != null ? st.cond : undefined, fromDb: !!st.fromDb, dbSite: st.dbSite || '', chk: !!st.chk }; });
   var mgr = store.managers[mgrOfSite(sid)] || {};
+  var nowIso = new Date().toISOString();
+  var isResub = !!prev;
   var hist = (prev && prev.history ? prev.history.slice() : []);
-  hist.push({ at: nowStamp(), who: (mgr.name || '현장') + ' 소장', act: prev ? (prev.status === 'entered' ? '수정 후 재제출(본사 확인 전)' : '수정 후 재제출') : '입력' });
-  store.att[id] = { site: sid, date: date, weather: d.weather || '맑음', work: String(d.work || '').replace(/\r\n/g, '\n'), note: d.note || '', photo: photos.length ? photos[0].url : null, photos: photos, status: 'entered', entries: entries, equip: equip, prog: null, history: hist, returnMemo: '', by: (mgr.name || '현장') + ' 소장', byId: mgrOfSite(sid), at: new Date().toISOString() };
+  hist.push({ at: nowStamp(), who: (mgr.name || '현장') + ' 소장', act: isResub ? (prev.status === 'returned' ? '수정 후 재제출(수정 요청 → 확인 대기)' : (prev.status === 'entered' ? '수정 후 재제출(본사 확인 전)' : '수정 후 재제출')) : '입력' });
+  /* v4.18: 같은 날짜·현장의 기존 일보 키(attId)에 덮어쓰기(중복 생성 없음) — 수정 일시(editedAt)·수정 횟수(editCount)를 갱신하고 상태는 본사 확인 대기(entered)로 되돌린다 */
+  store.att[id] = { site: sid, date: date, weather: d.weather || '맑음', work: String(d.work || '').replace(/\r\n/g, '\n'), note: d.note || '', photo: photos.length ? photos[0].url : null, photos: photos, status: 'entered', entries: entries, equip: equip, prog: prev && prev.prog != null ? prev.prog : null, history: hist, returnMemo: '',
+    by: (mgr.name || '현장') + ' 소장', byId: mgrOfSite(sid),
+    at: prev ? (prev.at || nowIso) : nowIso,
+    editedAt: prev ? nowIso : undefined,
+    editCount: prev ? ((+prev.editCount || 0) + 1) : undefined,
+    resubmitted: prev ? true : undefined };
   delete store.drafts[sid];
   resetDbSearch();
   save(); S.dailyError = ''; S.tab = 'daily'; render(); scrollTop();
-  toast(prev ? '수정한 현장일보를 재제출했습니다 — 본사 확인 대기로 다시 올라갔습니다.' : '현장일보를 제출했습니다 — 본사 확인 대기로 올라갔습니다.', 'ok');
+  toast(isResub ? '수정한 현장일보를 다시 제출했습니다 — 본사 확인 대기로 다시 올라갔습니다.' : '현장일보를 제출했습니다 — 본사 확인 대기로 올라갔습니다.', 'ok');
 };
 ACT.reedit = function(el){
   var a = store.att[el.dataset.id]; if (!a) return;
+  if (a.status === 'confirmed'){ toast('확정 완료 · 본사 확인 후 수정 불가 — 본사가 확정한 일보는 수정할 수 없습니다.', 'bad'); return; }
   var d = { date: a.date, photos: attPhotos(a), entries: clone(a.entries || {}), equip: {}, work: a.work || '', weather: a.weather || '맑음', note: a.note || '', editing: true };
-  Object.keys(a.equip || {}).forEach(function(k){ var x = a.equip[k]; if (!x) return; var q = store.equip[x.eq]; d.equip[x.eq] = { on: true, amt: (+x.amount || 0), cond: x.cond != null ? x.cond : undefined, fromDb: !!x.fromDb, dbSite: x.dbSite || '' };
+  Object.keys(a.equip || {}).forEach(function(k){ var x = a.equip[k]; if (!x) return; var eqid = x.eq || String(k).replace(/_\d+$/, ''); if (!eqid) return; d.equip[eqid] = { on: true, amt: (+x.amount || 0), cond: x.cond != null ? x.cond : undefined, fromDb: !!x.fromDb, dbSite: x.dbSite || '' };
   });
   store.drafts[S.site] = d;
   S.dailyError = '';
   S.tab = 'daily'; render(); scrollTop();
-  toast(a.status === 'entered' ? '제출한 일보를 불러왔습니다 — 고친 뒤 [현장일보 제출]로 재제출하세요.' : '수정 요청된 일보를 불러왔습니다 — 다시 작성해 제출하세요.', 'ok');
+  toast('제출했던 일보를 그대로 불러왔습니다 — 고친 뒤 [수정 내용 다시 제출]을 누르면 본사 확인 대기로 다시 올라갑니다.', 'ok');
 };
 ACT.cancelReedit = function(){
   delete store.drafts[S.site]; S.dailyError = '';
-  render(); scrollTop();
-  toast('일보 수정을 취소했습니다.', 'ok');
+  rerender(); scrollTop();   /* 수정 중이던 임시저장을 지우고 localStorage에도 반영 — 제출본은 그대로 */
+  toast('일보 수정을 취소했습니다 — 제출한 내용은 그대로입니다.', 'ok');
 };
 
 /* --- 영수증 --- */
