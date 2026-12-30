@@ -3143,10 +3143,9 @@ function viewDocs(){
   return head + subnav + body;
 }
 function viewContracts(){
-  var sid = S.site, site = curSite(), isExec = S.role === '대표';
+  var sid = S.site, site = curSite();
   var sheet = S.contractsSheet || 'site';
   if (!CONTRACT_SHEETS.some(function(x){ return x[0] === sheet; })) sheet = 'site';
-  var head = '<div><h1>계약</h1><div class="sub">노무 등록·근로계약, 장비 등록·임대차계약, 외주 도급계약, 현장·원도급계약 설정 — <b>계약 등록과 계약서</b>를 이 탭에서 관리합니다.</div><div class="ksub" style="margin-top:2px">이번 현장: <b style="color:var(--ink)">' + esc(site.name) + '</b>' + (isExec ? ' · 대표 조회 전용' : '') + '</div></div>';
   var subnav = '<div class="subnav" role="tablist" aria-label="계약 하위 시트">' + CONTRACT_SHEETS.map(function(x, i){
     return '<button type="button" role="tab" data-act="contractsSheet" data-v="' + x[0] + '" aria-selected="' + (sheet === x[0]) + '" id="ctsheet-' + x[0] + '"><i>' + (i + 1) + '</i>' + x[1] + '</button>';
   }).join('') + '</div>';
@@ -3155,7 +3154,7 @@ function viewContracts(){
   else if (sheet === 'equip') body = equipSheetHTML(sid, site);
   else if (sheet === 'sub') body = subSheetHTML(sid, site);
   else body = siteSheetHTML(sid, site);
-  return head + subnav + body;
+  return subnav + body;
 }
 function outputSheetHTML(sid, site){
   return contractCardHTML(sid, site) + closeoutCardHTML(sid) + photoSheetHTML(sid);
