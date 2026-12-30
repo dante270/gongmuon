@@ -1561,6 +1561,8 @@ var ROLE_TABS = {
   ],
   '소장': [
     ['daily', '현장일보', '일보', IC.daily],
+    /* v4.17: 근로계약·장비계약의 주 업무담당자가 현장소장 — 현장일보와 경비·영수증 사이에 '계약' 탭 추가 */
+    ['contracts', '계약', '계약', IC.docs],
     ['receipt', '경비·영수증', '영수증', IC.auto],
     ['safety', '안전관리비', '안전비', IC.safety],
     ['bill', '기성·외주·추가공사', '기성', IC.bill]
@@ -1883,7 +1885,7 @@ function jumpChips(items){
 function jumpMenuItem(x){ return { kind: 'jump', v: x[0], label: x[1], num: x[2] }; }
 function tabMenuItems(k){
   if (k === 'docs') return DOC_SHEETS.map(function(x, i){ return { kind: 'sheet', v: x[0], num: i + 1, label: x[1] }; });
-  if (k === 'contracts') return CONTRACT_SHEETS.map(function(x, i){ return { kind: 'sheet', v: x[0], num: i + 1, label: x[1] }; });
+  if (k === 'contracts') return contractSheetsFor().map(function(x, i){ return { kind: 'sheet', v: x[0], num: i + 1, label: x[1] }; });
   if (k === 'brief') return [['sec-exec-sum', '전 현장 요약', 1], ['sec-exec-unpaid', '미지급금 처리 현황', 2], ['sec-exec-approve', '최종 승인 필요', 3], ['sec-exec-alert', '예산 초과 경보', 4]].map(jumpMenuItem);
   if (k === 'money' || k === 'bill'){
     if (vRole() === '소장') return [['sec-budget', '실행예산 대비표', 1], ['sec-flow', '기성 청구 검토 · 상신', 2], ['sec-subk-so', '외주 계약 현황', 3], ['sec-chg', '추가공사 · 설계변경', 4]].map(jumpMenuItem);
@@ -1937,7 +1939,7 @@ function markDdActive(cur){
   Array.prototype.forEach.call(document.querySelectorAll('#tabs .tabdd [data-act="tabmenu"]'), function(b){
     var k = b.dataset.tab, kind = b.dataset.kind, v = b.dataset.v, on = false;
     if (k === S.tab){
-      if (kind === 'sheet') on = (S.tab === 'contracts' && (S.contractsSheet || 'site') === v) || (S.tab === 'docs' && (S.docsSheet || 'docs') === v);
+      if (kind === 'sheet') on = (S.tab === 'contracts' && ctCurSheet() === v) || (S.tab === 'docs' && (S.docsSheet || 'docs') === v);
       else on = (v === cur);
     }
     b.setAttribute('aria-current', String(on));
@@ -1950,9 +1952,9 @@ function renderLocbar(cur){
   if (cur == null) cur = currentSectionId();
   var parts = [esc(t[1])];
   if (S.tab === 'contracts'){
-    var csheet = S.contractsSheet || 'site';
-    var csh = CONTRACT_SHEETS.filter(function(x){ return x[0] === csheet; })[0];
-    if (csh) parts.push((CONTRACT_SHEETS.indexOf(csh) + 1) + ' ' + esc(csh[1]));
+    var clist = contractSheetsFor(), csheet = ctCurSheet(), cidx = 0;
+    clist.forEach(function(x, i){ if (x[0] === csheet) cidx = i; });
+    if (clist[cidx]) parts.push((cidx + 1) + ' ' + esc(clist[cidx][1]));
   } else if (S.tab === 'docs'){
     var dsheet = S.docsSheet || 'docs';
     var dsh = DOC_SHEETS.filter(function(x){ return x[0] === dsheet; })[0];
@@ -3642,6 +3644,18 @@ var CONTRACT_SHEETS = [
   ['equip', '장비 등록·임대차계약'],
   ['sub', '외주(협력업체)·도급계약']
 ];
+/* v4.17: 현장소장 계약 탭 — 근로계약·장비계약 2개 하위 화면만 (현장·원도급 등록, 외주 도급계약은 본사 전용) */
+var CONTRACT_SHEETS_SO = [
+  ['labor', '근로계약'],
+  ['equip', '장비계약']
+];
+function contractSheetsFor(){ return vRole() === '소장' ? CONTRACT_SHEETS_SO : CONTRACT_SHEETS; }
+function defaultContractSheet(){ return vRole() === '소장' ? 'labor' : 'site'; }
+function ctCurSheet(){
+  var list = contractSheetsFor(), s = S.contractsSheet || defaultContractSheet();
+  if (!list.some(function(x){ return x[0] === s; })) s = list[0][0];
+  return s;
+}
 var DOC_SHEETS = [
   ['docs', '근로계약 · 마감 · 사진대지'],
   ['labor', '노무비 · 장비 집계'],
@@ -3664,9 +3678,9 @@ function viewDocs(){
 }
 function viewContracts(){
   var sid = S.site, site = curSite();
-  var sheet = S.contractsSheet || 'site';
-  if (!CONTRACT_SHEETS.some(function(x){ return x[0] === sheet; })) sheet = 'site';
-  var subnav = '<div class="subnav" role="tablist" aria-label="계약 하위 시트">' + CONTRACT_SHEETS.map(function(x, i){
+  var list = contractSheetsFor();
+  var sheet = ctCurSheet();
+  var subnav = '<div class="subnav" role="tablist" aria-label="계약 하위 시트">' + list.map(function(x, i){
     return '<button type="button" role="tab" data-act="contractsSheet" data-v="' + x[0] + '" aria-selected="' + (sheet === x[0]) + '" id="ctsheet-' + x[0] + '"><i>' + (i + 1) + '</i>' + x[1] + '</button>';
   }).join('') + '</div>';
   var body = '';
@@ -4003,7 +4017,7 @@ function rentStart(rental, site){
   return rental.start;
 }
 function laborSheetHTML(sid, site){
-  var canEdit = canHq();
+  var canEdit = canHq() || S.role === '소장';   /* v4.17: 현장소장도 근로계약 등록·수정 (대표 보기 전용은 S.role='대표'이라 불가) */
   var roster = rosterOf(sid), signed = roster.filter(function(w){ return store.sign[w.id]; }).length;
   var laborRows = roster.map(function(w){
     var hourly = Math.round(w.wage / 8), okMin = w.wage >= MIN_WAGE.daily8;
@@ -4017,7 +4031,7 @@ function laborSheetHTML(sid, site){
     (roster.length ? '<div class="scroll" style="margin-top:8px"><table class="tbl"><thead><tr><th>성명</th><th>직종</th><th>지급유형 · 소속</th><th class="n">일당</th><th>최저임금</th><th>근로계약</th><th></th></tr></thead><tbody>' + laborRows + '</tbody></table></div>' : '<div class="empty" style="margin-top:8px">등록된 노무자가 없습니다.</div>') + '</section>';
 }
 function equipSheetHTML(sid, site){
-  var canEdit = canHq();
+  var canEdit = canHq() || S.role === '소장';   /* v4.17: 현장소장도 장비 임대차계약 등록·반납 (대표 보기 전용은 불가) */
   var eqList = site.equipList || [];
   var signedN = eqList.filter(function(eid){ var es = eqSigOf(eid); return !!(es && ((es.lessee && es.lessee.img) || (es.lessor && es.lessor.img))); }).length;
   var eqRows = eqList.map(function(eid){
@@ -4939,7 +4953,7 @@ ACT.doReset = function(){ if (viewOnly()){ toast('대표 · 보기 전용 화면
 ACT.role = function(el){
   var r = el.dataset.v; if (S.role === r && !S.viewAs) return;
   S.viewAs = '';   /* 시연 모드 역할을 누르면 대표 보기 전용 전환은 풀린다 */
-  S.role = r; S.modal = null; S.contractsSheet = 'site'; S.docsSheet = 'docs'; S.expPay = ''; S.expPhoto = null; S.expForm = { cat: '현장경비', amt: '', memo: '' }; S.dailyError = ''; resetDbSearch();
+  S.role = r; S.modal = null; S.contractsSheet = defaultContractSheet(); S.docsSheet = 'docs'; S.expPay = ''; S.expPhoto = null; S.expForm = { cat: '현장경비', amt: '', memo: '' }; S.dailyError = ''; resetDbSearch();
   clearScanTimers(); S.receipt = { sampleId: null, scanning: false, result: false, uploaded: null, fileName: '' };
   if (r === '소장'){ S.site = siteOfMgr(S.mgr) || S.site; S.tab = 'daily'; ensureDraft(); }
   else if (r === '대표'){ S.tab = 'brief'; }
@@ -4953,6 +4967,7 @@ ACT.execMode = function(el){
   var as = (v === '본사' || v === '소장') ? v : '';
   if ((S.viewAs || '') === as) return;
   S.viewAs = as; S.modal = null; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; S.dailyError = ''; resetDbSearch();
+  S.contractsSheet = defaultContractSheet();   /* v4.17: 현장소장 보기 전용은 근로계약부터 */
   clearScanTimers(); S.receipt = { sampleId: null, scanning: false, result: false, uploaded: null, fileName: '' };
   if (as === '본사'){ S.tab = 'confirm'; }   /* v4.15: 본사 첫 탭(확인·마감)으로 진입 */
   else if (as === '소장'){ S.tab = 'daily'; S.mgr = mgrOfSite(S.site) || Object.keys(store.managers)[0] || S.mgr; S.site = siteOfMgr(S.mgr) || S.site; }
@@ -4963,7 +4978,7 @@ ACT.tab = function(el){
   var v = el.dataset.v; if (!tabExists(v)) return;
   closeAllDd();
   S.tab = v; S.dailyError = ''; S.modal = null; resetDbSearch();
-  if (v === 'docs' || v === 'contracts'){ if (v === 'contracts') S.contractsSheet = 'site'; if (v === 'docs') S.docsSheet = 'docs'; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; }
+  if (v === 'docs' || v === 'contracts'){ if (v === 'contracts') S.contractsSheet = defaultContractSheet(); if (v === 'docs') S.docsSheet = 'docs'; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; }
   if (v === 'daily' && vRole() === '소장' && !viewOnly()) ensureDraft();
   render(); scrollTop();
 };
@@ -4973,6 +4988,7 @@ ACT.tabmenu = function(el){
   closeAllDd();
   S.modal = null; S.dailyError = '';
   if (kind === 'sheet'){
+    if (tabK === 'contracts' && !contractSheetsFor().some(function(x){ return x[0] === v; })) return;
     S.tab = tabK;
     if (tabK === 'contracts'){ S.contractsSheet = v; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; }
     if (tabK === 'docs'){ S.docsSheet = v; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; }
@@ -4981,9 +4997,12 @@ ACT.tabmenu = function(el){
     return;
   }
   var sheet = el.dataset.sheet || null;
-  var changed = (S.tab !== tabK) || (!!sheet && (S.contractsSheet || 'site') !== sheet);
+  var changed = (S.tab !== tabK) || (!!sheet && ctCurSheet() !== sheet);
   S.tab = tabK;
-  if (sheet){ S.contractsSheet = sheet; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; }
+  if (sheet){
+    if (tabK === 'contracts' && !contractSheetsFor().some(function(x){ return x[0] === sheet; })) return;
+    S.contractsSheet = sheet; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null;
+  }
   if (tabK === 'daily' && vRole() === '소장' && !viewOnly()) ensureDraft();
   if (changed){ resetDbSearch(); render(); scrollTop(); }
   var t = $(v);
@@ -4995,7 +5014,7 @@ ACT.site = function(el){ resetDbSearch(); S.site = el.dataset.v; S.docPreview = 
 ACT.gosojang = function(){ resetDbSearch(); S.viewAs = ''; S.role = '소장'; S.mgr = mgrOfSite(S.site) || S.mgr; S.site = siteOfMgr(S.mgr) || S.site; S.tab = 'daily'; ensureDraft(); render(); scrollTop(); };
 ACT.jump = function(el){ var t = $(el.dataset.v); if (!t) return; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); Array.prototype.forEach.call(document.querySelectorAll('.jumpchips button'), function(b){ b.setAttribute('aria-pressed', String(b === el)); }); markDdActive(el.dataset.v); renderLocbar(el.dataset.v); };
 ACT.execSite = function(el){ S.site = el.dataset.v; S.tab = 'money'; render(); scrollTop(); };
-ACT.contractsSheet = function(el){ S.contractsSheet = el.dataset.v; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; render(); scrollTop(); };
+ACT.contractsSheet = function(el){ var v = el.dataset.v; if (!contractSheetsFor().some(function(x){ return x[0] === v; })) return; S.contractsSheet = v; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; render(); scrollTop(); };
 ACT.docsSheet = function(el){ S.docsSheet = el.dataset.v; S.docPreview = null; S.contractOpen = false; S.leaseDoc = null; S.contractWorker = null; render(); scrollTop(); };
 ACT.gotodocs = function(el){
   if (S.role === '소장') return;
@@ -6117,8 +6136,83 @@ ACT.equipDoc = function(el){
   if (os.indexOf(sid) < 0 && os.length) sid = os[0];
   S.modal = { type: 'equipDoc', eid: id, sid: sid }; renderModal();
 };
+/* v4.17: 근로계약·장비계약 등록 권한 — 본사 + 현장소장(시연 모드). 대표 보기 전용(viewOnly)은 S.role='대표'이라 열리지 않는다.
+   (v4.13에서 장비 등록 개편 때 누락된 v4.10~v4.12 근로자 등록·근로계약 액션을 복원) */
+function canContractWrite(){ return canHq() || (S.role === '소장' && !viewOnly()); }
+ACT.openRegWorker = function(){
+  if (!canContractWrite()){ toast('계약 등록·수정은 본사·현장소장 권한입니다.', 'bad'); return; }
+  var co = companyInfo(), site = curSite();
+  S.modal = { type: 'regWorker', dbId: '', dbOpen: false, dbQ: '', dbPicked: '',
+    cName: co.name, cBizNo: co.bizNo, cCeo: co.ceo, cAddr: co.addr, cPhone: co.phone,
+    name: '', birth: '', phone: '', addr: '', job: '', payType: '직영', org: '', wage: '',
+    startDate: TODAY, endDate: site.end || '', place: site.name + (site.addr ? ' (' + site.addr + ')' : ''), duty: '',
+    workStart: DEFAULT_TERMS.workStart, workEnd: DEFAULT_TERMS.workEnd, breakStart: DEFAULT_TERMS.breakStart, breakEnd: DEFAULT_TERMS.breakEnd,
+    workdays: DEFAULT_TERMS.workdays, holiday: DEFAULT_TERMS.holiday, payMethod: DEFAULT_TERMS.payMethod, payDay: DEFAULT_TERMS.payDay, issued: false };
+  renderModal();
+};
+ACT.regWorkerDbToggle = function(){
+  var m = S.modal; if (!m || m.type !== 'regWorker') return;
+  m.dbOpen = !m.dbOpen;
+  if (m.dbOpen && !m.dbQ && String(m.name || '').trim()) m.dbQ = String(m.name).trim();
+  renderModal();
+  if (m.dbOpen) setTimeout(function(){ var el = $('regwDbQ'); if (el){ try { el.focus(); el.select(); } catch (e) {} } }, 40);
+  else setTimeout(function(){ var el = $('btn-regw-db'); if (el) try { el.focus(); } catch (e) {} }, 40);
+};
+ACT.regWorkerDbClose = function(){
+  var m = S.modal; if (!m || m.type !== 'regWorker') return;
+  m.dbOpen = false; renderModal();
+  setTimeout(function(){ var el = $('btn-regw-db'); if (el) try { el.focus(); } catch (e) {} }, 40);
+};
+ACT.regWorkerDbClear = function(){
+  var m = S.modal; if (!m || m.type !== 'regWorker') return;
+  m.dbQ = '';
+  var inp = $('regwDbQ'); if (inp){ inp.value = ''; try { inp.focus(); } catch (e) {} }
+  var box = $('regwDbRes'); if (box) box.innerHTML = regWorkerDbResultsHTML(m);
+  var cb = $('btn-regw-db-clear'); if (cb) cb.hidden = true;
+};
+ACT.regWorkerDbPick = function(el){
+  var m = S.modal; if (!m || m.type !== 'regWorker') return;
+  var w = store.workers[el.dataset.id]; if (!w) return;
+  m.dbId = el.dataset.id;
+  m.name = w.name || ''; m.birth = w.birth || ''; m.job = w.job || ''; m.payType = w.payType || '직영';
+  m.org = m.payType === '직영' ? '' : (w.org || '');
+  m.wage = w.wage != null ? String(w.wage) : ''; m.phone = w.phone || ''; m.addr = w.addr || '';
+  m.duty = w.job || '';
+  if (w.contract && w.site === S.site){
+    ['startDate', 'endDate', 'place', 'duty', 'workStart', 'workEnd', 'breakStart', 'breakEnd', 'workdays', 'holiday', 'payMethod', 'payDay'].forEach(function(k){ if (w.contract[k] != null && w.contract[k] !== '') m[k] = w.contract[k]; });
+    m.issued = !!w.contract.issued;
+  }
+  m.dbOpen = false; m.dbQ = ''; m.dbPicked = w.name || '';
+  renderModal();
+  toast(w.name + ' — 회사 DB에서 성명·생년월일·연락처·주소·직종·지급유형·소속·일당을 불러왔습니다.', 'ok');
+};
+ACT.saveRegWorker = function(){
+  if (!canContractWrite()) return;
+  var m = S.modal; if (!m || m.type !== 'regWorker') return;
+  if (!m.name.trim() || !m.job.trim()){ toast('성명과 직종을 입력해 주세요.', 'bad'); return; }
+  if (!((+m.wage || 0) >= MIN_WAGE.daily8)){ toast('최저임금 미달 일당은 등록할 수 없습니다.', 'bad'); return; }
+  if (!m.cName.trim() || !m.cBizNo.trim() || !m.cCeo.trim() || !m.cAddr.trim() || !m.cPhone.trim()){ toast('사업주(갑) 정보 — 상호·사업자등록번호·대표자·사업장 주소·전화번호를 입력해 주세요.', 'bad'); return; }
+  if (!m.startDate){ toast('근로개시일을 입력해 주세요.', 'bad'); return; }
+  if (m.endDate && m.endDate < m.startDate){ toast('계약 종료일은 근로개시일보다 뒤여야 합니다.', 'bad'); return; }
+  if (!String(m.place || '').trim()){ toast('취업의 장소를 입력해 주세요.', 'bad'); return; }
+  store.company = { name: m.cName.trim(), bizNo: m.cBizNo.trim(), ceo: m.cCeo.trim(), addr: m.cAddr.trim(), phone: m.cPhone.trim() };
+  S.company = store.company;
+  var pt = m.payType || '직영';
+  var existing = (m.dbId && store.workers[m.dbId] && store.workers[m.dbId].site === S.site) ? store.workers[m.dbId] : null;
+  var id = existing ? m.dbId : 'w' + uid('');
+  var contract = { startDate: m.startDate, endDate: m.endDate || '', place: String(m.place || '').trim(), duty: String(m.duty || m.job).trim(),
+    workStart: m.workStart, workEnd: m.workEnd, breakStart: m.breakStart, breakEnd: m.breakEnd,
+    workdays: String(m.workdays || '').trim(), holiday: String(m.holiday || '').trim(), payMethod: String(m.payMethod || '').trim(), payDay: String(m.payDay || '').trim(),
+    issued: !!m.issued, issuedDate: m.issued ? TODAY : '', contractDate: TODAY, updatedAt: TODAY };
+  var base = existing || { foreign: false, site: S.site, active: true, joinedAt: TODAY };
+  store.workers[id] = Object.assign({}, base, { name: m.name.trim(), job: m.job.trim(), payType: pt, org: pt === '직영' ? '직영' : (String(m.org || '').trim() || pt), wage: +m.wage, birth: String(m.birth || '').trim(), addr: String(m.addr || '').trim(), phone: String(m.phone || '').trim(), contract: contract });
+  if (!existing) store.sign[id] = 0;
+  save(); render();
+  S.modal = { type: 'contractDoc', wid: id, sid: S.site }; renderModal();
+  toast(m.name.trim() + (existing ? ' 근로계약 갱신 — ' : ' 등록 완료 — ') + '근로계약서(근로기준법 제17조)를 확인하세요.', 'ok');
+};
 ACT.openRegEquip = function(){
-  if (!canHq()){ toast('계약 등록·수정은 본사 권한입니다.', 'bad'); return; }
+  if (!canContractWrite()){ toast('계약 등록·수정은 본사·현장소장 권한입니다.', 'bad'); return; }
   var co = companyInfo(), site = curSite();
   S.modal = { type: 'regEquip', dbId: '', dbOpen: false, dbQ: '', dbPicked: '',
     cName: co.name, cBizNo: co.bizNo, cCeo: co.ceo, cAddr: co.addr, cPhone: co.phone,
