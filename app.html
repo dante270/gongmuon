@@ -2582,9 +2582,8 @@ function dailyLogHTML(){
       '<span class="rl-num">노무비 <b>' + won(t.labor) + '원</b> · 장비 <b>' + won(t.eq) + '원</b></span>' +
       (ws.length ? '<span class="chip warn">경고 ' + ws.length + '건</span>' : '') + '<span class="rl-chev"></span></summary><div class="rl-body">' + dayDetailHTML(a) + '</div></details>';
   }).join('');
-  return '<div><h1>현장일보</h1><div class="daydate">' + esc(site.name) + ' · ' + dlabel(TODAY) + ' 기준</div>' +
-    '<div class="sub" style="margin-top:4px">입력은 현장소장이 합니다. 본사는 여기서 <b>확정·수정 요청</b>을 하고, 확인 대기는 <b>확인·마감</b> 탭에 카드로 쌓입니다.</div>' + doneNote +
-    '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="gosojang">소장 입력 화면으로 보기 (시연)</button></div></div>' +
+  return doneNote +
+    '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="gosojang">소장 입력 화면으로 보기 (시연)</button></div>' +
     '<section class="card" id="sec-log-list">' + secHead(1, '일보 목록', '이번 달 확정 ' + confM.length + '일 · 확인 대기 ' + pend + '건 · 최근순 — 한 줄을 누르면 인원·장비·경비 상세', '<span class="ksub">' + list.length + '건</span>') + (rows || '<div class="empty">작업일보가 없습니다.</div>') + '</section>';
 }
 
