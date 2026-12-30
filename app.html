@@ -1171,7 +1171,7 @@ var ROLE_TABS = {
     ['daily', '현장일보', '일보', IC.daily],
     ['receipt', '경비·영수증', '영수증', IC.auto],
     ['safety', '안전관리비', '안전비', IC.safety],
-    ['bill', '외주·기성', '기성', IC.bill]
+    ['bill', '기성·외주·추가공사', '기성', IC.bill]
   ]
 };
 function roleTabs(){ return ROLE_TABS[S.role] || ROLE_TABS['본사']; }
@@ -1289,7 +1289,7 @@ function tabMenuItems(k){
   if (k === 'contracts') return CONTRACT_SHEETS.map(function(x, i){ return { kind: 'sheet', v: x[0], num: i + 1, label: x[1] }; });
   if (k === 'brief') return [['sec-exec-sum', '전 현장 요약', 1], ['sec-exec-unpaid', '미지급금 처리 현황', 2], ['sec-exec-approve', '최종 승인 필요', 3], ['sec-exec-alert', '예산 초과 경보', 4]].map(jumpMenuItem);
   if (k === 'money' || k === 'bill'){
-    if (S.role === '소장') return [['sec-flow', '기성 청구 검토 · 상신', 1], ['sec-subk-so', '외주 계약 현황', 2]].map(jumpMenuItem);
+    if (S.role === '소장') return [['sec-budget', '실행예산 대비표', 1], ['sec-flow', '기성 청구 검토 · 상신', 2], ['sec-subk-so', '외주 계약 현황', 3], ['sec-chg', '추가공사 · 설계변경', 4]].map(jumpMenuItem);
     return [['sec-budget', '실행예산 대비표', 1], ['sec-subk', '외주 · 도급 · 지급', 2], ['sec-chg', '추가공사 · 설계변경', 3]].map(jumpMenuItem);
   }
   if (k === 'safety') return [['sec-safety-table', '구매목록 및 영수증', 1], ['sec-safety-rec', '지급 및 사용현황', 2], ['sec-safety-fix', '누락보완', 3], ['sec-safety-print', '정산마감 · 제출서류 인쇄', 4]].map(jumpMenuItem);
@@ -2274,10 +2274,10 @@ function subkSectionHTML(sid){
     '<div class="mlbl" style="margin:2px 0 2px">진행 중인 기성 청구 (3단계)</div>' + subkFlowHTML(sid) +
     '<div class="mlbl" style="margin:14px 0 4px">협력업체별 계약·기성·지급 현황</div>' + subkTableHTML(sid, canEditSub) + '</section>';
 }
-function chgSectionHTML(sid){
+function chgSectionHTML(sid, num){
   var list = Object.keys(store.chg || {}).map(function(k){ return store.chg[k]; }).filter(function(c){ return c.site === sid; }).sort(function(a, b){ return a.date < b.date ? 1 : -1; });
-  var canAdd = canHq();
-  var head = secHead(3, '추가공사 · 설계변경', '발주처 지시·현장여건 상이로 늘어난 공사는 근거(사유·금액)를 남겨야 정산에서 인정받습니다', (canAdd ? '<button type="button" class="btn sm" data-act="openChg">+ 추가공사 · 설계변경 등록</button>' : '<span class="chip">조회 전용</span>'));
+  var canChg = S.role === '본사' || S.role === '소장';
+  var head = secHead(num || 3, '추가공사 · 설계변경', '발주처 지시·현장여건 상이로 늘어난 공사는 근거(사유·금액)를 남겨야 정산에서 인정받습니다', (canChg ? '<button type="button" class="btn sm" data-act="openChg" id="btn-open-chg">+ 추가공사 · 설계변경 등록</button>' : '<span class="chip">조회 전용</span>'));
   if (!list.length) return '<section class="card" id="sec-chg">' + head + '<div class="empty">등록된 추가공사·설계변경이 없습니다.</div></section>';
   var rows = list.map(function(c){
     var chip = c.status === '합의' ? '<span class="chip ok">합의</span>' : '<span class="chip warn">' + esc(c.status) + '</span>';
@@ -2322,13 +2322,17 @@ function viewExecBill(){
   return head + chips + stats + budget + subkSectionHTML(sid) + chgSectionHTML(sid);
 }
 function viewSojangBill(){
-  var sid = S.site, site = curSite();
+  var sid = S.site, site = curSite(), f = budgetCalc(sid);
   var openCount = pendingList(sid, true).length;
-  var head = '<div><h1>외주·기성</h1><div class="sub">협력업체가 구두·서류(카톡·PDF)로 기성 청구를 하면 <b>[+ 기성 청구 접수]</b>로 최초 등록하고, 현장 시공량·사진을 확인해 검토 금액을 적어 <b>[검토 완료 · 본사 상신]</b>으로 올립니다. 승인(지급 확정)은 본사·대표가 마감합니다.</div><div class="ksub" style="margin-top:2px">이번 현장: <b style="color:var(--ink)">' + esc(site.name) + '</b></div></div>';
-  var chips = jumpChips([['sec-flow', '기성 청구 검토·상신', 1], ['sec-subk-so', '외주 계약 현황', 2]]);
-  var flowSec = '<section class="card" id="sec-flow">' + secHead(1, '기성 청구 검토·상신', '① 협력업체 청구 접수 → ② 현장소장 검토·상신 → ③ 본사·대표 승인 (지급 확정)', '<button type="button" class="btn pri sm" data-act="openClaimCreate" id="btn-claim-create-so">+ 기성 청구 접수</button><span class="chip ' + (openCount ? 'warn' : 'ok') + '">' + (openCount ? '검토할 청구 ' + openCount + '건' : '검토할 청구 없음') + '</span>') + subkFlowHTML(sid) + '</section>';
-  var tableSec = '<section class="card" id="sec-subk-so">' + secHead(2, '외주 계약 현황', '계약금액 · 기지급액 · 잔액 조회 (계약 등록·변경은 본사)', '<span class="chip">현황 조회</span>') + subkTableHTML(sid, false) + '</section>';
-  return head + chips + flowSec + tableSec;
+  var head = '<div><h1>기성·외주·추가공사</h1><div class="sub">협력업체가 구두·서류(카톡·PDF)로 기성 청구를 하면 <b>[+ 기성 청구 접수]</b>로 최초 등록하고, 현장 시공량·사진을 확인해 검토 금액을 적어 <b>[검토 완료 · 본사 상신]</b>으로 올립니다. 승인(지급 확정)은 본사·대표가 마감합니다. 추가공사·설계변경이 발생하면 <b>[+ 추가공사 · 설계변경 등록]</b>으로 현장 사진·변경 도면을 붙여 바로 올립니다.</div><div class="ksub" style="margin-top:2px">이번 현장: <b style="color:var(--ink)">' + esc(site.name) + '</b></div></div>';
+  var chips = jumpChips([['sec-budget', '실행예산 대비표', 1], ['sec-flow', '기성 청구 검토·상신', 2], ['sec-subk-so', '외주 계약 현황', 3], ['sec-chg', '추가공사·설계변경', 4]]);
+  var budgetSec = '<section class="card" id="sec-budget">' + secHead(1, '실행예산 대비표 (현장 원가)', '집행 = 지금까지 쓴 돈 · 예상 최종 = 집행 누계 ÷ 공정률 · 조회 전용 (편성·수정은 본사)', '<span class="chip">조회 전용</span>') +
+    '<div class="prgbox"><div class="sectionhead"><h3 class="prgttl">이번 달 누계 공정률</h3><span class="chip or">전월 누계 ' + (+site.prevProgress) + '%</span></div>' +
+    '<div class="prg-static"><b>' + (+site.progress) + '%</b><span class="sub" id="prg-note">' + prgNoteHTML(f) + '</span></div></div>' +
+    '<div id="fin-rows" style="margin-top:6px">' + finRowsHTML(f) + '</div></section>';
+  var flowSec = '<section class="card" id="sec-flow">' + secHead(2, '기성 청구 검토·상신', '① 협력업체 청구 접수 → ② 현장소장 검토·상신 → ③ 본사·대표 승인 (지급 확정)', '<button type="button" class="btn pri sm" data-act="openClaimCreate" id="btn-claim-create-so">+ 기성 청구 접수</button><span class="chip ' + (openCount ? 'warn' : 'ok') + '">' + (openCount ? '검토할 청구 ' + openCount + '건' : '검토할 청구 없음') + '</span>') + subkFlowHTML(sid) + '</section>';
+  var tableSec = '<section class="card" id="sec-subk-so">' + secHead(3, '외주 계약 현황', '계약금액 · 기지급액 · 잔액 조회 (계약 등록·변경은 본사)', '<span class="chip">현황 조회</span>') + subkTableHTML(sid, false) + '</section>';
+  return head + chips + budgetSec + flowSec + tableSec + chgSectionHTML(sid, 4);
 }
 
 /* ============================================================
@@ -3250,6 +3254,7 @@ function refreshDailySum(){
   set('dSumBreak', '직영 ' + won(t.direct) + '원 · 인력사무소 ' + won(t.officeGross) + '원 (지급 ' + won(t.officePay) + ' + 수수료 10% ' + won(t.officeFee) + ')' + (t.ovN ? ' · <b style="color:var(--warn)">당일 단가 변경 ' + t.ovN + '명</b>' : ''));
 }
 function setProgress(v){
+  if (S.role !== '본사') return;
   var s = curSite(); var prev = +s.prevProgress || 0;
   var n = Math.max(prev, Math.min(100, Math.round((+v || 0) * 10) / 10));
   s.progress = n; save();
@@ -3869,7 +3874,7 @@ ACT.assignMgr = function(el){
   else s.managers.push(mid);
   save(); render();
 };
-ACT.openChg = function(){ if (!canHq()){ toast('추가공사·설계변경 등록은 본사 권한입니다.', 'bad'); return; } S.modal = { type: 'chg', title: '', reason: '현장여건 상이', estAmt: '', memo: '', photo: null, drawing: null }; renderModal(); };
+ACT.openChg = function(){ if (S.role !== '본사' && S.role !== '소장'){ toast('추가공사·설계변경 등록은 현장소장·본사가 합니다. 대표는 조회 전용입니다.', 'bad'); return; } S.modal = { type: 'chg', title: '', reason: '현장여건 상이', estAmt: '', memo: '', photo: null, drawing: null }; renderModal(); };
 ACT.chgPhotoSample = function(){ var m = S.modal; if (!m || m.type !== 'chg') return; m.photo = { name: '현장_사진_예시.jpg', url: sampleShot('현장 사진', '#E6EDF6') }; renderModal(); };
 ACT.chgDrawingSample = function(){ var m = S.modal; if (!m || m.type !== 'chg') return; m.drawing = { name: '변경도면_예시.png', url: sampleShot('변경 도면', '#EDF2FA'), kind: 'img' }; renderModal(); };
 ACT.chgPhotoClear = function(){ var m = S.modal; if (!m || m.type !== 'chg') return; m.photo = null; renderModal(); };
