@@ -3450,10 +3450,10 @@ function laborSheetHTML(sid, site){
     return '<tr><td><b>' + esc(w.name) + '</b>' + (w.foreign ? ' <span class="chip">외국인</span>' : '') + '</td><td>' + esc(w.job) + '</td><td>' + esc(w.payType) + (w.payType !== '직영' ? ' · ' + esc(w.org) : '') + '</td><td class="n">' + won(w.wage) + '</td>' +
       '<td><span class="chip ' + (okMin ? 'ok' : 'bad') + '">' + won(hourly) + '원/시' + (okMin ? '' : ' 미달') + '</span></td>' +
       '<td>' + (store.sign[w.id] ? '<span class="chip ok">서명 완료</span>' : '<span class="chip warn">미서명</span>') + '</td>' +
-      '<td><button type="button" class="btn sm" data-act="contractWorker" data-id="' + w.id + '">' + (S.contractWorker === w.id ? '닫기' : '근로계약서') + '</button></td></tr>';
+      '<td><button type="button" class="btn sm" data-act="contractWorker" data-id="' + w.id + '">' + (S.contractWorker === w.id ? '닫기' : '계약서보기') + '</button></td></tr>';
   }).join('');
   var cw = S.contractWorker ? roster.filter(function(w){ return w.id === S.contractWorker; })[0] : null;
-  return '<section class="card regsec" id="reg-labor">' + secHead(1, '노무 등록 · 근로계약', '노무자를 등록하면 출역 명부에 바로 올라가고 월별 근로계약서(§17)·임금명세서(§48)로 이어집니다', '<span class="chip or">' + roster.length + '명 · 서명 ' + signed + '/' + roster.length + '</span>' + (canEdit ? '<button type="button" class="btn pri sm" data-act="openRegWorker" id="btn-add-worker">+ 노무자 등록</button>' : '')) +
+  return '<section class="card regsec" id="reg-labor">' + secHead(1, '노무 등록 · 근로계약', '노무자를 등록하면 출역 명부에 바로 올라가고 월별 근로계약서(§17)·임금명세서(§48)로 이어집니다', '<span class="chip or">' + roster.length + '명 · 서명 ' + signed + '/' + roster.length + '</span>' + (canEdit ? '<button type="button" class="btn pri sm" data-act="openRegWorker" id="btn-add-worker">+ 근로자등록/계약</button>' : '')) +
     '<div class="ksub" style="margin-top:2px">최저임금(' + MIN_WAGE.year + '년 ' + won(MIN_WAGE.hourly) + '원/시 · 8시간 ' + won(MIN_WAGE.daily8) + '원) 미달은 등록되지 않습니다.</div>' +
     (roster.length ? '<div class="scroll" style="margin-top:8px"><table class="tbl"><thead><tr><th>성명</th><th>직종</th><th>지급유형 · 소속</th><th class="n">일당</th><th>최저임금</th><th>근로계약</th><th></th></tr></thead><tbody>' + laborRows + '</tbody></table></div>' : '<div class="empty" style="margin-top:8px">등록된 노무자가 없습니다.</div>') +
     (cw ? contractDocHTML(cw, site) : '') + '</section>';
