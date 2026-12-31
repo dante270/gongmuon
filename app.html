@@ -4367,9 +4367,11 @@ function viewExecHome(){
    ============================================================ */
 function closeModal(){ S.modal = null; renderModal(); }
 function modalShell(title, sub, body, foot, cls){
+  var footHTML = foot || '';
+  if (!/data-act="closeModal"/.test(footHTML)) footHTML = '<button type="button" class="btn" data-act="closeModal">닫기</button>' + footHTML;
   return '<div class="modal-ov" data-act="modalBackdrop"><div class="modal' + (cls ? ' ' + cls : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title.replace(/<[^>]+>/g, '')) + '">' +
-    '<div class="modal-hd"><div><div class="ksub">' + (sub || '') + '</div><h2>' + title + '</h2></div><button type="button" class="btn sm" data-act="closeModal">닫기</button></div>' +
-    '<div class="modal-bd">' + body + '</div><div class="modal-ft">' + foot + '</div></div></div>';
+    '<div class="modal-hd"><div><div class="ksub">' + (sub || '') + '</div><h2>' + title + '</h2></div></div>' +
+    '<div class="modal-bd">' + body + '</div><div class="modal-ft">' + footHTML + '</div></div></div>';
 }
 function minWageNote(wage){
   var hourly = Math.round((+wage || 0) / 8);
